@@ -130,10 +130,10 @@ docs/                    documentação detalhada
 
 ## Usando com ChatGPT, Claude ou outra IA
 
-Copie o bloco abaixo e troque `{LINK}` pelo endereço do repositório:
+Copie o bloco abaixo e cole na sua IA:
 
 ```text
-Quero instalar o projeto windows-visual-mac no meu Windows 11. Antes de tudo, leia o README.md, o llms.txt e a pasta docs/ em {LINK}.
+Quero instalar o projeto windows-visual-mac no meu Windows 11. Antes de tudo, leia o README.md, o llms.txt e a pasta docs/ em https://github.com/gabrieliannini-cell/windows-visual-mac.
 Depois, me pergunte a versão do Windows, quantos monitores eu tenho e a escala de cada um.
 Guie a instalação um passo por vez, na ordem indicada no README.
 Antes de cada script, explique o que ele altera (registro, Seelen, sons, cursor) e espere eu confirmar.
