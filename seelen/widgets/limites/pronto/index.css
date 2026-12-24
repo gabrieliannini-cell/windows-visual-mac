@@ -1,0 +1,74 @@
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+#cal {
+  width: 300px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: rgb(28 28 34 / .72);
+  color: #fff;
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .22);
+  font-family: "Inter Mac", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  user-select: none;
+  cursor: grab;
+}
+
+.titulo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #FF453A;
+}
+
+.janela { margin-top: 16px; }
+
+.nome { font-size: 13px; font-weight: 600; opacity: .9; }
+
+.valor {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.pct {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.usado { font-size: 12px; opacity: .7; }
+
+.barra {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / .14);
+  overflow: hidden;
+}
+
+.preench { height: 100%; border-radius: 2px; }
+
+.renova {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: .72;
+  font-variant-numeric: tabular-nums;
+}
+
+.rodape {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: .5px solid rgb(255 255 255 / .2);
+  font-size: 11px;
+  opacity: .6;
+}
+
+.rodape.atrasado { color: #FF9F0A; opacity: 1; }

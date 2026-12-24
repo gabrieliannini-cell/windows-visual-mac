@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Widget "Limites do Claude": uso da sessão e da semana, com horário de renovação.
 - Calendário arrastável com o mouse; lembra a posição e volta ao canto se o monitor for desligado.
 
 ## 1.0.0 - 2026-12-24

@@ -19,6 +19,7 @@ windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a
 
 - 🍎 Barra superior e dock no estilo macOS, feitos com o Seelen UI 2.9 e um tema CSS próprio.
 - 🗓️ Widgets de calendário, central de ajustes e agenda.
+- 📈 Widget com os limites de uso do Claude ([guia](docs/limites-claude.md)).
 - 🏛️ Fundo animado do Congresso Nacional, em loop.
 - 🔴 Bolinhas: botões verde, amarelo e vermelho nas janelas, com efeito gênio ao minimizar.
 - ⌨️ SomTeclas: som de digitação.
@@ -126,6 +127,7 @@ docs/                    documentação detalhada
 - [Seelen UI](docs/seelen.md)
 - [Fundo do Congresso](docs/fundo.md)
 - [Agenda do Google](docs/agenda-google.md)
+- [Limites do Claude](docs/limites-claude.md)
 - [Problemas comuns](docs/problemas-comuns.md)
 
 ## Usando com ChatGPT, Claude ou outra IA

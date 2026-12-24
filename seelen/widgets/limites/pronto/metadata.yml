@@ -1,0 +1,8 @@
+id: "@gabriel/limites"
+metadata: {displayName: Limites do Claude, description: Limites de uso do Claude}
+icon: PiGaugeFill
+preset: Desktop
+instances: Single
+html: !include index.html
+js: !include index.js
+css: !include index.css
