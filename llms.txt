@@ -1,6 +1,6 @@
 # windows-visual-mac
 
-> Scripts and configs that make Windows 11 look like macOS: a macOS-style top bar and dock with Seelen UI 2.9 (CSS theme and widgets), an animated Congress wallpaper, an Apple-style cursor (downloaded separately), synthesized system sounds, and two small C# tools (Bolinhas and SomTeclas). It also has a Python CPU/GPU monitor. The docs are in Portuguese (Brazil). It changes user registry settings and Seelen config, and some steps need administrator rights. Not affiliated with Apple or Microsoft. License: to be decided by the author.
+> Scripts and configs that make Windows 11 look like macOS: a macOS-style top bar and dock with Seelen UI 2.9 (CSS theme and widgets), an animated Congress wallpaper, an Apple-style cursor (downloaded separately), synthesized system sounds, and two small C# tools (Bolinhas and SomTeclas). It also has a Python CPU/GPU monitor. The docs are in Portuguese (Brazil). It changes user registry settings and Seelen config, and some steps need administrator rights. Not affiliated with Apple or Microsoft. License: MIT.
 
 ## Docs
 

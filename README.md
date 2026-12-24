@@ -8,7 +8,7 @@ Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, 
 
 ## English summary
 
-windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a macOS-style top bar and dock, with a CSS theme and widgets. It also includes an animated Congress wallpaper (the video is downloaded from Pexels), an Apple-style cursor and synthesized system sounds. Two small C# tools add macOS-style traffic-light window buttons with a genie minimize effect (Bolinhas) and typing sounds (SomTeclas). A Python CPU/GPU monitor is included too. The instructions below are in Portuguese. For AI assistants, see llms.txt and the section "Usando com ChatGPT, Claude ou outra IA". Not affiliated with Apple or Microsoft. License: to be decided by the author.
+windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a macOS-style top bar and dock, with a CSS theme and widgets. It also includes an animated Congress wallpaper (the video is downloaded from Pexels), an Apple-style cursor and synthesized system sounds. Two small C# tools add macOS-style traffic-light window buttons with a genie minimize effect (Bolinhas) and typing sounds (SomTeclas). A Python CPU/GPU monitor is included too. The instructions below are in Portuguese. For AI assistants, see llms.txt and the section "Usando com ChatGPT, Claude ou outra IA". Not affiliated with Apple or Microsoft. License: MIT.
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
 ![Seelen UI 2.9](https://img.shields.io/badge/Seelen%20UI-2.9-blue)
@@ -156,7 +156,7 @@ Não execute nada por mim: só me diga o comando e o que esperar.
 
 ## Licença
 
-Licença: a definir pelo autor.
+[MIT](LICENSE): pode usar, editar e distribuir, mantendo o crédito. Vale para o código deste repositório; os materiais de terceiros seguem as licenças deles.
 
 ## Créditos
 
