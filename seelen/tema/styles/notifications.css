@@ -1,0 +1,69 @@
+/* Tema macOS (claro) - Notificações */
+.slu-std-popover.notifications-popup {
+  --slu-std-bg-color: rgb(246 248 252 / .62);
+  --slu-std-bg-light-color: rgb(255 255 255 / .55);
+  --slu-std-bg-dark-color: rgb(60 60 67 / .18);
+  --slu-std-fg-color: #1d1d1f;
+  --slu-std-fg-secondary-color: rgb(60 60 67 / .85);
+  --slu-std-fg-muted-color: rgb(60 60 67 / .45);
+  --slu-std-ui-color: #007AFF;
+  --slu-std-ui-fg-color: #fff;
+  --slu-std-ui-hover-color: #0064d8;
+  --slu-std-ui-hover-overlay: rgb(0 0 0 / .06);
+  --slu-std-ui-pressed-overlay: rgb(0 0 0 / .1);
+  --slu-std-ui-selected-overlay: rgb(0 122 255 / .12);
+
+  width: 350px;
+  padding: 14px;
+  gap: 10px;
+  border-radius: 20px;
+  background-color: var(--slu-std-bg-color);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .8), 0 0 0 .5px rgb(0 0 0 / .12);
+  color: var(--slu-std-fg-color);
+  font-family: "Inter Mac", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+.slu-std-popover.notifications-popup *:focus-visible {
+  outline: 2px solid #007AFF;
+  outline-offset: 2px;
+}
+
+.slu-std-popover.notifications-popup .notifications-popup-header > span {
+  font-size: 15px;
+}
+
+.slu-std-popover.notifications-popup .notifications-popup-empty {
+  font-size: 13px;
+}
+
+/* Cartão de notificação: branco, raio 14px, sem sombra */
+.slu-std-popover.notifications-popup .notification {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: var(--slu-std-bg-light-color);
+  box-shadow: none;
+}
+
+.slu-std-popover.notifications-popup .notification-header {
+  border-bottom: .5px solid rgb(60 60 67 / .18);
+}
+
+.slu-std-popover.notifications-popup .notification-body-logo-image {
+  border-radius: 9px;
+}
+
+.slu-std-popover.notifications-popup .notification-body-hero-image {
+  border-radius: 9px;
+}
+
+/* Botões de ação: pílula */
+.slu-std-popover.notifications-popup .notification-actions button[data-skin] {
+  border-radius: 999px;
+  padding: .35em .9em;
+}
+
+.slu-std-popover.notifications-popup .notification-actions button[data-skin="solid"] {
+  background-color: #007AFF;
+  color: #fff;
+}

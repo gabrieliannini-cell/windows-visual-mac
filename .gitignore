@@ -1,0 +1,28 @@
+# Executaveis e videos gerados ou baixados
+*.exe
+*.mp4
+*.webm
+*.mkv
+*.trf
+*.cur
+*.ani
+fundo/congresso/
+cursor/cursor_baixado/
+
+# Dados pessoais e de uso local
+endereco.txt
+ok.json
+instalacao/icones/
+instalacao/ferramentas.json
+eventos.json
+!seelen/widgets/*/src/eventos.json
+*.log
+dados.csv
+relatorio.md
+erros.log
+monitor.pid
+
+# Pastas criadas em tempo de uso
+antes/
+pacote/
+__pycache__/

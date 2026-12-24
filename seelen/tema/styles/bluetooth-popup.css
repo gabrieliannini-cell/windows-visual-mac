@@ -1,0 +1,97 @@
+/* Tema macOS (claro) - Bluetooth */
+.slu-std-popover.bluetooth-popup {
+  --slu-std-bg-color: rgb(246 248 252 / .62);
+  --slu-std-bg-light-color: rgb(255 255 255 / .55);
+  --slu-std-bg-dark-color: rgb(60 60 67 / .18);
+  --slu-std-fg-color: #1d1d1f;
+  --slu-std-fg-secondary-color: rgb(60 60 67 / .85);
+  --slu-std-fg-muted-color: rgb(60 60 67 / .45);
+  --slu-std-ui-color: #007AFF;
+  --slu-std-ui-fg-color: #fff;
+  --slu-std-ui-hover-color: #0064d8;
+  --slu-std-ui-hover-overlay: rgb(0 0 0 / .06);
+  --slu-std-ui-pressed-overlay: rgb(0 0 0 / .1);
+  --slu-std-ui-selected-overlay: rgb(0 122 255 / .12);
+
+  padding: 14px;
+  gap: 10px;
+  border-radius: 20px;
+  background-color: var(--slu-std-bg-color);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .8), 0 0 0 .5px rgb(0 0 0 / .12);
+  color: var(--slu-std-fg-color);
+  font-family: "Inter Mac", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+.slu-std-popover.bluetooth-popup *:focus-visible {
+  outline: 2px solid #007AFF;
+  outline-offset: 2px;
+}
+
+/* Bloco de ligar/desligar */
+.slu-std-popover.bluetooth-popup .bluetooth-radio-control {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background-color: var(--slu-std-bg-light-color);
+  box-shadow: none;
+}
+
+/* Interruptor iOS: 51x31, bolinha branca, azul quando ligado */
+.slu-std-popover.bluetooth-popup input[type="checkbox"][data-skin="switch"] {
+  width: 51px;
+  height: 31px;
+  background-color: rgb(120 120 128 / .32);
+}
+
+.slu-std-popover.bluetooth-popup input[type="checkbox"][data-skin="switch"]::before {
+  width: 27px;
+  height: 27px;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .2);
+}
+
+.slu-std-popover.bluetooth-popup input[type="checkbox"][data-skin="switch"]:checked {
+  background-color: #007AFF;
+}
+
+.slu-std-popover.bluetooth-popup input[type="checkbox"][data-skin="switch"]:checked::before {
+  transform: translateX(20px);
+}
+
+.slu-std-popover.bluetooth-popup input[type="checkbox"][data-skin="switch"]:hover:enabled:checked {
+  background-color: #0064d8;
+}
+
+/* Listas: separador de 0,5px, título pequeno em caixa-alta */
+.slu-std-popover.bluetooth-popup .bt-list:not(:last-child) {
+  border-bottom: .5px solid rgb(60 60 67 / .18);
+}
+
+.slu-std-popover.bluetooth-popup .bt-list-title {
+  font-size: 11px;
+  letter-spacing: .3px;
+}
+
+.slu-std-popover.bluetooth-popup .bt-device {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+
+.slu-std-popover.bluetooth-popup .bt-device-pin-display {
+  border-radius: 14px;
+  background-color: var(--slu-std-bg-light-color);
+}
+
+/* Rodapé: botões em pílula */
+.slu-std-popover.bluetooth-popup .bluetooth-footer button[data-skin] {
+  border-radius: 999px;
+  padding: .35em .9em;
+}
+
+.slu-std-popover.bluetooth-popup .bluetooth-footer button[data-skin="solid"] {
+  background-color: #007AFF;
+  color: #fff;
+}

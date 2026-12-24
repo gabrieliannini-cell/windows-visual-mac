@@ -1,0 +1,10 @@
+id: "@gabriel/central"
+metadata: {displayName: Central de Controle, description: Wi-Fi, Bluetooth, brilho, som, mídia, bateria e atalhos}
+icon: RiSettings4Fill
+preset: Popup
+instances: Single
+hidden: true
+lazy: true
+html: !include index.html
+js: !include index.js
+css: !include index.css

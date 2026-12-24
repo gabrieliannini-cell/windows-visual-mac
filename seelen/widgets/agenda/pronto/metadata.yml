@@ -1,0 +1,9 @@
+id: "@gabriel/agenda"
+metadata: {displayName: Agenda, description: Calendário com eventos do Google Agenda}
+icon: PiCalendarDotsFill
+preset: Popup
+instances: Single
+lazy: true
+html: !include index.html
+js: !include index.js
+css: !include index.css

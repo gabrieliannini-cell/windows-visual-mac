@@ -1,0 +1,60 @@
+/* Tema macOS (claro) - Menu da bandeja do sistema */
+.slu-std-popover.system-tray {
+  --slu-std-bg-color: rgb(246 248 252 / .62);
+  --slu-std-bg-light-color: rgb(255 255 255 / .55);
+  --slu-std-bg-dark-color: rgb(60 60 67 / .18);
+  --slu-std-fg-color: #1d1d1f;
+  --slu-std-fg-secondary-color: rgb(60 60 67 / .85);
+  --slu-std-fg-muted-color: rgb(60 60 67 / .45);
+  --slu-std-ui-color: #007AFF;
+  --slu-std-ui-fg-color: #fff;
+  --slu-std-ui-hover-color: #0064d8;
+  --slu-std-ui-hover-overlay: rgb(0 0 0 / .06);
+  --slu-std-ui-pressed-overlay: rgb(0 0 0 / .1);
+  --slu-std-ui-selected-overlay: rgb(0 122 255 / .12);
+
+  width: 300px;
+  padding: 14px;
+  gap: 10px;
+  border-radius: 20px;
+  background-color: var(--slu-std-bg-color);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .8), 0 0 0 .5px rgb(0 0 0 / .12);
+  color: var(--slu-std-fg-color);
+  font-family: "Inter Mac", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+.slu-std-popover.system-tray *:focus-visible {
+  outline: 2px solid #007AFF;
+  outline-offset: 2px;
+}
+
+/* Cada ícone da bandeja: linha de 36px, raio 9px, hover cinza */
+.slu-std-popover.system-tray .system-tray-entry {
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+.slu-std-popover.system-tray .system-tray-entry:hover {
+  background-color: var(--slu-std-ui-hover-overlay);
+}
+
+.slu-std-popover.system-tray .system-tray-item {
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.slu-std-popover.system-tray .system-tray-item-label {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.slu-std-popover.system-tray .system-tray-item-pin {
+  border-radius: 999px;
+  color: var(--slu-std-fg-secondary-color);
+}
+
+.slu-std-popover.system-tray .system-tray-item-pin:hover {
+  background-color: var(--slu-std-ui-hover-overlay);
+}

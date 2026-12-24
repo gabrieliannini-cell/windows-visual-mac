@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0 - 2026-12-24
+
+Primeira versão publicada.
+
+- Barra e dock no Seelen UI 2.9 com tema CSS próprio (`seelen/tema/`).
+- Widgets: calendário, central de ajustes e agenda (com sincronização iCal opcional).
+- Fundo animado do Congresso Nacional por dois scripts (`fundo/`); o vídeo original não é distribuído.
+- Programa Bolinhas (botões estilo macOS e efeito gênio) e SomTeclas (som de digitação), em C#.
+- Monitor de CPU e GPU em Python, com relatório em texto.
+- Sons sintetizados, cursor com o tema apple_cursor (baixado à parte) e ajuste de animações.
+- Scripts de instalação e desfazer com caminhos genéricos; alguns marcados como EXEMPLO.
+- `llms.txt` na raiz, com resumo, pastas, ordem de instalação e limitações para outras IAs.
+- Seção no README com texto pronto para colar em uma IA e resumo em inglês.

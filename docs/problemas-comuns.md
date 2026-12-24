@@ -1,0 +1,63 @@
+# Problemas comuns
+
+Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a solução não está confirmada, o texto diz isso.
+
+## Barra e dock somem por 15 a 40 segundos
+
+- **Sintoma:** a barra e o dock desaparecem logo depois de reinstalar o visual.
+- **Causa:** o Seelen está reiniciando.
+- **Solução:** esperar de 15 a 40 segundos. Não é erro.
+
+## Faixa vazia no topo em tela cheia
+
+- **Sintoma:** aparece uma faixa vazia no topo quando um programa está em tela cheia.
+- **Causa:** a barra está reservando espaço na tela.
+- **Solução:** usar `hideMode` como `On-Overlap`.
+
+## Bolinhas não aparecem no Explorador
+
+- **Sintoma:** as bolinhas da barra não aparecem sobre o Explorador de Arquivos.
+- **Causa:** o Explorador responde "conteúdo" na barra de título, o que confunde a leitura da posição da janela.
+- **Solução:** resolvido com a leitura da posição pelo DWM. Nenhum passo do usuário.
+
+## Win+D ainda mostra a área de trabalho
+
+- **Sintoma:** o atalho Win+D continua mostrando a área de trabalho.
+- **Causa:** o atalho ainda está ativo no Windows.
+- **Solução:** desativar o atalho com `DisabledHotkeys` e reiniciar.
+
+## Fundo engasga ao repetir
+
+- **Sintoma:** o fundo trava ou engasga quando o arquivo se repete.
+- **Causa:** arquivo longo.
+- **Solução:** não há correção confirmada no repositório. Usar um arquivo mais curto é a hipótese a testar.
+
+## CPU alta com monitores ligados por adaptador USB
+
+- **Sintoma:** uso de CPU alto quando os monitores estão ligados por adaptador USB.
+- **Causa (suspeita, não comprovada):** a imagem desses adaptadores passa pela CPU, então um fundo animado custa mais.
+- **Solução:** não confirmada. Testar com fundo estático para comparar.
+
+## Tecla Windows sozinha não abre o Iniciar
+
+- **Sintoma:** apertar só a tecla Windows não abre o menu Iniciar.
+- **Causa:** comportamento intencional.
+- **Solução:** não há. Não é bug.
+
+## Tela do relógio pulada com NoLockScreen
+
+- **Sintoma:** a tela de bloqueio com relógio é pulada, ou continua aparecendo mesmo com `NoLockScreen`.
+- **Causa:** a opção `NoLockScreen`. Algumas edições do Windows podem ignorá-la.
+- **Solução:** se a tela continuar aparecendo, confira a edição do Windows. Não há correção confirmada.
+
+## Relógio não aparece na tela de senha
+
+- **Sintoma:** o relógio não aparece na tela de senha.
+- **Causa:** não confirmada. Provavelmente o widget não roda nessa tela.
+- **Solução:** não há correção confirmada.
+
+## Edge: desinstalador oficial recusa com código 93
+
+- **Sintoma:** o desinstalador oficial do Edge para com o código 93.
+- **Causa:** não confirmada no repositório.
+- **Solução:** não remover o WebView2. O Seelen UI depende dele.

@@ -1,0 +1,6 @@
+Sons de digitacao: "Typing on Keychron V1 Ultra (Red Linear Switch).wav"
+Autor: C40115 (Wikimedia Commons)
+Fonte: Wikimedia Commons, obra propria do autor
+Licenca: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+URL: https://commons.wikimedia.org/wiki/File:Typing_on_Keychron_V1_Ultra_(Red_Linear_Switch).wav
+Alteracoes: recorte de 100 ms em cada toque, filtros passa-altas 120 Hz e passa-baixas 7 kHz, fades, normalizacao de volume e pico.

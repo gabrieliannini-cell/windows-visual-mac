@@ -1,0 +1,58 @@
+# windows-visual-mac
+
+> Scripts and configs that make Windows 11 look like macOS: a macOS-style top bar and dock with Seelen UI 2.9 (CSS theme and widgets), an animated Congress wallpaper, an Apple-style cursor (downloaded separately), synthesized system sounds, and two small C# tools (Bolinhas and SomTeclas). It also has a Python CPU/GPU monitor. The docs are in Portuguese (Brazil). It changes user registry settings and Seelen config, and some steps need administrator rights. Not affiliated with Apple or Microsoft. License: to be decided by the author.
+
+## Docs
+
+- [README](README.md): what it is, risks, requirements, install order, undo, limitations.
+- [Bolinhas](docs/bolinhas.md): the C# program with macOS-style window buttons and the genie minimize effect.
+- [Seelen UI](docs/seelen.md): the bar, dock, theme and widgets.
+- [Fundo do Congresso](docs/fundo.md): the two wallpaper scripts, how to get the Pexels video, and how to generate the intermediate files.
+- [Agenda do Google](docs/agenda-google.md): how the agenda widget reads Google Calendar through a private iCal address that is never committed.
+- [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
+
+## Folders
+
+- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds) and Monitor (Python, CPU and GPU).
+- [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda) and the font credit file.
+- [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
+- [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.
+- [cursor/](cursor/): `cursor.py`, which applies a cursor set the user downloads.
+- [ajustes/](ajustes/): `animacoes.py` (Windows animations) and `unificar.ps1` (skips the clock on the lock screen; admin).
+- [instalacao/](instalacao/): `instalar.py` (Seelen config; example, adjust before use), `aplicar.ps1`, `ativar.ps1`, `desfazer.ps1`, `montar.py` (login package; example).
+
+## Requirements
+
+- Windows 11, Seelen UI 2.9.
+- Python 3.12 with numpy, pillow and pyyaml (pip).
+- ffmpeg with the vidstab filter and the vp9_qsv encoder (Intel Quick Sync) for the wallpaper scripts.
+- The C# programs compile with the .NET Framework 4.0 csc.exe that ships with Windows.
+
+## Install order
+
+1. Install Seelen UI 2.9, Python 3.12 and ffmpeg.
+2. Compile Bolinhas and SomTeclas with their `compilar.cmd`.
+3. Wallpaper: download the Pexels video, save it as `fundo/congresso/original.mp4`, run `congresso.py`, then generate the other files as described in docs/fundo.md.
+4. Sounds: `python sons/sons_mac.py`.
+5. Cursor: download apple_cursor and extract it under `cursor/cursor_baixado/x/`, then `python cursor/cursor.py`.
+6. Animations: `python ajustes/animacoes.py`.
+7. Optional, admin: `ajustes/unificar.ps1`.
+8. Optional: `python programas/Monitor/monitor.py --minutos 60`.
+9. Seelen config (example, adjust before use): `python instalacao/instalar.py --monitor CODE`, which needs `instalacao/ok.json` and an `instalacao/icones/` folder.
+
+## How to undo
+
+- Seelen: `python instalacao/instalar.py --desfazer`.
+- Sounds: `python sons/sons_mac.py --desfazer`.
+- Cursor: `python cursor/cursor.py --desfazer`.
+- Animations: `python ajustes/animacoes.py --desfazer` turns them off; it does not restore the previous value.
+- Lock screen: `ajustes/unificar.ps1 -Desfazer` (admin).
+- Login package: `instalacao/ativar.ps1 -Desfazer` (admin) and `instalacao/desfazer.ps1`.
+
+## Limitations
+
+- Tested on one computer only. Applying to other user accounts is simulated, not validated.
+- Edge is not removed. The lock screen has no clock. The wallpaper loop has a small stutter when it repeats.
+- The `vp9_qsv` encoder needs an Intel GPU with Quick Sync.
+- `instalar.py` and `montar.py` are examples and were not tested end to end.
+- Win+D closes the foreground window when it has bolinhas; a lone Windows key press does nothing.

@@ -1,0 +1,18 @@
+id: "@gabriel/mac"
+metadata:
+  displayName: Mac
+  description: Barra de vidro, dock arredondado e icones em placa, no estilo macOS.
+  tags: [weg, toolbar]
+styles:
+  "@seelen/fancy-toolbar": !include styles/barra.css
+  "@seelen/weg": !include styles/dock.css
+  "@seelen/quick-settings": !include styles/quick-settings.css
+  "@seelen/bluetooth-popup": !include styles/bluetooth-popup.css
+  "@seelen/network-popup": !include styles/network-popup.css
+  "@seelen/user-menu": !include styles/user-menu.css
+  "@seelen/system-tray": !include styles/system-tray.css
+  "@seelen/calendar-popup": !include styles/calendar-popup.css
+  "@seelen/media-popup": !include styles/media-popup.css
+  "@seelen/notifications": !include styles/notifications.css
+  "@seelen/context-menu": !include styles/context-menu.css
+  "@seelen/tooltip": !include styles/tooltip.css

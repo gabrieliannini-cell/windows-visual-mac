@@ -1,0 +1,74 @@
+/* Tema macOS (claro) - Menu do usuário */
+.slu-std-popover.user-popup {
+  --slu-std-bg-color: rgb(246 248 252 / .62);
+  --slu-std-bg-light-color: rgb(255 255 255 / .55);
+  --slu-std-bg-dark-color: rgb(60 60 67 / .18);
+  --slu-std-fg-color: #1d1d1f;
+  --slu-std-fg-secondary-color: rgb(60 60 67 / .85);
+  --slu-std-fg-muted-color: rgb(60 60 67 / .45);
+  --slu-std-ui-color: #007AFF;
+  --slu-std-ui-fg-color: #fff;
+  --slu-std-ui-hover-color: #0064d8;
+  --slu-std-ui-hover-overlay: rgb(0 0 0 / .06);
+  --slu-std-ui-pressed-overlay: rgb(0 0 0 / .1);
+  --slu-std-ui-selected-overlay: rgb(0 122 255 / .12);
+
+  padding: 14px;
+  gap: 10px;
+  border-radius: 20px;
+  background-color: var(--slu-std-bg-color);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .8), 0 0 0 .5px rgb(0 0 0 / .12);
+  color: var(--slu-std-fg-color);
+  font-family: "Inter Mac", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+.slu-std-popover.user-popup *:focus-visible {
+  outline: 2px solid #007AFF;
+  outline-offset: 2px;
+}
+
+/* Cabeçalho com foto e dados do usuário */
+.slu-std-popover.user-popup .user-profile-container {
+  padding: 10px;
+  border-radius: 14px;
+  background-color: var(--slu-std-bg-light-color);
+}
+
+.slu-std-popover.user-popup .user-profile-lock-button,
+.slu-std-popover.user-popup .user-profile-settings-button {
+  box-shadow: 0 1px 3px rgb(0 0 0 / .15);
+}
+
+/* Itens de lista: altura mínima 36px, raio 9px */
+.slu-std-popover.user-popup .user-seelen-option-item,
+.slu-std-popover.user-popup .user-directory-summary,
+.slu-std-popover.user-popup .user-file {
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+.slu-std-popover.user-popup .user-file-date {
+  font-size: 12px;
+}
+
+.slu-std-popover.user-popup .file-list {
+  padding: 4px 0;
+}
+
+.slu-std-popover.user-popup .user-list-extender {
+  min-height: 36px;
+  border-radius: 9px;
+  color: var(--slu-std-ui-color);
+}
+
+.slu-std-popover.user-popup .user-label {
+  font-size: 11px;
+  letter-spacing: .3px;
+}
+
+/* Separador de 0,5px entre seções */
+.slu-std-popover.user-popup .user-directory + .user-directory {
+  border-top: .5px solid rgb(60 60 67 / .18);
+  padding-top: 6px;
+}

@@ -1,0 +1,22 @@
+/* 100% transparente: so os itens, em branco com sombra para ler sobre o ceu claro */
+.ft-bar, .ft-bar::before, .ft-bar::after { background: transparent !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; }
+.ft-bar {
+  font-family: "Inter Mac", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  --slu-std-fg-color: #fff;
+  --slu-std-ui-hover-overlay: rgb(255 255 255 / 0.2);
+  --slu-std-ui-pressed-overlay: rgb(255 255 255 / 0.3);
+}
+.ft-bar-item { color: #fff; background: transparent !important; box-shadow: none !important; }
+.ft-bar-item-content { filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.65)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
+.ft-bar-item.ft-bar-item-clickable { border-radius: 6px; }
+.ft-bar-item-content svg { width: 25px; height: 25px; }
+.ft-bar-item-badge { display: none; }
+.ft-bar-item button svg { width: 28px; height: 28px; stroke-width: 1.1; opacity: 0.9; }
+.ft-bar-item button { background: transparent !important; }
+/* canto invisivel "Mostrar area de trabalho" */
+.ft-corner-button { display: none !important; }
+.ft-bar-item button img { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
