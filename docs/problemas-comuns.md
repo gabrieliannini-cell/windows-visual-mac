@@ -61,3 +61,9 @@ Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a sol
 - **Sintoma:** o desinstalador oficial do Edge para com o código 93.
 - **Causa:** não confirmada no repositório.
 - **Solução:** não remover o WebView2. O Seelen UI depende dele.
+
+## Fundo parado quando o notebook está na bateria
+
+- **Sintoma:** o vídeo congela ao tirar o carregador.
+- **Causa:** o Seelen UI entra em modo de economia na bateria e pausa o fundo.
+- **Solução:** em `%APPDATA%\com.seelen.seelen-ui\settings.json`, defina `"performanceMode": {"default": "Disabled", "onBattery": "Disabled", "onEnergySaver": "Disabled"}` e reinicie o Seelen UI. Em troca, a bateria pode durar menos.
