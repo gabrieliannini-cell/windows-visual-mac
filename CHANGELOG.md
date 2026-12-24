@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- Fundo animado não para mais com janela maximizada nem com o mouse parado (`Layered` em vez de `Video`).
+
 ## 1.1.0 - 2026-12-24
 
 - Widget "Limites do Claude": uso da sessão e da semana, com horário de renovação.

@@ -67,3 +67,22 @@ Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a sol
 - **Sintoma:** o vídeo congela ao tirar o carregador.
 - **Causa:** o Seelen UI entra em modo de economia na bateria e pausa o fundo.
 - **Solução:** em `%APPDATA%\com.seelen.seelen-ui\settings.json`, defina `"performanceMode": {"default": "Disabled", "onBattery": "Disabled", "onEnergySaver": "Disabled"}` e reinicie o Seelen UI. Em troca, a bateria pode durar menos.
+
+## Fundo para com janela maximizada ou mouse parado
+
+- **Sintoma:** o vídeo congela quando uma janela cobre a tela ou depois de 3 minutos sem mexer o mouse.
+- **Causa:** o Seelen UI 2.9 pausa fundos do tipo `Video` nesses dois casos. Com um vídeo só para todos os monitores (`Extend`), uma janela maximizada pode parar tudo.
+- **Solução:** cadastrar o vídeo como `Layered`, que não recebe a ordem de pausar. O `instalar.py` já faz isso. Para ajustar à mão, troque o `metadata.yml` da pasta `%APPDATA%\com.seelen.seelen-ui\wallpapers\congresso` por este, com o seu usuário no caminho, e reinicie o Seelen UI:
+
+  ```yaml
+  id: '@gabriel/congresso'
+  metadata:
+    displayName: Congresso Nacional
+    description: 'Video: Joao Pavese, Pexels 30179035'
+  type: Layered
+  thumbnailFilename: natural.jpg
+  html: '<video autoplay loop muted playsinline preload="auto" src="http://asset.localhost/C%3A%5CUsers%5CSEU_USUARIO%5CAppData%5CRoaming%5Ccom.seelen.seelen-ui%5Cwallpapers%5Ccongresso%5Cnatural_longo.webm"></video>'
+  css: 'video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }'
+  ```
+
+- **Custo:** o vídeo usa a placa de vídeo o tempo todo, inclusive na bateria.

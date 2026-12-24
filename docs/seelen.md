@@ -48,6 +48,8 @@ Vídeo de fundo (`@seelen/wallpaper-manager`):
 
 - `multimonitorBehaviour: "Extend"`: um vídeo só para todos os monitores.
   O comentário do script diz que assim eles ficam no mesmo instante do vídeo.
+- O fundo é cadastrado como `type: Layered` (HTML com `<video>`), não como `Video`, para nunca pausar.
+  Veja [Fundo para com janela maximizada ou mouse parado](problemas-comuns.md#fundo-para-com-janela-maximizada-ou-mouse-parado).
 
 Dock (`@seelen/weg`):
 

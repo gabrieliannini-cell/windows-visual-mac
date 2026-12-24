@@ -5,6 +5,7 @@ Ficheiros usados ao lado deste: ok.json (obrigatorio) e icones/ (PNG). ferrament
 """
 import json, os, shutil, subprocess, sys, time, uuid
 from pathlib import Path
+from urllib.parse import quote
 import yaml
 A = Path(__file__).parent; R = A.parent; D = Path(os.environ["APPDATA"])/"com.seelen.seelen-ui"; BK = A/"antes"
 MON = [sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--monitor"]
@@ -32,7 +33,10 @@ def pasta(rel, meta, arquivos):
     if meta: (p/"metadata.yml").write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False), encoding="utf-8")
     for f in arquivos: shutil.copy2(f, p)
 pasta("iconpacks/mac-gabriel", {"id": "@gabriel/mac-icones", "metadata": {"displayName": "Mac", "description": "Icones em placa"}, "entries": ent}, (A/"icones").glob("*.png"))
-pasta("wallpapers/congresso", {"id": "@gabriel/congresso", "metadata": {"displayName": "Congresso Nacional", "description": "Video: Joao Pavese, Pexels 30179035"}, "type": "Video", "filename": "natural_longo.webm", "thumbnailFilename": "natural.jpg"}, [R/"fundo/congresso/natural_longo.webm", R/"fundo/congresso/natural.jpg"])
+# Layered (HTML) em vez de Video: o Seelen pausa fundos Video com janela cobrindo a tela ou 3 min sem mouse
+VID = "http://asset.localhost/" + quote(str(D/"wallpapers/congresso/natural_longo.webm"), safe="")
+pasta("wallpapers/congresso", {"id": "@gabriel/congresso", "metadata": {"displayName": "Congresso Nacional", "description": "Video: Joao Pavese, Pexels 30179035"}, "type": "Layered", "thumbnailFilename": "natural.jpg",
+    "html": f'<video autoplay loop muted playsinline preload="auto" src="{VID}"></video>', "css": "video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }"}, [R/"fundo/congresso/natural_longo.webm", R/"fundo/congresso/natural.jpg"])
 for v in ("ondas-video", "ondas-parado", "brasilia"): shutil.rmtree(D/"wallpapers"/v, ignore_errors=True)
 CAL = R/"seelen/widgets/calendario/pronto"
 if (CAL/"index.js").exists(): shutil.rmtree(D/"widgets/calendario", ignore_errors=True); shutil.copytree(CAL, D/"widgets/calendario")
