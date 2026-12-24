@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- Calendário arrastável com o mouse; lembra a posição e volta ao canto se o monitor for desligado.
+
 ## 1.0.0 - 2026-12-24
 
 Primeira versão publicada.

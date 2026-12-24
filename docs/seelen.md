@@ -72,6 +72,7 @@ Calendário (`@gabriel/calendario`, preset Desktop):
 - Hora, data, grade do mês e os próximos 3 eventos. Dias com evento ficam marcados.
 - Clique abre a Agenda. Atualiza a cada minuto.
 - Lê `calendario/src/eventos.json`, que vem vazio no repositório.
+- Pode ser arrastado com o mouse. A posição fica salva; clique curto abre a agenda.
 
 Central de Controle (`@gabriel/central`, pop-up oculto, abre pelo botão da barra):
 
