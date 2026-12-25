@@ -26,6 +26,7 @@ windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a
 - ⌨️ SomTeclas: som de digitação.
 - 🖱️ Cursor e sons no estilo macOS.
 - 📊 Monitor de CPU e GPU em Python.
+- 🌀 Controle da ventoinha para alguns notebooks Lenovo e dicas para baixar o calor ([guia](docs/calor.md)).
 
 Este projeto não tem vínculo com a Apple nem com a Microsoft.
 
@@ -98,6 +99,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/
 programas/Monitor/       monitor.py
+programas/Ventoinha/     ventoinha.py (alguns Lenovo)
 seelen/tema/             tema CSS
 seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e pronto)
 fundo/                   congresso.py, congresso_natural.py
@@ -131,6 +133,7 @@ skills/                  skill opcional para IAs
 - [Agenda do Google](docs/agenda-google.md)
 - [Limites do Claude](docs/limites-claude.md)
 - [Consumo](docs/consumo.md)
+- [Notebook quente](docs/calor.md)
 - [Problemas comuns](docs/problemas-comuns.md)
 
 ## Usando com ChatGPT, Claude ou outra IA
@@ -166,6 +169,7 @@ Não execute nada por mim: só me diga o comando e o que esperar.
 | Botões das janelas e efeito gênio | [docs/bolinhas.md](docs/bolinhas.md) |
 | Fundo do Congresso | [docs/fundo.md](docs/fundo.md) |
 | Agenda do Google | [docs/agenda-google.md](docs/agenda-google.md) |
+| Notebook quente e ventoinha | [docs/calor.md](docs/calor.md) |
 | Erros comuns | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
 | Desfazer uma parte | [README.md](README.md), seção Como desfazer cada parte |
 

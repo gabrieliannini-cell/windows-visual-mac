@@ -4,6 +4,8 @@
 
 - Widget "Consumo": uso de CPU, GPU e memória, e temperatura.
 - Skill opcional para IAs em `skills/windows-visual-mac/`.
+- Ventoinha: controle para alguns notebooks Lenovo, com modo sempre no máximo.
+- Guia "Notebook quente", com medidas do fundo parado e do limite de frequência.
 
 ## 1.1.1 - 2026-12-25
 

@@ -19,6 +19,7 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 | Agenda do Google | `docs/agenda-google.md` |
 | Widget de limites do Claude | `docs/limites-claude.md` |
 | Widget de CPU, GPU, memória e temperatura | `docs/consumo.md` |
+| Notebook quente, frequência, ventoinha | `docs/calor.md` |
 | Algo deu errado | `docs/problemas-comuns.md` |
 
 ## Regras de segurança

@@ -11,11 +11,12 @@
 - [Agenda do Google](docs/agenda-google.md): how the agenda widget reads Google Calendar through a private iCal address that is never committed.
 - [Limites do Claude](docs/limites-claude.md): the widget that shows Claude Code usage limits.
 - [Consumo](docs/consumo.md): the small CPU, GPU, memory and temperature widget.
+- [Notebook quente](docs/calor.md): what lowered the temperature on the author's laptop, and the fan program for some Lenovo laptops.
 - [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
 
 ## Folders
 
-- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds) and Monitor (Python, CPU and GPU).
+- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU) and Ventoinha (Python, fan control for some Lenovo laptops).
 - [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda, limites, consumo) and the font credit file.
 - [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
 - [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.

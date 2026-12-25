@@ -20,6 +20,10 @@ Uma faixa pequena com o uso de CPU, GPU e memória e a temperatura. Uso fica lar
 
 A temperatura é a do processador. Só vale também para a GPU quando ela é integrada, no mesmo chip.
 
+## Se aparecerem só traços
+
+O `consumo.py` parou. Abra de novo pelo atalho da pasta Inicializar. Se ele foi aberto por outro aplicativo, como o de uma IA, pode fechar quando esse aplicativo for atualizado.
+
 ## Como desfazer
 
 Rode `python consumo.py --sair`, apague o atalho e a pasta do widget e tire a entrada do `settings.json`.
