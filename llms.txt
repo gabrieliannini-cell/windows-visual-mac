@@ -11,16 +11,20 @@
 - [Agenda do Google](docs/agenda-google.md): how the agenda widget reads Google Calendar through a private iCal address that is never committed.
 - [Limites do Claude](docs/limites-claude.md): the widget that shows Claude Code usage limits.
 - [Consumo](docs/consumo.md): the small CPU, GPU, memory and temperature widget.
+- [Notebook quente](docs/calor.md): what lowered the temperature on the author's laptop, and the fan program for some Lenovo laptops.
+- [Tema do Chrome](docs/chrome.md): optional dark Chrome theme with Safari-inspired colors.
+- [Limpeza do Windows](docs/limpeza.md): optional script that removes Xbox and Epic, reduces telemetry and limits Windows Update; what it breaks and how to undo.
 - [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
 
 ## Folders
 
-- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds) and Monitor (Python, CPU and GPU).
+- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU) and Ventoinha (Python, fan control for some Lenovo laptops).
 - [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda, limites, consumo) and the font credit file.
 - [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
 - [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.
 - [cursor/](cursor/): `cursor.py`, which applies a cursor set the user downloads.
-- [ajustes/](ajustes/): `animacoes.py` (Windows animations) and `unificar.ps1` (skips the clock on the lock screen; admin).
+- [ajustes/](ajustes/): `animacoes.py` (Windows animations), `unificar.ps1` (skips the clock on the lock screen; admin) and `limpeza.ps1` (optional Windows cleanup; admin).
+- [chrome/](chrome/): `tema-safari`, an optional Chrome theme.
 - [instalacao/](instalacao/): `instalar.py` (Seelen config; example, adjust before use), `aplicar.ps1`, `ativar.ps1`, `desfazer.ps1`, `montar.py` (login package; example).
 - [skills/](skills/windows-visual-mac/SKILL.md): optional skill that tells an AI assistant how to install, fix, undo and extend this project.
 
@@ -50,6 +54,7 @@
 - Cursor: `python cursor/cursor.py --desfazer`.
 - Animations: `python ajustes/animacoes.py --desfazer` turns them off; it does not restore the previous value.
 - Lock screen: `ajustes/unificar.ps1 -Desfazer` (admin).
+- Windows cleanup: `ajustes/limpeza.ps1 -Desfazer` (admin); removed apps must be reinstalled.
 - Login package: `instalacao/ativar.ps1 -Desfazer` (admin) and `instalacao/desfazer.ps1`.
 
 ## Limitations

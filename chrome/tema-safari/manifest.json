@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Estilo Safari escuro",
+  "version": "1.0",
+  "description": "Cores inspiradas no Safari no modo escuro.",
+  "theme": {
+    "colors": {
+      "frame": [30, 30, 32],
+      "frame_inactive": [38, 38, 40],
+      "background_tab": [30, 30, 32],
+      "background_tab_inactive": [38, 38, 40],
+      "tab_background_text": [174, 174, 178],
+      "tab_background_text_inactive": [142, 142, 147],
+      "toolbar": [54, 54, 56],
+      "tab_text": [255, 255, 255],
+      "toolbar_text": [235, 235, 245],
+      "toolbar_button_icon": [209, 209, 214],
+      "bookmark_text": [209, 209, 214],
+      "omnibox_background": [36, 36, 38],
+      "omnibox_text": [255, 255, 255],
+      "ntp_background": [28, 28, 30],
+      "ntp_text": [255, 255, 255],
+      "ntp_link": [10, 132, 255],
+      "button_background": [54, 54, 56]
+    },
+    "properties": { "ntp_logo_alternate": 1 }
+  }
+}

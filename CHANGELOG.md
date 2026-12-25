@@ -1,9 +1,13 @@
 # Changelog
 
-## Não lançado
+## 1.2.0 - 2026-12-25
 
 - Widget "Consumo": uso de CPU, GPU e memória, e temperatura.
 - Skill opcional para IAs em `skills/windows-visual-mac/`.
+- Ventoinha: controle para alguns notebooks Lenovo, com modo sempre no máximo.
+- Tema do Chrome com cores inspiradas no Safari (`chrome/tema-safari/`).
+- Limpeza opcional do Windows, com simulação e desfazer (`ajustes/limpeza.ps1`).
+- Guia "Notebook quente", com medidas do fundo parado e do limite de frequência.
 
 ## 1.1.1 - 2026-12-25
 

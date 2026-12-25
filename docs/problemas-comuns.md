@@ -36,7 +36,7 @@ Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a sol
 
 - **Sintoma:** uso de CPU alto quando os monitores estão ligados por adaptador USB.
 - **Causa (suspeita, não comprovada):** a imagem desses adaptadores passa pela CPU, então um fundo animado custa mais.
-- **Solução:** não confirmada. Testar com fundo estático para comparar.
+- **Solução:** com o fundo parado, o uso da GPU caiu de 62% para 35% no computador do autor. A CPU caiu pouco. Veja [Notebook quente](calor.md).
 
 ## Tecla Windows sozinha não abre o Iniciar
 

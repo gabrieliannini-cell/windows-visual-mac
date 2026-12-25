@@ -26,6 +26,9 @@ windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a
 - ⌨️ SomTeclas: som de digitação.
 - 🖱️ Cursor e sons no estilo macOS.
 - 📊 Monitor de CPU e GPU em Python.
+- 🌐 Tema do Chrome com cores inspiradas no Safari ([guia](docs/chrome.md)).
+- 🧹 Limpeza opcional do Windows: Xbox, Epic, telemetria e Windows Update ([guia](docs/limpeza.md)).
+- 🌀 Controle da ventoinha para alguns notebooks Lenovo e dicas para baixar o calor ([guia](docs/calor.md)).
 
 Este projeto não tem vínculo com a Apple nem com a Microsoft.
 
@@ -45,7 +48,7 @@ Este repositório não distribui vídeos, ícones de marcas, cursores nem fontes
 ## Aviso importante
 
 - Mexe no registro do usuário (cursor, sons, animações, atalhos) e no Seelen UI.
-- Alguns passos exigem administrador: `ajustes/unificar.ps1` e `instalacao/ativar.ps1`.
+- Alguns passos exigem administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1` e `instalacao/ativar.ps1`.
 - O atalho Win+D fecha a janela da frente quando ela tem bolinhas, em vez de mostrar a área de trabalho.
 - A tecla Windows sozinha fica desativada: apertá-la não abre o menu Iniciar.
 - Teste em um backup ou em uma conta de teste antes de usar no seu dia a dia.
@@ -89,6 +92,8 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 - Cursor: `python cursor\cursor.py --desfazer`.
 - Animações: `python ajustes\animacoes.py --desfazer` desliga as animações; não restaura o valor anterior.
 - Tela de bloqueio: `ajustes\unificar.ps1 -Desfazer` (admin).
+- Limpeza do Windows: `ajustes\limpeza.ps1 -Desfazer` (admin); não reinstala os aplicativos removidos.
+- Tema do Chrome: volte ao tema padrão em Configurações > Aparência.
 - Pacote de login: `instalacao\ativar.ps1 -Desfazer` (admin) e `instalacao\desfazer.ps1` no usuário.
 - Bolinhas, SomTeclas e monitor: feche o processo. O monitor também aceita `--sair`.
 
@@ -98,12 +103,14 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/
 programas/Monitor/       monitor.py
+programas/Ventoinha/     ventoinha.py (alguns Lenovo)
 seelen/tema/             tema CSS
 seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e pronto)
 fundo/                   congresso.py, congresso_natural.py
 sons/                    sons_mac.py
 cursor/                  cursor.py
-ajustes/                 animacoes.py, unificar.ps1
+ajustes/                 animacoes.py, unificar.ps1, limpeza.ps1 (opcional)
+chrome/                  tema-safari (opcional)
 instalacao/              instalar.py, aplicar.ps1, desfazer.ps1, ativar.ps1, montar.py
 docs/                    documentação detalhada
 skills/                  skill opcional para IAs
@@ -131,6 +138,9 @@ skills/                  skill opcional para IAs
 - [Agenda do Google](docs/agenda-google.md)
 - [Limites do Claude](docs/limites-claude.md)
 - [Consumo](docs/consumo.md)
+- [Notebook quente](docs/calor.md)
+- [Tema do Chrome](docs/chrome.md)
+- [Limpeza do Windows](docs/limpeza.md)
 - [Problemas comuns](docs/problemas-comuns.md)
 
 ## Usando com ChatGPT, Claude ou outra IA
@@ -166,6 +176,9 @@ Não execute nada por mim: só me diga o comando e o que esperar.
 | Botões das janelas e efeito gênio | [docs/bolinhas.md](docs/bolinhas.md) |
 | Fundo do Congresso | [docs/fundo.md](docs/fundo.md) |
 | Agenda do Google | [docs/agenda-google.md](docs/agenda-google.md) |
+| Notebook quente e ventoinha | [docs/calor.md](docs/calor.md) |
+| Tema do Chrome | [docs/chrome.md](docs/chrome.md) |
+| Limpeza do Windows | [docs/limpeza.md](docs/limpeza.md) |
 | Erros comuns | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
 | Desfazer uma parte | [README.md](README.md), seção Como desfazer cada parte |
 
