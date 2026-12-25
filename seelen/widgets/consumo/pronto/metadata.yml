@@ -1,0 +1,8 @@
+id: "@gabriel/consumo"
+metadata: {displayName: Consumo, description: "Uso de CPU, GPU e memória, e temperatura"}
+icon: PiCpuFill
+preset: Desktop
+instances: Single
+html: !include index.html
+js: !include index.js
+css: !include index.css
