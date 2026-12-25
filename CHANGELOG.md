@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 1.1.1 - 2026-12-25
 
 - Fundo animado não para mais com janela maximizada nem com o mouse parado (`Layered` em vez de `Video`).
 
