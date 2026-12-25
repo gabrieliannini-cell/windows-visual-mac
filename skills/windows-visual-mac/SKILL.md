@@ -20,12 +20,14 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 | Widget de limites do Claude | `docs/limites-claude.md` |
 | Widget de CPU, GPU, memória e temperatura | `docs/consumo.md` |
 | Notebook quente, frequência, ventoinha | `docs/calor.md` |
+| Tema do Chrome | `docs/chrome.md` |
+| Remover Xbox e Epic, telemetria, Windows Update | `docs/limpeza.md` |
 | Algo deu errado | `docs/problemas-comuns.md` |
 
 ## Regras de segurança
 
 1. Antes de cada script, diga o que ele altera (registro, Seelen, sons, cursor) e como desfazer. Espere a pessoa confirmar.
-2. Peça confirmação à parte para o que exige administrador: `ajustes/unificar.ps1` e `instalacao/ativar.ps1`.
+2. Peça confirmação à parte para o que exige administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1` e `instalacao/ativar.ps1`. No `limpeza.ps1`, rode antes com `-Simular` e nunca inclua uma parte que a pessoa não pediu.
 3. Sugira um ponto de restauração antes da primeira alteração.
 4. Copie `settings.json` e os `state.yml` do Seelen antes de editar.
 5. `instalar.py`, `montar.py` e `ativar.ps1` são exemplos: leia e ajuste os caminhos antes de rodar.
