@@ -20,6 +20,7 @@ windows-visual-mac makes Windows 11 look like macOS. It uses Seelen UI 2.9 for a
 - 🍎 Barra superior e dock no estilo macOS, feitos com o Seelen UI 2.9 e um tema CSS próprio.
 - 🗓️ Widgets de calendário, central de ajustes e agenda.
 - 📈 Widget com os limites de uso do Claude ([guia](docs/limites-claude.md)).
+- 🌡️ Widget pequeno com uso de CPU, GPU e memória, e a temperatura ([guia](docs/consumo.md)).
 - 🏛️ Fundo animado do Congresso Nacional, em loop.
 - 🔴 Bolinhas: botões verde, amarelo e vermelho nas janelas, com efeito gênio ao minimizar.
 - ⌨️ SomTeclas: som de digitação.
@@ -98,13 +99,14 @@ programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/
 programas/Monitor/       monitor.py
 seelen/tema/             tema CSS
-seelen/widgets/          calendario, central, agenda (fonte e pronto)
+seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e pronto)
 fundo/                   congresso.py, congresso_natural.py
 sons/                    sons_mac.py
 cursor/                  cursor.py
 ajustes/                 animacoes.py, unificar.ps1
 instalacao/              instalar.py, aplicar.ps1, desfazer.ps1, ativar.ps1, montar.py
 docs/                    documentação detalhada
+skills/                  skill opcional para IAs
 ```
 
 ## Limitações conhecidas
@@ -128,9 +130,20 @@ docs/                    documentação detalhada
 - [Fundo do Congresso](docs/fundo.md)
 - [Agenda do Google](docs/agenda-google.md)
 - [Limites do Claude](docs/limites-claude.md)
+- [Consumo](docs/consumo.md)
 - [Problemas comuns](docs/problemas-comuns.md)
 
 ## Usando com ChatGPT, Claude ou outra IA
+
+### Skill (opcional)
+
+[`skills/windows-visual-mac/SKILL.md`](skills/windows-visual-mac/SKILL.md) ensina a IA a instalar, consertar, desfazer e modificar o projeto.
+
+- **Claude Code:** copie a pasta `skills/windows-visual-mac` para `~/.claude/skills/`.
+- **Outra IA que aceite skills no formato `SKILL.md`:** copie a mesma pasta para a pasta de skills dela.
+- **Qualquer outra IA:** anexe o `SKILL.md` e o `llms.txt` à conversa, ou cole o texto deles.
+
+### Sem a skill
 
 Copie o bloco abaixo e cole na sua IA:
 

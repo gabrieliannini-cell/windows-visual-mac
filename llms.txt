@@ -9,17 +9,20 @@
 - [Seelen UI](docs/seelen.md): the bar, dock, theme and widgets.
 - [Fundo do Congresso](docs/fundo.md): the two wallpaper scripts, how to get the Pexels video, and how to generate the intermediate files.
 - [Agenda do Google](docs/agenda-google.md): how the agenda widget reads Google Calendar through a private iCal address that is never committed.
+- [Limites do Claude](docs/limites-claude.md): the widget that shows Claude Code usage limits.
+- [Consumo](docs/consumo.md): the small CPU, GPU, memory and temperature widget.
 - [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
 
 ## Folders
 
 - [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds) and Monitor (Python, CPU and GPU).
-- [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda) and the font credit file.
+- [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda, limites, consumo) and the font credit file.
 - [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
 - [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.
 - [cursor/](cursor/): `cursor.py`, which applies a cursor set the user downloads.
 - [ajustes/](ajustes/): `animacoes.py` (Windows animations) and `unificar.ps1` (skips the clock on the lock screen; admin).
 - [instalacao/](instalacao/): `instalar.py` (Seelen config; example, adjust before use), `aplicar.ps1`, `ativar.ps1`, `desfazer.ps1`, `montar.py` (login package; example).
+- [skills/](skills/windows-visual-mac/SKILL.md): optional skill that tells an AI assistant how to install, fix, undo and extend this project.
 
 ## Requirements
 
