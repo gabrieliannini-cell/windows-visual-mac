@@ -4,7 +4,8 @@
 
 ## Docs
 
-- [README](README.md): what it is, risks, requirements, install order, undo, limitations.
+- [README](README.md): short English overview and easy install (`instalar-facil.ps1`).
+- [README.pt-BR](README.pt-BR.md): what it is, risks, requirements, install order, undo, limitations.
 - [Bolinhas](docs/bolinhas.md): the C# program with macOS-style window buttons and the genie minimize effect.
 - [Seelen UI](docs/seelen.md): the bar, dock, theme and widgets.
 - [Fundo do Congresso](docs/fundo.md): the two wallpaper scripts, how to get the Pexels video, and how to generate the intermediate files.

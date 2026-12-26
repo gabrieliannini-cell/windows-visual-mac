@@ -2,10 +2,10 @@ import { Widget, invoke, SeelenCommand } from "@seelen-ui/lib";
 import { grade, proximos } from "./datas.js";
 import eventos from "./eventos.json";
 
-const SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
-const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const fmtData = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-const fmtMes = new Intl.DateTimeFormat("pt-BR", { month: "long" });
+const SEMANA = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(navigator.language, { weekday: "narrow" }).format(new Date(2023, 0, 1 + i)));
+const fmtHora = new Intl.DateTimeFormat(navigator.language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const fmtData = new Intl.DateTimeFormat(navigator.language, { weekday: "long", day: "numeric", month: "long" });
+const fmtMes = new Intl.DateTimeFormat(navigator.language, { month: "long" });
 
 let horaEl, dataEl, mesEl, gradeEl, agendaEl, diaChave = "", timer;
 

@@ -12,7 +12,7 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 | Tarefa | Leia |
 |---|---|
 | Visão geral, pastas e ordem de instalação | `llms.txt` |
-| Instalar, requisitos, riscos, desfazer | `README.md` |
+| Instalar, requisitos, riscos, desfazer | `README.pt-BR.md` |
 | Barra, dock, tema e widgets | `docs/seelen.md` |
 | Botões das janelas e efeito gênio | `docs/bolinhas.md` |
 | Fundo animado | `docs/fundo.md` |
@@ -39,7 +39,7 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 
 1. Pergunte a versão do Windows, quantos monitores há, a escala de cada um e quais partes a pessoa quer. Todas são opcionais.
 2. Confira os requisitos só das partes escolhidas.
-3. Siga a ordem do README, um passo por vez. Confira o resultado antes do próximo.
+3. Siga a ordem do README.pt-BR.md, um passo por vez. Confira o resultado antes do próximo.
 4. No fim, liste o que foi instalado e o comando para desfazer cada parte.
 
 ## Mexer no Seelen UI
@@ -74,7 +74,7 @@ python seelen/widgets/consumo/consumo.py --teste
 - Textos, nomes de arquivos, comentários e commits em português do Brasil. `llms.txt` fica em inglês.
 - Frases curtas e diretas. Diga o que não foi testado.
 - Python com a biblioteca padrão sempre que der. Programas que ficam abertos aceitam `--sair` e `--teste` e têm uma só instância.
-- Todo script que altera o sistema precisa de um jeito de desfazer, documentado no README.
+- Todo script que altera o sistema precisa de um jeito de desfazer, documentado no README.pt-BR.md.
 - Não inclua vídeos, fontes, cursores nem ícones de terceiros. Indique onde baixar.
 - Não inclua dados pessoais nem caminhos com nome de usuário.
-- Registre a mudança no `CHANGELOG.md`, em "Não lançado". Se mudar pastas, requisitos ou comandos, atualize também `README.md`, `llms.txt` e este arquivo.
+- Registre a mudança no `CHANGELOG.md`, em "Não lançado". Se mudar pastas, requisitos ou comandos, atualize também `README.pt-BR.md`, `llms.txt` e este arquivo.

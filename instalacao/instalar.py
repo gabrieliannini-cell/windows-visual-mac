@@ -17,7 +17,7 @@ if "--desfazer" in sys.argv:
 BK.mkdir(exist_ok=True)
 for a in ARQ:
     if not (BK/a.replace("/", "_")).exists(): shutil.copy2(D/a, BK/a.replace("/", "_"))
-ok = dict(json.load(open(A/"ok.json"))); PIN = Path(os.environ["APPDATA"])/r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+ok = json.loads((A/"ok.json").read_text(encoding="utf-8")) if (A/"ok.json").exists() else {}; PIN = Path(os.environ["APPDATA"])/r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
 sm = Path(os.environ["APPDATA"])/r"Microsoft\Windows\Start Menu"; fus = next(iter(sm.rglob("Autodesk Fusion*.lnk")), None); print("fusion:", fus)
 umid = {"chrome": ["Chrome"], "explorer": ["Microsoft.Windows.Explorer"], "claude": ["Claude_pzs8sxrjxfjjc!Claude"], "discord": ["com.squirrel.Discord.Discord"], "firefox": ["308046B0AF4A39CB"]}
 extra = {"chrome": [PIN/"Google Chrome.lnk"], "explorer": [PIN/"File Explorer.lnk", r"C:\WINDOWS\explorer.exe"], "fusion": [fus] if fus else []}
@@ -62,7 +62,8 @@ dock = yaml.safe_load((BK/"data_seelen-weg_state.yml").read_text(encoding="utf-8
 for x in c:
     if x.get("displayName") == "Claude": x["pinned"] = True
 for i, n in (("fusion", "Autodesk Fusion"), ("studio", "Studio 2.0")):
-    p = str(fus) if i == "fusion" and fus else ok[i]; assert Path(p).exists(), p
+    p = str(fus) if i == "fusion" and fus else ok.get(i)
+    if not (i in ok and Path(p).exists()): print("pulei", n); continue
     c.append({"type": "AppOrFile", "id": str(uuid.uuid4()), "displayName": n, "umid": umid.get(i, [None])[0], "path": p, "pinned": True, "preventPinning": False,
         "relaunch": {"command": ok[i], "args": None, "workingDir": str(Path(ok[i]).parent), "icon": None}})
 CFG = "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
