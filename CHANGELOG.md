@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 2026-12-26
+
+- Vigia do Seelen (`ajustes/vigia-seelen.ps1`, opcional): no login, abre a barra, o dock e os widgets se o Seelen falhar na primeira tentativa, e restaura janelas dele que ficaram minimizadas.
+- Guia de problemas: barra e widgets que não aparecem depois de ligar o computador.
+
 ## 1.2.0 - 2026-12-25
 
 - Widget "Consumo": uso de CPU, GPU e memória, e temperatura.
