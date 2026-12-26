@@ -8,6 +8,14 @@ Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a sol
 - **Causa:** o Seelen está reiniciando.
 - **Solução:** esperar de 15 a 40 segundos. Não é erro.
 
+## Barra e widgets não aparecem depois de ligar o computador
+
+- **Sintoma:** depois do login, a barra, o dock e os widgets demoram mais de um minuto ou não aparecem.
+- **Causa:** o serviço do Seelen às vezes não consegue abrir a interface na primeira tentativa, e só tenta de novo cerca de 30 segundos depois. No computador do autor, tudo ficou pronto em 78 segundos num login assim, contra 25 nos normais. O log do Seelen não diz por que a primeira tentativa falhou. O WebView2 tinha sido atualizado minutos antes, mas isso não foi comprovado como causa.
+- **Como conferir:** procure `Seelen UI is not running (failure #1/5)` em `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\SLU Service.log`.
+- **Solução:** copie `ajustes\vigia-seelen.ps1` para uma pasta fixa e rode com `-Instalar`. A cada login ele vigia por 2 minutos, abre o Seelen se ele ficar 8 segundos fora do ar e restaura janelas minimizadas. Para tirar, rode com `-Remover`.
+- **Na hora, sem o vigia:** abra o Seelen UI pelo menu Iniciar.
+
 ## Faixa vazia no topo em tela cheia
 
 - **Sintoma:** aparece uma faixa vazia no topo quando um programa está em tela cheia.

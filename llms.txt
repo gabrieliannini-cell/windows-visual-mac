@@ -44,8 +44,9 @@
 5. Cursor: download apple_cursor and extract it under `cursor/cursor_baixado/x/`, then `python cursor/cursor.py`.
 6. Animations: `python ajustes/animacoes.py`.
 7. Optional, admin: `ajustes/unificar.ps1`.
-8. Optional: `python programas/Monitor/monitor.py --minutos 60`.
-9. Seelen config (example, adjust before use): `python instalacao/instalar.py --monitor CODE`, which needs `instalacao/ok.json` and an `instalacao/icones/` folder.
+8. Optional: copy `ajustes/vigia-seelen.ps1` to a fixed folder and run it with `-Instalar` (logon task that reopens Seelen UI if its first start fails).
+9. Optional: `python programas/Monitor/monitor.py --minutos 60`.
+10. Seelen config (example, adjust before use): `python instalacao/instalar.py --monitor CODE`, which needs `instalacao/ok.json` and an `instalacao/icones/` folder.
 
 ## How to undo
 

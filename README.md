@@ -92,6 +92,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 - Cursor: `python cursor\cursor.py --desfazer`.
 - Animações: `python ajustes\animacoes.py --desfazer` desliga as animações; não restaura o valor anterior.
 - Tela de bloqueio: `ajustes\unificar.ps1 -Desfazer` (admin).
+- Vigia do Seelen: `ajustes\vigia-seelen.ps1 -Remover`.
 - Limpeza do Windows: `ajustes\limpeza.ps1 -Desfazer` (admin); não reinstala os aplicativos removidos.
 - Tema do Chrome: volte ao tema padrão em Configurações > Aparência.
 - Pacote de login: `instalacao\ativar.ps1 -Desfazer` (admin) e `instalacao\desfazer.ps1` no usuário.
@@ -109,7 +110,7 @@ seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e 
 fundo/                   congresso.py, congresso_natural.py
 sons/                    sons_mac.py
 cursor/                  cursor.py
-ajustes/                 animacoes.py, unificar.ps1, limpeza.ps1 (opcional)
+ajustes/                 animacoes.py, unificar.ps1, limpeza.ps1 e vigia-seelen.ps1 (opcionais)
 chrome/                  tema-safari (opcional)
 instalacao/              instalar.py, aplicar.ps1, desfazer.ps1, ativar.ps1, montar.py
 docs/                    documentação detalhada
