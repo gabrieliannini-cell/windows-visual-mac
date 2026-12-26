@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 - 2026-12-26
+
+- Fechar a tampa hiberna o notebook (`ajustes/tampa.ps1`, opcional, admin), com `-Simular` e `-Desfazer`.
+- Ventoinha: solta o modo máximo assim que a tampa fecha ou o Windows vai suspender ou hibernar.
+- Corrigido em Gestos: a tecla Alt podia ficar presa e o teclado parecia parar de funcionar. Quem baixou a 1.4.0 deve atualizar.
+
 ## 1.4.0 - 2026-12-26
 
 - Gestos (`programas/Gestos`, opcional): gestos de quatro dedos no estilo do Mac para touchpads ELAN antigos, que não são "de precisão". Não muda o registro nem o driver.

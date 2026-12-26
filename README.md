@@ -36,6 +36,7 @@ The guides are in Portuguese.
 | Widgets | Calendar, control center, agenda, CPU/GPU/temperature, Claude usage limits | [docs/seelen.md](docs/seelen.md) |
 | Animated wallpaper | National Congress of Brazil, in a loop (video downloaded from Pexels) | [docs/fundo.md](docs/fundo.md) |
 | Touchpad gestures | Four-finger swipes and pinch for older ELAN touchpads that are not "precision" ones (C#) | [docs/gestos.md](docs/gestos.md) |
+| Lid close | Hibernates when you close the lid; the fan program for some Lenovo laptops lets go at once (admin) | [docs/calor.md](docs/calor.md) |
 | Cursor and sounds | macOS-style cursor and synthesized system sounds | [README.pt-BR.md](README.pt-BR.md#instalação-a-partir-do-zero) |
 | Login watchdog | Reopens the bar and widgets if Seelen UI fails to start at login | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
 
