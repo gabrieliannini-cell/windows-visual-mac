@@ -13,13 +13,14 @@
 - [Limites do Claude](docs/limites-claude.md): the widget that shows Claude Code usage limits.
 - [Consumo](docs/consumo.md): the small CPU, GPU, memory and temperature widget.
 - [Notebook quente](docs/calor.md): what lowered the temperature on the author's laptop, and the fan program for some Lenovo laptops.
+- [Gestos](docs/gestos.md): four-finger gestures for older ELAN touchpads that are not Windows precision touchpads.
 - [Tema do Chrome](docs/chrome.md): optional dark Chrome theme with Safari-inspired colors.
 - [Limpeza do Windows](docs/limpeza.md): optional script that removes Xbox and Epic, reduces telemetry and limits Windows Update; what it breaks and how to undo.
 - [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
 
 ## Folders
 
-- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU) and Ventoinha (Python, fan control for some Lenovo laptops).
+- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU), Ventoinha (Python, fan control for some Lenovo laptops) and Gestos (C#, four-finger gestures for older ELAN touchpads).
 - [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda, limites, consumo) and the font credit file.
 - [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
 - [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.
