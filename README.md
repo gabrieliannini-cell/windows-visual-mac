@@ -35,6 +35,7 @@ The guides are in Portuguese.
 | Bolinhas | Red, yellow and green window buttons, genie minimize effect (C#) | [docs/bolinhas.md](docs/bolinhas.md) |
 | Widgets | Calendar, control center, agenda, CPU/GPU/temperature, Claude usage limits | [docs/seelen.md](docs/seelen.md) |
 | Animated wallpaper | National Congress of Brazil, in a loop (video downloaded from Pexels) | [docs/fundo.md](docs/fundo.md) |
+| Touchpad gestures | Four-finger swipes and pinch for older ELAN touchpads that are not "precision" ones (C#) | [docs/gestos.md](docs/gestos.md) |
 | Cursor and sounds | macOS-style cursor and synthesized system sounds | [README.pt-BR.md](README.pt-BR.md#instalação-a-partir-do-zero) |
 | Login watchdog | Reopens the bar and widgets if Seelen UI fails to start at login | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
 

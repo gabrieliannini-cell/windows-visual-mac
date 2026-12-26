@@ -20,6 +20,7 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 | Widget de limites do Claude | `docs/limites-claude.md` |
 | Widget de CPU, GPU, memória e temperatura | `docs/consumo.md` |
 | Notebook quente, frequência, ventoinha | `docs/calor.md` |
+| Gestos do touchpad | `docs/gestos.md` |
 | Tema do Chrome | `docs/chrome.md` |
 | Remover Xbox e Epic, telemetria, Windows Update | `docs/limpeza.md` |
 | Algo deu errado | `docs/problemas-comuns.md` |

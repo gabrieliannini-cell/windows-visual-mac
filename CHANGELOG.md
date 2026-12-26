@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-26
+
+- Gestos (`programas/Gestos`, opcional): gestos de quatro dedos no estilo do Mac para touchpads ELAN antigos, que não são "de precisão". Não muda o registro nem o driver.
+
 ## 1.3.0 - 2026-12-26
 
 - Instalação fácil (`instalar-facil.ps1`): tema e calendário no Seelen UI, sem administrador nem Python, com `-Desfazer`.

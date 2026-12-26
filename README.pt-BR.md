@@ -27,6 +27,7 @@ Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, 
 - 🌐 Tema do Chrome com cores inspiradas no Safari ([guia](docs/chrome.md)).
 - 🧹 Limpeza opcional do Windows: Xbox, Epic, telemetria e Windows Update ([guia](docs/limpeza.md)).
 - 🌀 Controle da ventoinha para alguns notebooks Lenovo e dicas para baixar o calor ([guia](docs/calor.md)).
+- 👆 Gestos de quatro dedos para touchpads ELAN antigos, que não são "de precisão" ([guia](docs/gestos.md)).
 
 Este projeto não tem vínculo com a Apple nem com a Microsoft.
 
@@ -90,6 +91,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 
 - Bolinhas: abra `Bolinhas.exe`. `--animar` força as animações mesmo com o efeito desligado no Windows; `--menu-desktop` deixa o menu do botão direito aparecer na área de trabalho.
 - SomTeclas: abra `SomTeclas.exe`. O volume fica em `config.txt` (padrão 25). `SomTeclas.exe --volume N` grava outro valor.
+- Gestos: abra `Gestos.exe`; `Gestos.exe --sair` encerra. Compile antes com `programas\Gestos\compilar.cmd`.
 - Monitor: `monitor.py --minutos N` roda por N minutos (sem `--minutos`, roda até ser encerrado); `--sair` encerra a instância; `--teste` roda as verificações internas.
 - Agenda: `python seelen\widgets\agenda\sincronizar.py` gera `eventos.json` a partir do endereço em `~\Agenda\endereco.txt`. O endereço nunca é impresso nem gravado no repositório.
 
@@ -105,6 +107,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 - Tema do Chrome: volte ao tema padrão em Configurações > Aparência.
 - Pacote de login: `instalacao\ativar.ps1 -Desfazer` (admin) e `instalacao\desfazer.ps1` no usuário.
 - Bolinhas, SomTeclas e monitor: feche o processo. O monitor também aceita `--sair`.
+- Gestos: `Gestos.exe --sair` e apague o atalho de início, se criou.
 
 ## Estrutura de pastas
 
@@ -113,6 +116,7 @@ programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/
 programas/Monitor/       monitor.py
 programas/Ventoinha/     ventoinha.py (alguns Lenovo)
+programas/Gestos/        Gestos.cs, compilar.cmd (touchpads ELAN antigos)
 seelen/tema/             tema CSS
 seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e pronto)
 fundo/                   congresso.py, congresso_natural.py
@@ -148,6 +152,7 @@ skills/                  skill opcional para IAs
 - [Limites do Claude](docs/limites-claude.md)
 - [Consumo](docs/consumo.md)
 - [Notebook quente](docs/calor.md)
+- [Gestos do touchpad](docs/gestos.md)
 - [Tema do Chrome](docs/chrome.md)
 - [Limpeza do Windows](docs/limpeza.md)
 - [Problemas comuns](docs/problemas-comuns.md)
@@ -186,6 +191,7 @@ Não execute nada por mim: só me diga o comando e o que esperar.
 | Fundo do Congresso | [docs/fundo.md](docs/fundo.md) |
 | Agenda do Google | [docs/agenda-google.md](docs/agenda-google.md) |
 | Notebook quente e ventoinha | [docs/calor.md](docs/calor.md) |
+| Gestos do touchpad | [docs/gestos.md](docs/gestos.md) |
 | Tema do Chrome | [docs/chrome.md](docs/chrome.md) |
 | Limpeza do Windows | [docs/limpeza.md](docs/limpeza.md) |
 | Erros comuns | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
