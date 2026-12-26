@@ -62,6 +62,6 @@ O primeiro comando só mostra o que mudaria. Para desfazer, use `-Desfazer`.
 
 - Vale também com monitor externo: se você usa o notebook fechado em uma mesa, não aplique.
 - Vale para o plano de energia ativo. Se trocar de plano, rode de novo só depois de `-Desfazer`.
-- Ligar a hibernação cria o arquivo `hiberfil.sys` no disco C:, que ocupa alguns gigabytes.
+- Ligar a hibernação cria o arquivo `hiberfil.sys` no disco C:, que ocupa cerca de 40% da memória (8 GB em um notebook com 20 GB).
 - Se a hibernação estava desligada, o script deixa a inicialização rápida desligada, para o resto continuar igual.
 - Downloads e programas param enquanto o notebook está hibernado.

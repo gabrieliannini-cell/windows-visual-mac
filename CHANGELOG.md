@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 - 2026-12-26
+
+- Corrigido em `ajustes/tampa.ps1`: se o arquivo de hibernação do Windows era do tipo reduzido, fechar a tampa não hibernava. O script agora usa o tipo completo e confere antes de mudar a tampa.
+
 ## 1.5.0 - 2026-12-26
 
 - Fechar a tampa hiberna o notebook (`ajustes/tampa.ps1`, opcional, admin), com `-Simular` e `-Desfazer`.
