@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2026-12-26
+
+- Instalação fácil (`instalar-facil.ps1`): tema e calendário no Seelen UI, sem administrador nem Python, com `-Desfazer`.
+- README em inglês; o português completo está em `README.pt-BR.md`.
+- Widget de calendário no idioma do Windows, em vez de só em português.
+- `instalacao/desfazer.ps1` não desinstala mais o Seelen de quem já o tinha, e devolve a configuração e os atalhos anteriores.
+- `instalacao/instalar.py` não exige mais Autodesk Fusion, Studio 2.0 nem `ok.json`.
+
 ## 1.2.1 - 2026-12-26
 
 - Vigia do Seelen (`ajustes/vigia-seelen.ps1`, opcional): no login, abre a barra, o dock e os widgets se o Seelen falhar na primeira tentativa, e restaura janelas dele que ficaram minimizadas.

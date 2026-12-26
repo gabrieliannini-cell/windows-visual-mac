@@ -43,7 +43,9 @@ if (-not (Test-Path "$Destino\aplicado.txt")) {
       if (-not (Test-Path "$Destino\antes-cursor.reg")) { reg.exe export 'HKCU\Control Panel\Cursors' "$Destino\antes-cursor.reg" /y | Out-Null }
       Set-Item $k 'Mac'
       foreach ($p in $m.PSObject.Properties) { Set-ItemProperty $k $p.Name "$Destino\Cursor\$($p.Value)" -Type ExpandString }
-      Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' DisabledHotkeys 'D'
+      $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; $h = (Get-ItemProperty $adv).DisabledHotkeys
+      if ($h -and $h -ne 'D') { $h | Out-File "$Destino\antes-atalhos.txt" }
+      Set-ItemProperty $adv DisabledHotkeys 'D'
       Add-Type 'using System;using System.Runtime.InteropServices;public class VM{[DllImport("user32")]public static extern bool SystemParametersInfo(uint a,uint b,IntPtr c,uint d);}'
       [void][VM]::SystemParametersInfo(0x57,0,[IntPtr]::Zero,0); [void][VM]::SystemParametersInfo(0x1043,0,[IntPtr]1,3)
     }
@@ -61,6 +63,7 @@ if (-not (Test-Path "$Destino\aplicado.txt")) {
         $p = Get-ChildItem 'C:\Program Files\WindowsApps' -Directory -Filter 'Seelen.SeelenUI_*_x64__p6yyn03m1894e' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
         $man = if ($p) { "$($p.FullName)\AppxManifest.xml" } else { (Get-Content "$PSScriptRoot\seelen-manifesto.txt" -Raw).Trim() }
         Add-AppxPackage -Register $man -DisableDevelopmentMode
+        'ok' | Out-File "$Destino\instalei-seelen.txt"
       }
     }
   }
