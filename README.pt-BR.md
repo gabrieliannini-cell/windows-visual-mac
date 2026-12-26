@@ -27,6 +27,7 @@ Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, 
 - 🌐 Tema do Chrome com cores inspiradas no Safari ([guia](docs/chrome.md)).
 - 🧹 Limpeza opcional do Windows: Xbox, Epic, telemetria e Windows Update ([guia](docs/limpeza.md)).
 - 🌀 Controle da ventoinha para alguns notebooks Lenovo e dicas para baixar o calor ([guia](docs/calor.md)).
+- 💤 Fechar a tampa hiberna o notebook ([guia](docs/calor.md#fechar-a-tampa-e-hibernar)).
 - 👆 Gestos de quatro dedos para touchpads ELAN antigos, que não são "de precisão" ([guia](docs/gestos.md)).
 
 Este projeto não tem vínculo com a Apple nem com a Microsoft.
@@ -47,7 +48,7 @@ Este repositório não distribui vídeos, ícones de marcas, cursores nem fontes
 ## Aviso importante
 
 - Mexe no registro do usuário (cursor, sons, animações, atalhos) e no Seelen UI.
-- Alguns passos exigem administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1` e `instalacao/ativar.ps1`.
+- Alguns passos exigem administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1`, `ajustes/tampa.ps1` e `instalacao/ativar.ps1`.
 - O atalho Win+D fecha a janela da frente quando ela tem bolinhas, em vez de mostrar a área de trabalho.
 - A tecla Windows sozinha fica desativada: apertá-la não abre o menu Iniciar.
 - Teste em um backup ou em uma conta de teste antes de usar no seu dia a dia.
@@ -104,6 +105,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 - Tela de bloqueio: `ajustes\unificar.ps1 -Desfazer` (admin).
 - Vigia do Seelen: `ajustes\vigia-seelen.ps1 -Remover`.
 - Limpeza do Windows: `ajustes\limpeza.ps1 -Desfazer` (admin); não reinstala os aplicativos removidos.
+- Tampa: `ajustes\tampa.ps1 -Desfazer` (admin).
 - Tema do Chrome: volte ao tema padrão em Configurações > Aparência.
 - Pacote de login: `instalacao\ativar.ps1 -Desfazer` (admin) e `instalacao\desfazer.ps1` no usuário.
 - Bolinhas, SomTeclas e monitor: feche o processo. O monitor também aceita `--sair`.
@@ -122,7 +124,7 @@ seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e 
 fundo/                   congresso.py, congresso_natural.py
 sons/                    sons_mac.py
 cursor/                  cursor.py
-ajustes/                 animacoes.py, unificar.ps1, limpeza.ps1 e vigia-seelen.ps1 (opcionais)
+ajustes/                 animacoes.py, unificar.ps1, limpeza.ps1, tampa.ps1 e vigia-seelen.ps1 (opcionais)
 chrome/                  tema-safari (opcional)
 instalacao/              instalar.py, aplicar.ps1, desfazer.ps1, ativar.ps1, montar.py
 docs/                    documentação detalhada

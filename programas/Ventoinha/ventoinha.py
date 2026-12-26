@@ -9,8 +9,9 @@ A temperatura vem do log do ThrottleStop (caixa "Log File" marcada),
 que so e gravado a cada 60 s. Sem ela,
 clock alto (turbo) conta como quente.
 Com o arquivo SEMPRE-MAXIMO.txt nesta pasta, fica sempre no maximo.
+Com a tampa fechada ou o Windows suspendendo/hibernando, solta a ventoinha na hora.
 Protocolo: github.com/jiarandiana0307/Lenovo-Fan-Control (MIT)."""
-import ctypes, glob, os, sys, time
+import ctypes, glob, os, sys, threading, time
 from collections import deque
 from ctypes import wintypes as w
 k = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -106,6 +107,50 @@ def log(msg):
         with open(LOG, "a", encoding="utf-8") as f: f.write(time.strftime("%H:%M:%S ") + msg + "\n")
     except OSError: pass
 
+trava = threading.Lock()  # o aviso do Windows chega em outra thread
+parado = {"tampa": False, "suspenso": False}
+TAMPA = bytes.fromhex("4d0f3eba17b89440a2d1d56379e6a0f3")  # GUID_LIDSWITCH_STATE_CHANGE
+
+def aviso_energia(tipo, guid=b"", valor=1):
+    """Trata um aviso de energia do Windows. Devolve True se a ventoinha deve parar."""
+    if tipo == 4: parado["suspenso"] = True                      # PBT_APMSUSPEND
+    elif tipo in (7, 0x12): parado.update(tampa=False, suspenso=False)  # voltou: quem abriu esta usando
+    elif tipo == 0x8013 and guid == TAMPA: parado["tampa"] = valor == 0  # PBT_POWERSETTINGCHANGE
+    return any(parado.values())
+
+def pedir(ligar, forcar=False):
+    """Liga, renova ou solta. Com a tampa fechada nunca liga. Devolve se ficou ligada."""
+    with trava:
+        ligar = ligar and not any(parado.values())
+        if ligar and forcar: renovar()
+        else: maximo(ligar)
+        return ligar
+
+@ctypes.WINFUNCTYPE(w.ULONG, w.LPVOID, w.ULONG, w.LPVOID)
+def _aviso(_ctx, tipo, dados):
+    try:
+        guid, valor = b"", 1
+        if tipo == 0x8013 and dados: guid, valor = ctypes.string_at(dados, 16), ctypes.string_at(dados + 20, 1)[0]
+        antes = any(parado.values())
+        if aviso_energia(tipo, guid, valor) and not antes:
+            pedir(False); log("tampa fechada ou suspendendo: ventoinha solta")
+        elif antes and not any(parado.values()): log("de volta")
+    except Exception as e: log(f"erro no aviso de energia: {e}")
+    return 0
+
+class Assinatura(ctypes.Structure):
+    _fields_ = [("funcao", ctypes.c_void_p), ("ctx", ctypes.c_void_p)]
+_assinatura = Assinatura(ctypes.cast(_aviso, ctypes.c_void_p), None)
+
+def assinar_energia():
+    p = ctypes.WinDLL("powrprof"); h = ctypes.c_void_p(); ref = ctypes.byref
+    p.PowerSettingRegisterNotification.argtypes = [w.LPVOID, w.DWORD, w.LPVOID, w.LPVOID]
+    p.PowerRegisterSuspendResumeNotification.argtypes = [w.DWORD, w.LPVOID, w.LPVOID]
+    r1 = p.PowerSettingRegisterNotification(TAMPA, 2, ref(_assinatura), ref(h))  # 2 = DEVICE_NOTIFY_CALLBACK
+    r2 = p.PowerRegisterSuspendResumeNotification(2, ref(_assinatura), ref(h))
+    if r1 or r2: log(f"sem aviso de energia (erros {r1} e {r2})")
+    return not (r1 or r2)
+
 def renovar():  # driver para sozinho em ~9 s: reabre o modo maximo
     maximo(False); maximo(True)  # sem espera: quanto menor a pausa, menor o pulso
 
@@ -114,6 +159,7 @@ def main():
     k.CreateMutexW(None, False, NOME)
     if ctypes.get_last_error() == 183: return  # ERROR_ALREADY_EXISTS: ja tem uma instancia
     open(LOG, "w").close()
+    assinar_energia()
     q, cs = abrir_contadores(USO, CLOCK)
     ligada = quente = False
     modo, anterior, n, ligou = "auto", None, 0, 0
@@ -132,10 +178,11 @@ def main():
                         anterior = (modo, temp is None)
                         log(f"{modo} (temp {'sem leitura' if temp is None else f'{temp:.0f}'}, uso {uso:.0f}%, clock {clock:.0f}%)")
                 nova = modo == "maximo" or (modo == "meio" and n // 9 % 2 == 0)
+                nova = nova and not any(parado.values())
                 if nova and ligada and time.monotonic() - ligou >= 7.5:
-                    renovar(); ligou = time.monotonic()
+                    ligada = pedir(True, True); ligou = time.monotonic()
                 elif nova != ligada:
-                    maximo(nova); ligada = nova; ligou = time.monotonic()
+                    ligada = pedir(nova); ligou = time.monotonic()
             except Exception as e:
                 log(f"erro no driver: {e}; nova tentativa em 60 s")
                 ligada = quente = False
@@ -162,6 +209,15 @@ def autoteste():
     assert extrair_temp(log_ts) == 63 and extrair_temp("") is None
     assert extrair_temp(log_ts.replace("lixo", "2026-12-24 17:00:01 35.0 20.1 100.0 0 97 0.9 15.0 TEMP\n2026-12-24 17:00:02 35.0 20.1 100.0 0 98 0.9 15.0")) == 98
     assert extrair_temp(log_ts[:log_ts.index("63") + 1]) is None  # linha cortada nao vira 6 graus
+    assert aviso_energia(0x8013, TAMPA, 0) and not aviso_energia(0x8013, TAMPA, 1)  # tampa fecha e abre
+    assert not aviso_energia(0x8013, b"outro", 0)
+    assert aviso_energia(4) and aviso_energia(0x8013, TAMPA, 0) and not aviso_energia(0x12)  # suspende e volta
+    global maximo; de_verdade, pedidos = maximo, []; maximo = pedidos.append
+    try:
+        aviso_energia(4); assert not pedir(True) and not pedir(True, True) and pedidos == [False, False]  # nunca liga fechada
+        aviso_energia(7); assert pedir(True) and pedidos[-1] is True
+    finally: maximo = de_verdade
+    assert assinar_energia()
     print("autoteste OK")
 
 if __name__ == "__main__":

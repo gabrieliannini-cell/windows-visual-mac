@@ -31,6 +31,7 @@ Rode `Gestos.exe --sair` e apague o atalho, se criou. O programa não muda o reg
 
 - A posição dos dedos no touchpad.
 - Os atalhos que outros programas enviam. Enquanto há quatro dedos no touchpad, e até 0,4 segundo depois, ele segura esses atalhos para o driver não repetir a ação.
+- O driver da ELAN às vezes aperta Alt com três dedos e esquece de soltar quando o quarto encosta. O programa solta essa tecla. A versão 1.4.0 não fazia isso, e o teclado podia parecer travado: se acontecer, aperte e solte o Alt esquerdo e atualize.
 - As teclas que você digita passam direto: ele não guarda nem envia nada.
 
 ## Limites

@@ -41,6 +41,27 @@ Para desfazer, volte a cópia e rode `slu restart` de novo.
 - Para ficar sempre no máximo, crie um arquivo `SEMPRE-MAXIMO.txt` na pasta do programa. Apague para voltar ao automático.
 - Para parar, encerre o `pythonw.exe` dele no Gerenciador de Tarefas. A ventoinha volta ao automático em seguida.
 
+- Quando a tampa fecha, ou o Windows vai suspender ou hibernar, o programa solta a ventoinha na hora. Enquanto o notebook estiver ligado, quem decide a rotação é ele; ela só para de vez quando ele desliga.
+
 **Limitação:** a rotação oscila a cada 8 segundos, mais ou menos. O modo do driver gira uns 9 segundos e para sozinho, então o programa precisa religá-lo antes. O notebook não informa a rotação, e o programa não sabe se a ventoinha está girando.
 
 Protocolo: [Lenovo-Fan-Control](https://github.com/jiarandiana0307/Lenovo-Fan-Control) (MIT).
+
+## Fechar a tampa e hibernar
+
+`ajustes/tampa.ps1` faz o notebook hibernar quando a tampa fecha, na tomada e na bateria. Ele salva o que está aberto no disco e desliga: a ventoinha para e a bateria quase não gasta. Ao ligar, tudo volta como estava.
+
+Abra o PowerShell como administrador na pasta do projeto:
+
+```
+powershell -ExecutionPolicy Bypass -File .\ajustes\tampa.ps1 -Simular
+powershell -ExecutionPolicy Bypass -File .\ajustes\tampa.ps1
+```
+
+O primeiro comando só mostra o que mudaria. Para desfazer, use `-Desfazer`.
+
+- Vale também com monitor externo: se você usa o notebook fechado em uma mesa, não aplique.
+- Vale para o plano de energia ativo. Se trocar de plano, rode de novo só depois de `-Desfazer`.
+- Ligar a hibernação cria o arquivo `hiberfil.sys` no disco C:, que ocupa alguns gigabytes.
+- Se a hibernação estava desligada, o script deixa a inicialização rápida desligada, para o resto continuar igual.
+- Downloads e programas param enquanto o notebook está hibernado.

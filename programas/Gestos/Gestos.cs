@@ -42,6 +42,23 @@ class Leitor
     }
 }
 
+// Decide quais teclas injetadas segurar e quais soltar. Duas causas de tecla presa sao tratadas:
+// 1) tecla que ja desceu para o Windows sempre sobe, mesmo com quatro dedos;
+// 2) o driver aperta Alt com tres dedos e, se o quarto encosta, esquece de soltar: Esquecidas() devolve essas teclas.
+class Filtro
+{
+    readonly HashSet<uint> baixas = new HashSet<uint>(), seguras = new HashSet<uint>(), driver = new HashSet<uint>();
+    public bool Segura(uint vk, bool solta, int dedos, bool quatro)
+    {
+        if (solta) { driver.Remove(vk); bool s = seguras.Remove(vk); return !baixas.Remove(vk) && s; }
+        if (quatro && !baixas.Contains(vk)) { seguras.Add(vk); return true; }
+        baixas.Add(vk); if (dedos >= 3) driver.Add(vk);
+        return false;
+    }
+    public uint[] Esquecidas() { uint[] r = new uint[driver.Count]; driver.CopyTo(r); driver.Clear(); baixas.ExceptWith(r); return r; }
+    public int Baixas { get { return baixas.Count; } }
+}
+
 class Gestos : Form
 {
     [StructLayout(LayoutKind.Sequential)] struct RID { public ushort p, u; public uint f; public IntPtr h; }
@@ -66,7 +83,7 @@ class Gestos : Form
 
     const string Nome = "VisualMac.Gestos"; static readonly UIntPtr Meu = new UIntPtr(0x47455354);
     readonly Leitor leitor = new Leitor(); readonly Dictionary<IntPtr, bool> elan = new Dictionary<IntPtr, bool>();
-    int ultimo4 = Environment.TickCount - 100000; readonly HashSet<uint> presas = new HashSet<uint>(); HP hp; IntPtr hook;
+    int ultimo4 = Environment.TickCount - 100000; readonly Filtro filtro = new Filtro(); readonly System.Windows.Forms.Timer fim = new System.Windows.Forms.Timer { Interval = 300 }; HP hp; IntPtr hook;
 
     static string NomeDe(IntPtr h) { uint n = 512; StringBuilder s = new StringBuilder(512); GetRawInputDeviceInfoW(h, 0x20000007, s, ref n); return s.ToString(); }
     static bool EhElan(IntPtr h) { return NomeDe(h).IndexOf("HID#ELAN", StringComparison.OrdinalIgnoreCase) >= 0; }
@@ -81,9 +98,9 @@ class Gestos : Form
     {
         base.OnHandleCreated(e);
         if (!RegisterRawInputDevices(new RID[] { new RID { p = 0xFF00, u = 1, f = 0x100 /*em segundo plano*/, h = Handle } }, 1, (uint)Marshal.SizeOf(typeof(RID)))) throw new System.ComponentModel.Win32Exception();
-        hp = Teclas; hook = SetWindowsHookEx(13, hp, GetModuleHandle(null), 0);
+        fim.Tick += delegate { fim.Stop(); if (leitor.Dedos == 0) Solta(); }; hp = Teclas; hook = SetWindowsHookEx(13, hp, GetModuleHandle(null), 0);
     }
-    protected override void OnFormClosed(FormClosedEventArgs e) { UnhookWindowsHookEx(hook); base.OnFormClosed(e); }
+    protected override void OnFormClosed(FormClosedEventArgs e) { Solta(); UnhookWindowsHookEx(hook); base.OnFormClosed(e); }
 
     // Com quatro dedos no touchpad (e ate 0,4 s depois, porque o driver as vezes atrasa), segura os atalhos que o driver da ELAN injeta. Tecla digitada (sem a marca de injetada) sempre passa.
     IntPtr Teclas(int c, IntPtr w, IntPtr l)
@@ -93,8 +110,7 @@ class Gestos : Form
             KBH k = (KBH)Marshal.PtrToStructure(l, typeof(KBH));
             if ((k.fl & 0x10) != 0 && k.x != Meu)
             {
-                if ((k.fl & 0x80) != 0) { if (presas.Remove(k.vk)) return (IntPtr)1; }
-                else if (leitor.Dedos >= 4 || unchecked(Environment.TickCount - ultimo4) < 400) { presas.Add(k.vk); return (IntPtr)1; }
+                if (filtro.Segura(k.vk, (k.fl & 0x80) != 0, leitor.Dedos, leitor.Dedos >= 4 || unchecked(Environment.TickCount - ultimo4) < 400)) return (IntPtr)1;
             }
         }
         return CallNextHookEx(hook, c, w, l);
@@ -108,9 +124,14 @@ class Gestos : Form
             IntPtr d = IntPtr.Size == 8 ? (IntPtr)BitConverter.ToInt64(b, 8) : (IntPtr)BitConverter.ToInt32(b, 8); bool ok;
             if (!elan.TryGetValue(d, out ok)) elan[d] = ok = EhElan(d);
             int o = (int)hs + 8;   // RAWHID: tamanho e quantidade (4 bytes cada) antes dos dados
-            if (ok) { G g = leitor.Pacote(b, o); if (leitor.Dedos >= 4) ultimo4 = Environment.TickCount; if (g != G.Nada) Faz(g); }
+            if (ok) { G g = leitor.Pacote(b, o); if (leitor.Dedos >= 4) { ultimo4 = Environment.TickCount; Solta(); } else if (leitor.Dedos == 0) { fim.Stop(); fim.Start(); } if (g != G.Nada) Faz(g); }
         }
         base.WndProc(ref m);
+    }
+    static bool Estendida(uint t) { return t == 0x5B || t == 0x5C || t == 0xA3 || t == 0xA5 || t >= 0x25 && t <= 0x28; }
+    void Solta()
+    {
+        foreach (uint t in filtro.Esquecidas()) { INP[] i = new INP[1]; i[0].t = 1; i[0].u.k = new KI { vk = (ushort)t, f = 2u | (Estendida(t) ? 1u : 0), e = Meu }; SendInput(1, i, Marshal.SizeOf(typeof(INP))); }
     }
     static void Combo(params ushort[] v)
     {
@@ -118,7 +139,7 @@ class Gestos : Form
         for (int k = 0; k < i.Length; k++)
         {
             bool solta = k >= v.Length; ushort t = v[solta ? i.Length - 1 - k : k];
-            i[k].t = 1; i[k].u.k = new KI { vk = t, f = (solta ? 2u : 0) | (t == 0x5B || t >= 0x25 && t <= 0x28 ? 1u : 0), e = Meu };
+            i[k].t = 1; i[k].u.k = new KI { vk = t, f = (solta ? 2u : 0) | (Estendida(t) ? 1u : 0), e = Meu };
         }
         SendInput((uint)i.Length, i, Marshal.SizeOf(typeof(INP)));
     }
@@ -164,14 +185,20 @@ class Gestos : Form
         v("quatro dedos parados nao disparam", um(4, 60, 60, 1.05, G.Nada)); v("diagonal nao dispara", um(4, 900, 900, 1, G.Nada));
         byte[] p = new byte[32]; p[0] = 0x5D; p[1] = 0x08; p[2] = 0x34; p[3] = 0x23; p[4] = 0x2E; Leitor l = new Leitor(); l.Pacote(p, 0);
         v("pacote com um dedo", l.Dedos == 1); v("pacote curto e ignorado", new Leitor().Pacote(new byte[4], 0) == G.Nada);
+        Filtro q = new Filtro(); q.Segura(0xA4, false, 3, false); bool tab = q.Segura(9, false, 4, true) && q.Segura(9, true, 4, true); q.Segura(0xA4, false, 4, true);
+        v("Alt desce com tres dedos e sobe com quatro", tab && !q.Segura(0xA4, true, 4, true) && q.Baixas == 0 && q.Esquecidas().Length == 0);
+        v("atalho inteiro com quatro dedos e segurado", q.Segura(0x5B, false, 4, true) && q.Segura(0x5B, true, 0, false) && q.Baixas == 0);
+        q.Segura(0xA4, false, 3, false); uint[] e1 = q.Esquecidas(); v("Alt esquecido pelo driver e solto uma vez", e1.Length == 1 && e1[0] == 0xA4 && q.Baixas == 0 && q.Esquecidas().Length == 0);
+        q.Segura(0xA0, false, 0, false); v("tecla de outro programa nao e mexida", q.Esquecidas().Length == 0 && !q.Segura(0xA0, true, 0, false));
         v("tamanho de INPUT", Marshal.SizeOf(typeof(INP)) == (IntPtr.Size == 8 ? 40 : 28));
         if (arq != null)
         {
-            Leitor r = new Leitor();
+            Leitor r = new Leitor(); Filtro z = new Filtro();
             foreach (string s in File.ReadAllLines(arq))
                 if (s.StartsWith("ETAPA")) Console.Write("\n" + s + ": ");
-                else if (s.StartsWith("pacote ")) { G g = r.Pacote(Array.ConvertAll(s.Substring(7).Split('-'), delegate (string h) { return byte.Parse(h, NumberStyles.HexNumber); }), 8); if (g != G.Nada) Console.Write(g + " "); }
-            Console.WriteLine();
+                else if (s.StartsWith("pacote ")) { G g = r.Pacote(Array.ConvertAll(s.Substring(7).Split('-'), delegate (string h) { return byte.Parse(h, NumberStyles.HexNumber); }), 8); if (r.Dedos >= 4 || r.Dedos == 0) foreach (uint k in z.Esquecidas()) Console.Write("[solta " + k.ToString("X") + "] "); if (g != G.Nada) Console.Write(g + " "); }
+                else if (s.StartsWith("tecla ")) z.Segura(uint.Parse(s.Split(' ')[1], NumberStyles.HexNumber), s.EndsWith("solta"), r.Dedos, r.Dedos >= 4);
+            Console.WriteLine(); v("nenhuma tecla presa no fim da gravacao", z.Baixas == 0);
         }
         return erros;
     }
