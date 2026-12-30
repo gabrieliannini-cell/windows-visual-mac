@@ -61,8 +61,9 @@ class Ec {
 }
 
 // Decide o nivel a cada volta: liga em 65 C, solta abaixo de 58 C.
+// O nivel 7 nao e o teto: muito quente (80 C, ate cair de 75 C) o firmware manda, porque pode girar mais que isso.
 class Controle {
-    public bool Quente;
+    public bool Quente, Critico;
     public int Falhas;
     public bool Desistir { get { return Falhas >= 3; } }
     // Falhas so zera quando a volta inteira deu certo (Certo), senao a escrita poderia falhar para sempre.
@@ -70,7 +71,8 @@ class Controle {
     public byte Passo(bool ok, int temp) {
         if (!ok) { Falhas++; Quente = false; return 0x80; }
         if (temp >= 65) Quente = true; else if (temp < 58) Quente = false;
-        return Quente ? (byte)0x07 : (byte)0x80;
+        if (temp >= 80) Critico = true; else if (temp < 75) Critico = false;
+        return Quente && !Critico ? (byte)0x07 : (byte)0x80;
     }
 }
 
@@ -207,8 +209,10 @@ class ThinkPad {
         Console.WriteLine("Teste: 8 s no maximo, depois volta ao automatico.");
         int antes = LerTudo(ec).Rpm, durante = 0;
         byte ctrl;
+        SetConsoleCtrlHandler(AoFechar, true);
         try { ec.Escreve(0x07); Thread.Sleep(8000); durante = LerTudo(ec).Rpm; }
-        finally { ec.Escreve(0x80); ctrl = LerTudo(ec).Ctrl; }
+        finally { Solta("fim do teste"); }
+        ctrl = LerTudo(ec).Ctrl;
         if (ctrl != 0x80) { Console.WriteLine("ATENCAO: nao voltou ao automatico (0x2F={0:X2}).", ctrl); return 3; }
         if (antes == 65535 || durante == 65535) { Console.WriteLine("Sem leitura de rotacao. Nao gravei o ok."); return 1; }
         bool subiu = Subiu(antes, durante);
@@ -235,7 +239,7 @@ class ThinkPad {
             SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == PowerModes.Suspend) Solta("suspendeu"); else if (e.Mode == PowerModes.Resume) parado = false; };
             SystemEvents.SessionEnding += (s, e) => Solta("fim de sessao");
             AppDomain.CurrentDomain.ProcessExit += (s, e) => Solta("saiu");
-            Console.CancelKeyPress += (s, e) => Solta("Ctrl+C");
+            SetConsoleCtrlHandler(AoFechar, true);
             Log("iniciado");
             Console.WriteLine("Rodando. Para sair: ThinkPad.exe --sair");
             var ctl = new Controle();
@@ -268,13 +272,19 @@ class ThinkPad {
         }
     }
 
+    // Ctrl+C e fechar a janela no X tambem devolvem o automatico. Em campo estatico para o coletor nao levar.
+    delegate bool FechouFn(uint tipo);
+    [DllImport("kernel32")] static extern bool SetConsoleCtrlHandler(FechouFn f, bool por);
+    static readonly FechouFn AoFechar = t => { Solta("janela fechada"); return false; };
+
     // Volta o EC ao automatico (0x80). Chamado em todas as saidas.
     static void Solta(string motivo) {
         lock (Trava) {
             parado = true; // o laco nao religa enquanto suspende ou encerra
             if (ec == null) return;
-            try { ec.Escreve(0x80); Log("automatico: " + motivo); }
-            catch (Exception x) { Log("falha ao soltar (" + motivo + "): " + x.Message); }
+            for (int i = 0; i < 3; i++)
+                try { ec.Escreve(0x80); Log("automatico: " + motivo); return; }
+                catch (Exception x) { Log("falha ao soltar (" + motivo + "): " + x.Message); }
         }
     }
 
@@ -320,6 +330,8 @@ class ThinkPad {
     static int AutoTeste() {
         int f = 0;
         Action<bool, string> chk = (cond, nome) => { if (!cond) { f++; Console.WriteLine("FALHOU: " + nome); } };
+        var cq = new Controle();
+        chk(cq.Passo(true, 79) == 0x07 && cq.Passo(true, 80) == 0x80 && cq.Passo(true, 76) == 0x80 && cq.Passo(true, 74) == 0x07, "muito quente devolve ao firmware");
 
         var sim = new EcSimulado();
         var ec = new Ec(sim, new Mutex(false));

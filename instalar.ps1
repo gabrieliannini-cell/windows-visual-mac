@@ -1,7 +1,7 @@
 ﻿# Instalador: detecta o computador e instala só o que serve, sem Seelen UI. / Installer: detects this computer and installs only what fits, without Seelen UI.
 #   INSTALAR.cmd (duplo clique)    instalar.ps1 -Simular    instalar.ps1 -Desfazer    instalar.ps1 -Teste
 param([switch]$Desfazer, [switch]$Teste, [switch]$Simular, [string]$Dados = "$env:LOCALAPPDATA\VisualMac",
-  [string]$Inicio = [Environment]::GetFolderPath('Startup'), [ValidateSet('verificar', 'teste', 'desfazer')][string]$Elevado, [string]$Origem, [string]$Usuario)
+  [string]$Inicio = [Environment]::GetFolderPath('Startup'), [ValidateSet('verificar', 'teste', 'desfazer')][string]$Elevado, [string]$Origem, [string]$Usuario, [string]$Hashes)
 $ErrorActionPreference = 'Stop'
 $tarefa = 'Visual Mac - Ventoinha ThinkPad'
 $pf = Join-Path $env:ProgramFiles 'VisualMac\Ventoinha'
@@ -43,7 +43,9 @@ function Confirmar-Hash($arquivo, $esperado) {
   }
 }
 function Elevar($acao, $pasta) {
-  $a = '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevado', $acao, '-Origem', "`"$pasta`"", '-Usuario', "`"$env:USERDOMAIN\$env:USERNAME`""
+  $eu = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+  $h = if ($acao -eq 'verificar') { (Get-FileHash "$pasta\ThinkPad.exe", "$pasta\LpcACPIEC.bin").Hash -join ';' } else { '-' }
+  $a = '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevado', $acao, '-Origem', "`"$pasta`"", '-Usuario', "`"$eu`"", '-Hashes', "`"$h`""
   (Start-Process powershell -ArgumentList $a -Verb RunAs -Wait -PassThru).ExitCode
 }
 function Compilar($nome, $exeNome) {
@@ -58,7 +60,7 @@ function Parar($exe) {
   if (-not (Test-Path $exe)) { return }
   try { & $exe --sair | Out-Null } catch {}
   $nome = [IO.Path]::GetFileNameWithoutExtension($exe)
-  for ($n = 0; $n -lt 50 -and (Get-Process $nome -ErrorAction SilentlyContinue | Where-Object Path -eq $exe); $n++) { Start-Sleep -Milliseconds 100 }
+  for ($n = 0; $n -lt 200 -and (Get-Process $nome -ErrorAction SilentlyContinue | Where-Object Path -eq $exe); $n++) { Start-Sleep -Milliseconds 100 }
 }
 function Abrir($exe, $argumentos) { if ($argumentos) { Start-Process $exe $argumentos } else { Start-Process $exe } }
 function Instalar-Programa($nome, $origem, $argumentos) {
@@ -124,10 +126,12 @@ function Ventoinha-Lenovo {
     return
   }
   if (Perguntar (L 'Rodar o teste? A ventoinha deve acelerar por uns 8 segundos.' 'Run the test? The fan should speed up for about 8 seconds.') $true) { & $py $src teste | Out-Host }
-  if (-not (Perguntar (L 'A ventoinha acelerou?' 'Did the fan speed up?') $true)) { return }
+  else { Aviso (L 'Sem o teste, a ventoinha não é instalada.' 'Without the test, fan control is not installed.'); return }
+  if (-not (Perguntar (L 'A ventoinha acelerou?' 'Did the fan speed up?') $false)) { return }
   $dir = Join-Path $Dados 'Ventoinha'
   New-Item $dir -ItemType Directory -Force | Out-Null
   Copy-Item $src $dir -Force
+  $env:PYTHONIOENCODING = 'utf-8'; [Console]::OutputEncoding = [Text.Encoding]::UTF8  # nome de usuário com acento
   $pyw = Join-Path (Split-Path (& $py -c 'import sys; print(sys.executable)').Trim()) 'pythonw.exe'
   $lnk = Join-Path $Inicio 'Visual Mac - Ventoinha.lnk'
   $l = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
@@ -169,9 +173,17 @@ if ($Elevado) {
     Remove-Item (Split-Path $pf) -ErrorAction SilentlyContinue
     exit 0
   }
-  New-Item $pf -ItemType Directory -Force | Out-Null
-  Parar "$pf\ThinkPad.exe"
-  Copy-Item "$Origem\ThinkPad.exe", "$Origem\LpcACPIEC.bin" $pf -Force
+  if ([Security.Principal.WindowsIdentity]::GetCurrent().Name -ne $Usuario) {
+    Aviso (L 'A conta de administrador não é a mesma que abriu o instalador: não dá para instalar a ventoinha assim.' 'The administrator account is not the one that opened the installer: fan control cannot be installed this way.')
+    Start-Sleep 6; exit 4
+  }
+  if ($Elevado -eq 'verificar') {  # copia uma vez só e confere: depois tudo roda de Arquivos de Programas, onde só o administrador escreve
+    New-Item $pf -ItemType Directory -Force | Out-Null
+    Parar "$pf\ThinkPad.exe"
+    Copy-Item "$Origem\ThinkPad.exe", "$Origem\LpcACPIEC.bin" $pf -Force
+    $h = $Hashes -split ';'
+    Confirmar-Hash "$pf\ThinkPad.exe" $h[0]; Confirmar-Hash "$pf\LpcACPIEC.bin" $h[1]
+  }
   & "$pf\ThinkPad.exe" $Elevado
   $c = $LASTEXITCODE
   if ($Elevado -eq 'teste' -and $c -eq 0) {

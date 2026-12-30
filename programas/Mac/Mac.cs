@@ -29,7 +29,7 @@ static class Mac
         if (Array.IndexOf(a, "--sair") >= 0)
         {
             try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
-            catch { return 1; } // nao estava rodando
+            catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
         if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
         if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); return falhas; }
@@ -56,10 +56,10 @@ static class Mac
                 if (esconder) // se este processo morrer, a guarda devolve a barra de tarefas
                 {
                     Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
-                    Win.LiberaEspaco(true);
+                    Win.LiberaEspaco();
                     Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
-                    r.Tick += delegate { Win.BarraNativa(false); };
+                    r.Tick += delegate { Win.LiberaEspaco(); Win.BarraNativa(false); };
                     r.Start();
                 }
                 Win.Vigiar();
@@ -67,7 +67,7 @@ static class Mac
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { if (esconder) { Win.LiberaEspaco(false); Win.BarraNativa(true); } }
+            finally { if (esconder) Win.DevolveBarra(); }
         }
         return 0;
     }
@@ -75,8 +75,7 @@ static class Mac
     static int Guarda(int pid)
     {
         try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
-        Win.LiberaEspaco(false);
-        Win.BarraNativa(true);
+        Win.DevolveBarra();
         return 0;
     }
 
@@ -277,7 +276,7 @@ static class Win
         string n = "";
         try
         {
-            if (alvo.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = FileVersionInfo.GetVersionInfo(alvo).FileDescription;
+            if (alvo.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = !File.Exists(alvo) ? "" : FileVersionInfo.GetVersionInfo(alvo).FileDescription;
             else
             {
                 Guid g = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"); IShellItem i;
@@ -291,24 +290,44 @@ static class Win
 
     // Escondida, a barra nativa ainda reserva a faixa dela; em "ocultar automaticamente" o espaco volta para as janelas.
     // O estado original fica em arquivo: se o computador desligar no meio, a proxima abertura ainda sabe devolver.
-    public static void LiberaEspaco(bool liberar)
+    public static string EstadoBarra { get { return Path.Combine(Mac.Dados, "barra-nativa.txt"); } }
+
+    static int ModoBarra(int novo) // -1 so consulta; bit 1 = ocultar automaticamente
     {
-        string arq = Path.Combine(Mac.Dados, "barra-nativa.txt"); int antes;
         APPBARDATA d = new APPBARDATA(); d.cb = Marshal.SizeOf(d); d.H = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null);
+        if (novo >= 0) { d.L = (IntPtr)novo; SHAppBarMessage(10 /*SETSTATE*/, ref d); }
+        return (int)SHAppBarMessage(4 /*GETSTATE*/, ref d).ToInt64();
+    }
+
+    public static void LiberaEspaco()
+    {
         try
         {
-            if (liberar)
-            {
-                if (!File.Exists(arq)) File.WriteAllText(arq, SHAppBarMessage(4 /*GETSTATE*/, ref d).ToInt64().ToString());
-                d.L = (IntPtr)1; SHAppBarMessage(10 /*SETSTATE*/, ref d);
-            }
-            else if (File.Exists(arq))
-            {
-                d.L = (IntPtr)(int.TryParse(File.ReadAllText(arq), out antes) ? antes : 0);
-                SHAppBarMessage(10, ref d); File.Delete(arq);
-            }
+            if (!File.Exists(EstadoBarra)) File.WriteAllText(EstadoBarra, ModoBarra(-1).ToString());
+            if ((ModoBarra(-1) & 1) == 0) ModoBarra(1);
         }
         catch (Exception e) { Mac.Log("espaco da barra: " + e.Message); }
+    }
+
+    // Depois de escondida, a barra do Windows 11 ignora o ShowWindow ate o modo "ocultar automaticamente" mudar:
+    // alterna o modo ate ela aparecer e termina sempre no modo original.
+    public static void DevolveBarra()
+    {
+        int antes;
+        try { if (!int.TryParse(File.ReadAllText(EstadoBarra), out antes)) antes = 0; }
+        catch (IOException) { antes = ModoBarra(-1); } // sem arquivo: nada foi mudado
+        for (int i = 0; i < 10; i++)
+        {
+            ModoBarra(antes); BarraNativa(true); Thread.Sleep(300);
+            if (ModoBarra(-1) == antes && IsWindowVisible(FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null)))
+            {
+                try { File.Delete(EstadoBarra); } catch (Exception e) { Mac.Log("estado da barra: " + e.Message); }
+                return;
+            }
+            ModoBarra(antes ^ 1); Thread.Sleep(300); BarraNativa(true); Thread.Sleep(100);
+        }
+        ModoBarra(antes);
+        Mac.Log("a barra de tarefas nao voltou"); // o arquivo fica: a proxima saida tenta de novo
     }
 
     public static void BarraNativa(bool mostrar)
