@@ -254,7 +254,7 @@ if __name__ == "__main__":
             maximo(True); time.sleep(1); print("ligada:", hex(estado())); time.sleep(7)
         finally: maximo(False)
         time.sleep(.3); print("de volta:", hex(estado()))
-    elif a == ["autoteste"]: autoteste()
+    elif a == ["autoteste"]: autoteste(); sys.stdout.flush(); os._exit(0)  # sem isto, o aviso de energia chega com o Python fechando e derruba a saida
     elif a == ["verificar"]: sys.exit(verificar())
     elif a: print("uso: ventoinha.py [verificar | teste | autoteste]", file=sys.stderr); sys.exit(2)
     else: main()

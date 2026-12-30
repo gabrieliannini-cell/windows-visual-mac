@@ -35,7 +35,8 @@ Para desfazer, volte a cópia e rode `slu restart` de novo.
 `programas/Ventoinha/ventoinha.py` controla a ventoinha pela função "limpeza de poeira" do driver da Lenovo. Só foi testado no notebook acima.
 
 - Precisa do driver "Lenovo ACPI-Compliant Virtual Power Controller".
-- Rode `python programas\Ventoinha\ventoinha.py teste` antes: a ventoinha acelera por uns 8 segundos.
+- Rode `python programas\Ventoinha\ventoinha.py verificar` primeiro. Ele só lê: mostra o modelo do notebook e diz se o driver responde, sem mexer na ventoinha.
+- Se o driver responder, rode `python programas\Ventoinha\ventoinha.py teste`: a ventoinha deve acelerar por uns 8 segundos.
 - `pythonw programas\Ventoinha\ventoinha.py` deixa o programa aberto. Ele liga o máximo a partir de 60 °C ou com uso alto e solta abaixo de 55 °C. As regras estão no começo do arquivo.
 - A temperatura vem do log do ThrottleStop. Sem ele, o programa usa a frequência do processador.
 - Para ficar sempre no máximo, crie um arquivo `SEMPRE-MAXIMO.txt` na pasta do programa. Apague para voltar ao automático.
@@ -46,6 +47,14 @@ Para desfazer, volte a cópia e rode `slu restart` de novo.
 **Limitação:** a rotação oscila a cada 8 segundos, mais ou menos. O modo do driver gira uns 9 segundos e para sozinho, então o programa precisa religá-lo antes. O notebook não informa a rotação, e o programa não sabe se a ventoinha está girando.
 
 Protocolo: [Lenovo-Fan-Control](https://github.com/jiarandiana0307/Lenovo-Fan-Control) (MIT).
+
+### E em ThinkPad?
+
+Nenhum ThinkPad foi testado aqui, e o Lenovo-Fan-Control não cita a linha. Rode `verificar`: se o driver não for encontrado, o programa não funciona no seu.
+
+Para ThinkPad existe outro projeto, o [TPFanCtrl2](https://github.com/Shuzhengz/TPFanCtrl2). Ele exige administrador e a instalação manual de um driver (TVicPort). A lista de modelos dele tem quase só ThinkPads recentes; dos antigos, cita o X230T. Não testei. Leia os avisos de lá antes: controlar a ventoinha por conta própria pode superaquecer o notebook.
+
+Rodou o `verificar` em outro Lenovo? [Abra uma issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) com o modelo e o que apareceu.
 
 ## Fechar a tampa e hibernar
 
