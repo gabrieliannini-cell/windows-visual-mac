@@ -1,6 +1,6 @@
 ---
 name: windows-visual-mac
-description: Instala, ajusta, conserta, desfaz ou modifica o projeto windows-visual-mac, que deixa o Windows 11 com cara de macOS (barra, dock, tema e widgets no Seelen UI 2.9, fundo animado, cursor, sons, Bolinhas e SomTeclas). Use quando a pessoa citar o projeto, uma dessas partes ou quiser criar um widget nele.
+description: Instala, ajusta, conserta, desfaz ou modifica o projeto windows-visual-mac, que deixa o Windows 11 com cara de macOS (barra e dock próprios ou no Seelen UI 2.9, tema, widgets, fundo animado, cursor, sons, Bolinhas e SomTeclas). Use quando a pessoa citar o projeto, uma dessas partes ou quiser criar um widget nele.
 ---
 
 # windows-visual-mac
@@ -13,7 +13,8 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 |---|---|
 | Visão geral, pastas e ordem de instalação | `llms.txt` |
 | Instalar, requisitos, riscos, desfazer | `README.pt-BR.md` |
-| Barra, dock, tema e widgets | `docs/seelen.md` |
+| Instalar pelo `INSTALAR.cmd`; barra e dock próprios | `docs/mac.md` |
+| Barra, dock, tema e widgets no Seelen | `docs/seelen.md` |
 | Botões das janelas e efeito gênio | `docs/bolinhas.md` |
 | Fundo animado | `docs/fundo.md` |
 | Agenda do Google | `docs/agenda-google.md` |
@@ -28,15 +29,17 @@ Este arquivo diz como trabalhar no projeto. Os fatos ficam nos documentos dele: 
 ## Regras de segurança
 
 1. Antes de cada script, diga o que ele altera (registro, Seelen, sons, cursor) e como desfazer. Espere a pessoa confirmar.
-2. Peça confirmação à parte para o que exige administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1`, `ajustes/tampa.ps1` e `instalacao/ativar.ps1`. No `limpeza.ps1`, rode antes com `-Simular` e nunca inclua uma parte que a pessoa não pediu.
+2. Peça confirmação à parte para o que exige administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1`, `ajustes/tampa.ps1`, `instalacao/ativar.ps1` e a ventoinha de ThinkPad, que instala um driver e é experimental. No `limpeza.ps1`, rode antes com `-Simular` e nunca inclua uma parte que a pessoa não pediu.
 3. Sugira um ponto de restauração antes da primeira alteração.
 4. Copie `settings.json` e os `state.yml` do Seelen antes de editar.
 5. `instalar.py`, `montar.py` e `ativar.ps1` são exemplos: leia e ajuste os caminhos antes de rodar.
-6. Avise antes de instalar o Bolinhas: Win+D passa a fechar a janela da frente, e a tecla Windows sozinha para de abrir o Iniciar.
+6. Avise antes de instalar o Bolinhas: Win+D passa a fechar a janela da frente, e a tecla Windows sozinha para de abrir o Iniciar (menos com `--menu-iniciar`, que o `INSTALAR.cmd` usa).
 7. Nunca mostre nem publique o endereço iCal de `~\Agenda\endereco.txt`.
 8. O projeto foi testado em um único computador. Não prometa que funciona em outro.
 
 ## Instalar
+
+Para a maioria, basta o `INSTALAR.cmd` (`-Simular` antes, para ver o que ele faria). Barra própria e Seelen UI não rodam juntos. Para a instalação completa com o Seelen:
 
 1. Pergunte a versão do Windows, quantos monitores há, a escala de cada um e quais partes a pessoa quer. Todas são opcionais.
 2. Confira os requisitos só das partes escolhidas.

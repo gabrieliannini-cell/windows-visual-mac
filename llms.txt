@@ -1,18 +1,19 @@
 # windows-visual-mac
 
-> Scripts and configs that make Windows 11 look like macOS: a macOS-style top bar and dock with Seelen UI 2.9 (CSS theme and widgets), an animated Congress wallpaper, an Apple-style cursor (downloaded separately), synthesized system sounds, and two small C# tools (Bolinhas and SomTeclas). It also has a Python CPU/GPU monitor. The docs are in Portuguese (Brazil). It changes user registry settings and Seelen config, and some steps need administrator rights. Not affiliated with Apple or Microsoft. License: MIT.
+> Scripts and configs that make Windows 11 look like macOS: a built-in macOS-style top bar, dock and calendar (C#, no Seelen UI needed), an optional Seelen UI 2.9 theme and widgets, an animated Congress wallpaper, an Apple-style cursor (downloaded separately), synthesized system sounds, and small C# tools (Bolinhas and SomTeclas). It also has a Python CPU/GPU monitor. The docs are in Portuguese (Brazil). It changes user registry settings and Seelen config, and some steps need administrator rights. Not affiliated with Apple or Microsoft. License: MIT.
 
 ## Docs
 
-- [README](README.md): short English overview and easy install (`instalar-facil.ps1`).
+- [README](README.md): short English overview and easy install (`INSTALAR.cmd`, which detects the computer and asks before each part).
 - [README.pt-BR](README.pt-BR.md): what it is, risks, requirements, install order, undo, limitations.
+- [Barra e dock próprios](docs/mac.md): the built-in bar, dock and calendar, and the installer. Does not run together with Seelen UI.
 - [Bolinhas](docs/bolinhas.md): the C# program with macOS-style window buttons and the genie minimize effect.
 - [Seelen UI](docs/seelen.md): the bar, dock, theme and widgets.
 - [Fundo do Congresso](docs/fundo.md): the two wallpaper scripts, how to get the Pexels video, and how to generate the intermediate files.
 - [Agenda do Google](docs/agenda-google.md): how the agenda widget reads Google Calendar through a private iCal address that is never committed.
 - [Limites do Claude](docs/limites-claude.md): the widget that shows Claude Code usage limits.
 - [Consumo](docs/consumo.md): the small CPU, GPU, memory and temperature widget.
-- [Notebook quente](docs/calor.md): what lowered the temperature on the author's laptop, and the fan program for some Lenovo laptops.
+- [Notebook quente](docs/calor.md): what lowered the temperature on the author's laptop, and the fan programs for some Lenovo laptops (the ThinkPad 2008 to 2014 one is experimental and untested on real hardware).
 - [Gestos](docs/gestos.md): four-finger gestures for older ELAN touchpads that are not Windows precision touchpads.
 - [Tema do Chrome](docs/chrome.md): optional dark Chrome theme with Safari-inspired colors.
 - [Limpeza do Windows](docs/limpeza.md): optional script that removes Xbox and Epic, reduces telemetry and limits Windows Update; what it breaks and how to undo.
@@ -20,7 +21,8 @@
 
 ## Folders
 
-- [programas/](programas/): Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU), Ventoinha (Python, fan control for some Lenovo laptops) and Gestos (C#, four-finger gestures for older ELAN touchpads).
+- `INSTALAR.cmd` / `instalar.ps1`: installer. `-Simular` only shows the plan, `-Desfazer` undoes it.
+- [programas/](programas/): Mac (C#, bar, dock and calendar), Bolinhas (C#), SomTeclas (C#, typing sounds), Monitor (Python, CPU and GPU), Ventoinha (Python, fan control for some Lenovo laptops) and Gestos (C#, four-finger gestures for older ELAN touchpads).
 - [seelen/](seelen/): the theme (`tema/`), widgets (`widgets/`: calendario, central, agenda, limites, consumo) and the font credit file.
 - [fundo/](fundo/): `congresso.py` and `congresso_natural.py`, which build the wallpaper from a video the user downloads.
 - [sons/](sons/): `sons_mac.py`, which synthesizes and applies system sounds.
@@ -32,12 +34,14 @@
 
 ## Requirements
 
-- Windows 11, Seelen UI 2.9.
+- Windows 11. Nothing else for `INSTALAR.cmd`, except Python for the non-ThinkPad Lenovo fan program. The items below are for the full setup, with Seelen UI 2.9.
 - Python 3.12 with numpy, pillow and pyyaml (pip).
 - ffmpeg with the vidstab filter and the vp9_qsv encoder (Intel Quick Sync) for the wallpaper scripts.
 - The C# programs compile with the .NET Framework 4.0 csc.exe that ships with Windows.
 
 ## Install order
+
+Most people only need `INSTALAR.cmd`. The full setup with Seelen UI:
 
 1. Install Seelen UI 2.9, Python 3.12 and ffmpeg.
 2. Compile Bolinhas and SomTeclas with their `compilar.cmd`.
@@ -52,6 +56,7 @@
 
 ## How to undo
 
+- Anything installed by `INSTALAR.cmd`: `INSTALAR.cmd -Desfazer`.
 - Seelen: `python instalacao/instalar.py --desfazer`.
 - Sounds: `python sons/sons_mac.py --desfazer`.
 - Cursor: `python cursor/cursor.py --desfazer`.
