@@ -1111,6 +1111,8 @@ static class Bol
     static class Gpu
     {
         public const int Linhas = 64, Colunas = 8, Dura = 420, Alvo = 48;
+        // ms sem animacao para soltar swapchain e textura MSAA (memoria de video); Palco recria no proximo uso
+        public const int Ocioso = 10000;
         public static volatile bool Ok;
 
         delegate int DGuid(IntPtr t, ref Guid g, out IntPtr r);
@@ -1137,6 +1139,7 @@ static class Bol
         delegate int DOut(IntPtr t, out IntPtr r);
         delegate int DP(IntPtr t, IntPtr a);
         delegate int D0(IntPtr t);
+        delegate void DVoid(IntPtr t);
 
         [DllImport("d3d11.dll")] static extern int D3D11CreateDevice(IntPtr ad, int tipo, IntPtr sw, uint f, IntPtr niveis, uint n, uint sdk, out IntPtr dev, out int nivel, out IntPtr ctx);
         [DllImport("dcomp.dll")] static extern int DCompositionCreateDevice(IntPtr dxgi, ref Guid g, out IntPtr r);
@@ -1223,10 +1226,14 @@ float4 ps(O i) : SV_Target
             try { Aquece(); Ok = true; }
             catch (Exception e) { Log("genio sem GPU: " + e.Message); Solta(); }
             MSG msg;
+            SetTimer(win, (IntPtr)1, Ocioso, IntPtr.Zero);
             while (GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
             {
                 Action a;
+                bool rodou = false;
                 while (fila.TryDequeue(out a))
+                {
+                    rodou = true;
                     try { a(); }
                     catch (Exception e)
                     {
@@ -1234,6 +1241,14 @@ float4 ps(O i) : SV_Target
                         ShowWindow(win, 0);
                         Solta(); // placa reiniciada: recria no proximo uso
                     }
+                }
+                if (rodou) SetTimer(win, (IntPtr)1, Ocioso, IntPtr.Zero); // animacao: recomeca a contagem
+                else if (msg.hwnd == win && msg.message == WM_TIMER)
+                {
+                    KillTimer(win, (IntPtr)1);
+                    try { SoltaTela(); }
+                    catch (Exception e) { Log("genio: " + e.Message); Solta(); }
+                }
                 DispatchMessage(ref msg);
             }
         }
@@ -1287,10 +1302,17 @@ float4 ps(O i) : SV_Target
 
         static void SoltaTela()
         {
+            if (sc != IntPtr.Zero)
+            {
+                // sem isso o contexto e o visual seguram os buffers e a memoria nao volta
+                if (ctx != IntPtr.Zero) { IntPtr nada = IntPtr.Zero; F<DRt>(ctx, 33)(ctx, 0, ref nada, IntPtr.Zero); }
+                if (vis != IntPtr.Zero && dc != IntPtr.Zero) { F<DP>(vis, 15)(vis, IntPtr.Zero); F<D0>(dc, 3)(dc); }
+            }
             Rel(ref bb); Rel(ref rtv); Rel(ref ms);
             if (espera != IntPtr.Zero) { CloseHandle(espera); espera = IntPtr.Zero; }
             Rel(ref sc);
             tw = th = 0;
+            if (ctx != IntPtr.Zero) F<DVoid>(ctx, 111)(ctx); // Flush: a GPU termina o que ainda usava os buffers
         }
 
         static void Solta()
