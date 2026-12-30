@@ -65,9 +65,10 @@ class Controle {
     public bool Quente;
     public int Falhas;
     public bool Desistir { get { return Falhas >= 3; } }
+    // Falhas so zera quando a volta inteira deu certo (Certo), senao a escrita poderia falhar para sempre.
+    public void Certo() { Falhas = 0; }
     public byte Passo(bool ok, int temp) {
         if (!ok) { Falhas++; Quente = false; return 0x80; }
-        Falhas = 0;
         if (temp >= 65) Quente = true; else if (temp < 58) Quente = false;
         return Quente ? (byte)0x07 : (byte)0x80;
     }
@@ -151,15 +152,16 @@ class EcSimulado : IPortas {
 
 class ThinkPad {
     const int ALTA_RPM = 4000; // teste: "ja estava alta" se passar disso antes do maximo (chute, ajustar)
-    static readonly string Pasta = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "VisualMac");
+    static readonly string Pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VisualMac");
     static readonly string OkPath = Path.Combine(Pasta, "thinkpad-ok.txt");
     static readonly string LogPath = Path.Combine(Pasta, "thinkpad.log");
-    static readonly string DllPath = Path.Combine(Environment.GetEnvironmentVariable("ProgramFiles"), "PawnIO", "PawnIOLib.dll");
+    static readonly string DllPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PawnIO", "PawnIOLib.dll");
     static readonly string ModuloPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LpcACPIEC.bin");
     static readonly object Trava = new object();
     static readonly Regex ModeloRegex = new Regex(@"^(T(60|61|400|410|420|430|440|500|510|520|530|540)(si|s|i|p)?|W(500|510|520|530|540|700|701)|X(60|61|200|201|220|230|240)(s|i|t| Tablet)?|R(60|61|400|500)|L(410|412|420|430|510|512|520|530))$");
     static PawnPortas driver;
     static Ec ec;
+    static volatile bool parado;
 
     static int Main(string[] a) {
         try {
@@ -208,9 +210,10 @@ class ThinkPad {
         try { ec.Escreve(0x07); Thread.Sleep(8000); durante = LerTudo(ec).Rpm; }
         finally { ec.Escreve(0x80); ctrl = LerTudo(ec).Ctrl; }
         if (ctrl != 0x80) { Console.WriteLine("ATENCAO: nao voltou ao automatico (0x2F={0:X2}).", ctrl); return 3; }
-        bool subiu = durante > antes;
+        if (antes == 65535 || durante == 65535) { Console.WriteLine("Sem leitura de rotacao. Nao gravei o ok."); return 1; }
+        bool subiu = Subiu(antes, durante);
         Console.WriteLine("RPM antes {0}, no maximo {1}: {2}", antes, durante, subiu ? "subiu" : "nao subiu");
-        if (!subiu && antes < ALTA_RPM) { Console.WriteLine("Nao gravei o ok."); return 1; }
+        if (!subiu && Math.Min(antes, durante) < ALTA_RPM) { Console.WriteLine("Nao gravei o ok."); return 1; }
         Directory.CreateDirectory(Pasta);
         File.WriteAllText(OkPath, Registro("SystemVersion"));
         Console.WriteLine("Gravado: " + OkPath);
@@ -229,7 +232,7 @@ class ThinkPad {
             int c = Verifica();
             if (c != 0) return c;
             var sair = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\VisualMacThinkPadSair");
-            SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == PowerModes.Suspend) Solta("suspendeu"); };
+            SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == PowerModes.Suspend) Solta("suspendeu"); else if (e.Mode == PowerModes.Resume) parado = false; };
             SystemEvents.SessionEnding += (s, e) => Solta("fim de sessao");
             AppDomain.CurrentDomain.ProcessExit += (s, e) => Solta("saiu");
             Console.CancelKeyPress += (s, e) => Solta("Ctrl+C");
@@ -245,8 +248,8 @@ class ThinkPad {
                         if (!ok) Log("leitura implausivel");
                     } catch (EcException x) { Log("leitura: " + x.Message); }
                     byte v = ctl.Passo(ok, temp);
-                    try { lock (Trava) ec.Escreve(v); }
-                    catch (EcException x) { Log("escrita: " + x.Message); ctl.Falhas++; }
+                    try { lock (Trava) { if (!parado) ec.Escreve(v); } if (ok) ctl.Certo(); }
+                    catch (EcException x) { Log("escrita: " + x.Message); if (ok) ctl.Falhas++; }
                     if (ctl.Desistir) { Log("3 falhas seguidas; encerrando"); break; }
                 }
             } finally { Solta("encerrou"); }
@@ -268,6 +271,7 @@ class ThinkPad {
     // Volta o EC ao automatico (0x80). Chamado em todas as saidas.
     static void Solta(string motivo) {
         lock (Trava) {
+            parado = true; // o laco nao religa enquanto suspende ou encerra
             if (ec == null) return;
             try { ec.Escreve(0x80); Log("automatico: " + motivo); }
             catch (Exception x) { Log("falha ao soltar (" + motivo + "): " + x.Message); }
@@ -300,6 +304,8 @@ class ThinkPad {
     static bool Plausivel(Leitura l) {
         return (l.Ctrl & 0x38) == 0 && l.Temp >= 15 && l.Temp <= 110 && (l.Rpm <= 8000 || l.Rpm == 65535);
     }
+
+    static bool Subiu(int antes, int durante) { return durante >= antes + 300; } // menos que isso e oscilacao normal
 
     static bool Aceito(string fab, string ver) {
         if (fab == null || ver == null || fab.ToUpperInvariant().IndexOf("LENOVO") < 0) return false;
@@ -338,7 +344,9 @@ class ThinkPad {
         c = new Controle();
         c.Passo(true, 70); c.Passo(false, 0); c.Passo(false, 0);
         chk(c.Passo(false, 0) == 0x80 && c.Desistir, "3 falhas seguidas voltam a 0x80 e encerram");
-        chk(c.Passo(true, 70) == 0x07 && !c.Desistir, "sucesso zera as falhas");
+        c.Passo(true, 70); chk(c.Desistir, "leitura boa sem escrita boa nao zera");
+        c.Certo(); chk(c.Passo(true, 70) == 0x07 && !c.Desistir, "volta completa zera as falhas");
+        chk(Subiu(2800, 4200) && !Subiu(2800, 2850) && !Subiu(0, 0), "rotacao subiu");
 
         chk(Aceito("LENOVO", "ThinkPad T430"), "aceita T430");
         chk(Aceito("LENOVO", "ThinkPad X230 Tablet"), "aceita X230 Tablet");
