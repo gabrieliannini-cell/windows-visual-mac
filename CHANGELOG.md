@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 - 2026-12-30
+
+O Seelen UI deixa de ser necessário.
+
+- Barra, dock e calendário próprios (`programas/Mac`), num programa só, sem Seelen UI. O tema e os widgets do Seelen continuam no projeto, como opção.
+- `INSTALAR.cmd`: dois cliques, ele detecta o computador, pergunta se está certo e oferece só o que serve. Tem `-Simular` e `-Desfazer`.
+- Ventoinha: controle experimental para ThinkPads de 2008 a 2014 (`ThinkPad.exe`), pedido nos comentários do Instagram. Nunca foi testado em um ThinkPad de verdade.
+
 ## 1.6.0 - 2026-12-30
 
 Feita a partir dos comentários no Instagram do projeto.

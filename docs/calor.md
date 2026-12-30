@@ -50,11 +50,16 @@ Protocolo: [Lenovo-Fan-Control](https://github.com/jiarandiana0307/Lenovo-Fan-Co
 
 ### E em ThinkPad?
 
-Nenhum ThinkPad foi testado aqui, e o Lenovo-Fan-Control não cita a linha. Rode `verificar`: se o driver não for encontrado, o programa não funciona no seu.
+O `ventoinha.py` não serve para ThinkPad. Para os modelos de 2008 a 2014 há o `ThinkPad.exe`, na mesma pasta. **É experimental: foi escrito a partir da documentação e nunca rodou em um ThinkPad de verdade.** Controlar a ventoinha por conta própria pode superaquecer o notebook.
 
-Para ThinkPad existe outro projeto, o [TPFanCtrl2](https://github.com/Shuzhengz/TPFanCtrl2). Ele exige administrador e a instalação manual de um driver (TVicPort). A lista de modelos dele tem quase só ThinkPads recentes; dos antigos, cita o X230T. Não testei. Leia os avisos de lá antes: controlar a ventoinha por conta própria pode superaquecer o notebook.
+- **Modelos aceitos:** T60, T61, T400 a T440 e T500 a T540 (e variantes `s`, `si`, `p`), W500 a W540 e W700, X60, X61, X200 a X240, R60, R61, R400, R500 e as linhas L410 a L430 e L510 a L530. Em qualquer outro, o programa se recusa a escrever.
+- **Instalar:** pelo `INSTALAR.cmd`. Ele avisa dos riscos e pede que você digite SIM. Depois instala o [PawnIO](https://pawnio.eu), um driver de terceiros assinado, confere se a leitura faz sentido e testa a ventoinha por 8 segundos. Se a rotação não subir, para por aí. Precisa de administrador.
+- **O que faz:** a partir de 65 °C usa o nível 7, o mais alto da escala normal, e solta abaixo de 58 °C. A partir de 80 °C, ou em qualquer erro de leitura, devolve o controle ao notebook.
+- **Parar:** `ThinkPad.exe --sair`. `INSTALAR.cmd -Desfazer` remove o programa e a tarefa de início, e mostra como tirar o PawnIO.
 
-Rodou o `verificar` em outro Lenovo? [Abra uma issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) com o modelo e o que apareceu.
+Para ThinkPads mais novos existe outro projeto, o [TPFanCtrl2](https://github.com/Shuzhengz/TPFanCtrl2), que também não testei. Leia os avisos de lá antes.
+
+Testou em um ThinkPad, ou rodou o `verificar` em outro Lenovo? [Abra uma issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) com o modelo e o que apareceu.
 
 ## Fechar a tampa e hibernar
 

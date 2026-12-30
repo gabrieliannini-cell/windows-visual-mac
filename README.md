@@ -10,7 +10,20 @@
 
 > Tested on a single computer so far. If you try it, please [open an issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) and say what worked and what didn't.
 
-## Easy install: theme and calendar
+## Easy install
+
+No Seelen UI, no Python. Administrator rights are only needed for the ThinkPad fan control.
+
+1. [Download this project](https://github.com/gabrieliannini-cell/windows-visual-mac/archive/refs/heads/main.zip) and extract it.
+2. Double-click `INSTALAR.cmd`.
+
+It detects your computer, asks if it got it right, and offers only the parts that fit: the menu bar, dock and calendar, the window buttons, gestures for older ELAN touchpads, and fan control for some Lenovo laptops. Nothing is installed until you answer.
+
+To see what it would do, run `INSTALAR.cmd -Simular`. To undo, run `INSTALAR.cmd -Desfazer`. Details (in Portuguese): [docs/mac.md](docs/mac.md).
+
+> **ThinkPad fan control is experimental.** It covers 2008 to 2014 models, installs a third-party signed driver (PawnIO), and has never run on a real ThinkPad. [Read this first](docs/calor.md#e-em-thinkpad).
+
+## With Seelen UI instead: theme and calendar
 
 No administrator rights, no Python. It only changes Seelen UI, and it can be undone.
 
@@ -24,7 +37,7 @@ powershell -ExecutionPolicy Bypass -File .\instalar-facil.ps1
 
 To undo, run the same command with `-Desfazer` at the end. This restores the Seelen settings file saved before the first install, so Seelen settings you changed after that are lost.
 
-The screenshots show the full setup. The easy install gives you the bar and dock theme and the calendar, not the wallpaper, the window buttons or the custom dock icons.
+The screenshots show the full Seelen UI setup, with the wallpaper and widgets. The built-in bar and dock look similar, not identical.
 
 ## Optional parts
 
@@ -33,7 +46,7 @@ The guides are in Portuguese.
 | Part | What it does | Guide |
 |---|---|---|
 | Bolinhas | Red, yellow and green window buttons, genie minimize effect (C#) | [docs/bolinhas.md](docs/bolinhas.md) |
-| Widgets | Calendar, control center, agenda, CPU/GPU/temperature, Claude usage limits | [docs/seelen.md](docs/seelen.md) |
+| Widgets (Seelen UI) | Calendar, control center, agenda, CPU/GPU/temperature, Claude usage limits | [docs/seelen.md](docs/seelen.md) |
 | Animated wallpaper | National Congress of Brazil, in a loop (video downloaded from Pexels) | [docs/fundo.md](docs/fundo.md) |
 | Touchpad gestures | Four-finger swipes and pinch for older ELAN touchpads that are not "precision" ones (C#) | [docs/gestos.md](docs/gestos.md) |
 | Lid close | Hibernates when you close the lid; the fan program for some Lenovo laptops lets go at once (admin) | [docs/calor.md](docs/calor.md) |

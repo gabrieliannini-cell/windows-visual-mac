@@ -1,6 +1,6 @@
 # windows-visual-mac
 
-Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, fundo animado do Congresso Nacional, cursor, sons e alguns programas auxiliares.
+Deixa o Windows 11 com cara de macOS: barra e dock próprios (ou no Seelen UI), widgets, tema, fundo animado do Congresso Nacional, cursor, sons e alguns programas auxiliares.
 
 ![Área de trabalho](docs/imagens/area-de-trabalho.png)
 ![Dock](docs/imagens/dock.png)
@@ -15,7 +15,8 @@ Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, 
 
 ## Recursos
 
-- 🍎 Barra superior e dock no estilo macOS, feitos com o Seelen UI 2.9 e um tema CSS próprio.
+- 🍎 Barra superior, dock e calendário no estilo macOS, em um programa próprio, sem Seelen UI ([guia](docs/mac.md)).
+- 🎨 Opção com o Seelen UI 2.9: tema CSS próprio e mais widgets.
 - 🗓️ Widgets de calendário, central de ajustes e agenda.
 - 📈 Widget com os limites de uso do Claude ([guia](docs/limites-claude.md)).
 - 🌡️ Widget pequeno com uso de CPU, GPU e memória, e a temperatura ([guia](docs/consumo.md)).
@@ -26,7 +27,7 @@ Deixa o Windows 11 com cara de macOS: barra e dock no Seelen UI, widgets, tema, 
 - 📊 Monitor de CPU e GPU em Python.
 - 🌐 Tema do Chrome com cores inspiradas no Safari ([guia](docs/chrome.md)).
 - 🧹 Limpeza opcional do Windows: Xbox, Epic, telemetria e Windows Update ([guia](docs/limpeza.md)).
-- 🌀 Controle da ventoinha para alguns notebooks Lenovo e dicas para baixar o calor ([guia](docs/calor.md)).
+- 🌀 Controle da ventoinha para alguns notebooks Lenovo, com suporte experimental a ThinkPads de 2008 a 2014, e dicas para baixar o calor ([guia](docs/calor.md)).
 - 💤 Fechar a tampa hiberna o notebook ([guia](docs/calor.md#fechar-a-tampa-e-hibernar)).
 - 👆 Gestos de quatro dedos para touchpads ELAN antigos, que não são "de precisão" ([guia](docs/gestos.md)).
 
@@ -43,6 +44,7 @@ Este repositório não distribui vídeos, ícones de marcas, cursores nem fontes
 | apple_cursor v2.0.1 | ful1e5 | GPL-3.0 | https://github.com/ful1e5/apple_cursor/releases | extrair em `cursor/cursor_baixado/x/` |
 | Fonte Inter (opcional) | Rasmus Andersson (rsms) | SIL OFL 1.1 | https://github.com/rsms/inter | instalar no Windows e trocar `Inter Mac` por `Inter` nos CSS; sem isso, o tema usa Segoe UI |
 | Som de teclado | C40115 (Wikimedia Commons) | CC BY 4.0 | link em `programas/SomTeclas/sons/CREDITOS.txt` | já incluído em `programas/SomTeclas/sons/` |
+| PawnIO e módulo LpcACPIEC (só ThinkPad) | namazso | conferir no repositório | https://pawnio.eu | o `INSTALAR.cmd` baixa e confere |
 | ffmpeg | projeto ffmpeg | conferir na distribuição usada | https://ffmpeg.org | instalar e deixar no PATH |
 
 ## Aviso importante
@@ -56,12 +58,22 @@ Este repositório não distribui vídeos, ícones de marcas, cursores nem fontes
 ## Requisitos
 
 - Windows 11 (testado em Windows 11 Home).
+- Para o `INSTALAR.cmd`, mais nada, exceto Python na ventoinha de Lenovo que não é ThinkPad. O resto da lista vale para a instalação a partir do zero.
 - Seelen UI 2.9.
 - Python (testado com 3.12) e `pip install numpy pillow pyyaml`. `numpy` é usado por `sons_mac.py` e `congresso_natural.py`; `pillow` por `congresso_natural.py`; `pyyaml` por `instalar.py` e `montar.py`. Os demais scripts usam só a biblioteca padrão.
 - ffmpeg com os filtros `vidstab` e o codificador `vp9_qsv` (usado pelos scripts de fundo). `vp9_qsv` depende de GPU Intel com Quick Sync; em outras máquinas o script de fundo precisa de outro codificador.
 - Os programas em C# compilam com o `csc.exe` do .NET Framework 4.0, que já vem no Windows.
 
-## Instalação fácil: tema e calendário
+## Instalação fácil
+
+Sem Seelen UI e sem Python. Só a ventoinha de ThinkPad pede administrador.
+
+1. [Baixe este projeto](https://github.com/gabrieliannini-cell/windows-visual-mac/archive/refs/heads/main.zip) e extraia.
+2. Dê dois cliques em `INSTALAR.cmd`.
+
+Ele detecta o computador, pergunta se está certo e oferece só o que serve: barra, dock e calendário; Bolinhas; gestos para touchpad ELAN antigo; ventoinha para alguns Lenovo. Nada é instalado sem você responder. `INSTALAR.cmd -Simular` só mostra o que faria, e `INSTALAR.cmd -Desfazer` remove. Veja o [guia](docs/mac.md).
+
+## Com o Seelen UI: tema e calendário
 
 Sem administrador e sem Python. Só mexe no Seelen UI e dá para desfazer.
 
@@ -98,6 +110,7 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 
 ## Como desfazer cada parte
 
+- O que veio do `INSTALAR.cmd`: `INSTALAR.cmd -Desfazer`.
 - Seelen: `python instalacao\instalar.py --desfazer` (restaura os arquivos salvos em `instalacao\antes\`).
 - Sons: `python sons\sons_mac.py --desfazer`.
 - Cursor: `python cursor\cursor.py --desfazer`.
@@ -114,10 +127,12 @@ Para ligar tudo no login de outro usuário, `instalacao\ativar.ps1 -Origem CAMIN
 ## Estrutura de pastas
 
 ```
+INSTALAR.cmd             instalador (instalar.ps1): detecta o computador
+programas/Mac/           Mac.cs, Dock.cs, Barra.cs, compilar.cmd (barra, dock e calendário)
 programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/
 programas/Monitor/       monitor.py
-programas/Ventoinha/     ventoinha.py (alguns Lenovo)
+programas/Ventoinha/     ventoinha.py (alguns Lenovo), ThinkPad.cs (experimental)
 programas/Gestos/        Gestos.cs, compilar.cmd (touchpads ELAN antigos)
 seelen/tema/             tema CSS
 seelen/widgets/          calendario, central, agenda, limites, consumo (fonte e pronto)
@@ -133,7 +148,7 @@ skills/                  skill opcional para IAs
 
 ## Limitações conhecidas
 
-- Testado em um único computador.
+- Testado em um único computador. A ventoinha de ThinkPad não foi testada em nenhum.
 - A aplicação em outros usuários é só simulada; não foi validada em outras contas.
 - O Edge não é removido.
 - A tela de senha não tem relógio. O `unificar.ps1` só pula a tela do relógio.
@@ -147,6 +162,7 @@ skills/                  skill opcional para IAs
 
 ## Documentação
 
+- [Barra e dock próprios](docs/mac.md)
 - [Bolinhas](docs/bolinhas.md)
 - [Seelen UI](docs/seelen.md)
 - [Fundo do Congresso](docs/fundo.md)
@@ -188,7 +204,8 @@ Não execute nada por mim: só me diga o comando e o que esperar.
 |---|---|
 | Entender o projeto e os riscos | [README.pt-BR.md](README.pt-BR.md) |
 | Instalar do zero | [README.pt-BR.md](README.pt-BR.md), seção Instalação a partir do zero |
-| Barra, dock e widgets | [docs/seelen.md](docs/seelen.md) |
+| Barra e dock próprios, instalador | [docs/mac.md](docs/mac.md) |
+| Barra, dock e widgets no Seelen | [docs/seelen.md](docs/seelen.md) |
 | Botões das janelas e efeito gênio | [docs/bolinhas.md](docs/bolinhas.md) |
 | Fundo do Congresso | [docs/fundo.md](docs/fundo.md) |
 | Agenda do Google | [docs/agenda-google.md](docs/agenda-google.md) |
