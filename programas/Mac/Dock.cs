@@ -23,6 +23,7 @@ static class Dock
     static readonly Dictionary<string, ImageSource> icones = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> nomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Fixo> fixosCache = new Dictionary<string, Fixo>(StringComparer.OrdinalIgnoreCase);
+    const double ALTURA = 128;
     static Window janela;
     static DispatcherTimer espreita;
     static Tela tela;
@@ -50,11 +51,11 @@ static class Dock
 
     public static void Abrir()
     {
-        janela = new Window { SizeToContent = SizeToContent.WidthAndHeight, Topmost = true };
+        janela = new Window { Topmost = true, Height = ALTURA };
         Win.Enfeite(janela);
         janela.Background = null; // sem fundo: a area vazia deixa o clique passar
+        Posiciona(); // antes de mostrar: a janela tem tamanho fixo e nunca anda, so o desenho no meio muda
         janela.Show();
-        janela.SizeChanged += delegate { Posiciona(); };
         janela.MouseLeave += delegate { if (revelado && Win.Coberta(janela)) { revelado = false; Esconde(); } };
         espreita = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         espreita.Tick += delegate { if (NaBorda()) { revelado = true; Mostra(); } };
@@ -62,7 +63,7 @@ static class Dock
         rel.Tick += delegate { Atualiza(); };
         rel.Start();
         Win.Mudou += Atualiza;
-        SystemEvents.DisplaySettingsChanged += delegate { Posiciona(); };
+        SystemEvents.DisplaySettingsChanged += delegate { janela.Dispatcher.BeginInvoke((Action)Posiciona); };
         Atualiza();
     }
 
@@ -93,6 +94,11 @@ static class Dock
 
             js.Reverse();
             Mac.Confere(Monta(new List<Fixo>(), js)[0].Chave == m[0].Chave, "trocar o foco nao muda a ordem");
+
+            Tela td = Desenha(new List<Item> { new Item { Tipo = 0 }, new Item { Tipo = 1, Rotulo = new string('W', 80) } });
+            Layout(td.Raiz); Size s0 = td.Raiz.DesiredSize;
+            Aplica(td, 1, false); Layout(td.Raiz);
+            Mac.Confere(td.Raiz.DesiredSize == s0 && s0.Height <= ALTURA, "nome longo sob o mouse nao mexe no dock");
 
             string arq = Path.Combine(tmp, "dock.txt");
             File.WriteAllLines(arq, new[] { "# comentario", "", "  C:\\a.exe  ", AppsFolder + "X!Y" });
@@ -213,16 +219,17 @@ static class Dock
 
     static void Posiciona()
     {
-        janela.Left = (SystemParameters.PrimaryScreenWidth - janela.ActualWidth) / 2;
-        janela.Top = SystemParameters.PrimaryScreenHeight - janela.ActualHeight - 8;
+        janela.Left = 0; janela.Width = SystemParameters.PrimaryScreenWidth;
+        janela.Top = SystemParameters.PrimaryScreenHeight - ALTURA - 8;
     }
 
     static Tela Desenha(List<Item> l)
     {
-        Tela t = new Tela { Itens = l, Raiz = new StackPanel() };
+        Tela t = new Tela { Itens = l, Raiz = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom } };
         t.Nome = new TextBlock { Foreground = Brushes.White, FontSize = 12 };
-        t.Rotulo = new Border { Background = new SolidColorBrush(Color.FromArgb(160, 30, 26, 48)), CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 1, 6, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 26), Opacity = 0, IsHitTestVisible = false, Child = t.Nome };
-        Grid band = new Grid { Height = 50 };
+        t.Rotulo = new Border { Background = new SolidColorBrush(Color.FromArgb(160, 30, 26, 48)), CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 1, 6, 1), Opacity = 0, IsHitTestVisible = false, Child = t.Nome };
+        Canvas band = new Canvas { Height = 50 }; // Canvas: o nome nao conta no tamanho, senao um nome longo empurraria o dock
+        Canvas.SetBottom(t.Rotulo, 26);
         band.Children.Add(t.Rotulo);
         t.Raiz.Children.Add(band);
 
@@ -287,7 +294,7 @@ static class Dock
         FrameworkElement s = t.Slots[sob];
         t.Rotulo.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double x = s.TransformToAncestor(t.Raiz).Transform(new Point(s.ActualWidth / 2, 0)).X - t.Rotulo.DesiredSize.Width / 2;
-        t.Rotulo.Margin = new Thickness(x, 0, 0, 26);
+        Canvas.SetLeft(t.Rotulo, x);
     }
 
     static void Anima(ScaleTransform s, double v, bool anima)

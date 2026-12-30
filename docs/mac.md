@@ -1,6 +1,6 @@
 # Barra e dock próprios (sem Seelen UI)
 
-`programas/Mac` desenha a barra de cima, o dock e o calendário sem precisar do Seelen UI. É um programa só, em C#, que compila com o que já vem no Windows. No computador do autor usou cerca de 68 MB de memória e menos de 1% de um núcleo parado.
+`programas/Mac` desenha a barra de cima, o dock e o calendário sem precisar do Seelen UI. É um programa só, em C#, que compila com o que já vem no Windows. No computador do autor usou cerca de 70 MB de memória e menos de 1% de um núcleo parado.
 
 ## Instalar
 
@@ -26,7 +26,7 @@ O Seelen UI e esta barra não convivem: com ele aberto, o instalador pula a barr
 
 Enquanto o programa está aberto, a barra do Windows fica escondida e em "ocultar automaticamente". Ao sair, ela volta ao modo de antes. Um segundo processo do `Mac.exe` cuida disso se o primeiro travar.
 
-Se ela não voltar, rode `Mac.exe --sair` de novo. Se ainda assim não aparecer, reinicie o "Windows Explorer" no Gerenciador de Tarefas (Ctrl+Shift+Esc).
+Se ela não voltar, reinicie o "Windows Explorer" no Gerenciador de Tarefas (Ctrl+Shift+Esc).
 
 ## O que ele não faz
 

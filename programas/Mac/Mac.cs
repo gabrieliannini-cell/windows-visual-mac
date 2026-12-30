@@ -59,7 +59,7 @@ static class Mac
                     Win.LiberaEspaco();
                     Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
-                    r.Tick += delegate { Win.LiberaEspaco(); Win.BarraNativa(false); };
+                    r.Tick += delegate { Win.BarraNativa(false); };
                     r.Start();
                 }
                 Win.Vigiar();
@@ -309,25 +309,16 @@ static class Win
         catch (Exception e) { Mac.Log("espaco da barra: " + e.Message); }
     }
 
-    // Depois de escondida, a barra do Windows 11 ignora o ShowWindow ate o modo "ocultar automaticamente" mudar:
-    // alterna o modo ate ela aparecer e termina sempre no modo original.
+    // Devolve o modo e mostra a barra, uma vez so. Nunca insistir alternando o modo: cada troca muda a area util
+    // e faz todas as janelas pularem, e outro programa (Seelen UI) pode estar escondendo a barra de proposito.
     public static void DevolveBarra()
     {
         int antes;
-        try { if (!int.TryParse(File.ReadAllText(EstadoBarra), out antes)) antes = 0; }
-        catch (IOException) { antes = ModoBarra(-1); } // sem arquivo: nada foi mudado
-        for (int i = 0; i < 10; i++)
-        {
-            ModoBarra(antes); BarraNativa(true); Thread.Sleep(300);
-            if (ModoBarra(-1) == antes && IsWindowVisible(FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null)))
-            {
-                try { File.Delete(EstadoBarra); } catch (Exception e) { Mac.Log("estado da barra: " + e.Message); }
-                return;
-            }
-            ModoBarra(antes ^ 1); Thread.Sleep(300); BarraNativa(true); Thread.Sleep(100);
-        }
-        ModoBarra(antes);
-        Mac.Log("a barra de tarefas nao voltou"); // o arquivo fica: a proxima saida tenta de novo
+        if (!File.Exists(EstadoBarra)) return; // ja devolvida
+        try { if (!int.TryParse(File.ReadAllText(EstadoBarra), out antes)) antes = 0; File.Delete(EstadoBarra); }
+        catch (Exception e) { Mac.Log("estado da barra: " + e.Message); antes = 0; }
+        if (ModoBarra(-1) != antes) ModoBarra(antes);
+        BarraNativa(true);
     }
 
     public static void BarraNativa(bool mostrar)
