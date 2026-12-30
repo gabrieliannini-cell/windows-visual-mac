@@ -56,6 +56,7 @@ static class Mac
                 if (esconder) // se este processo morrer, a guarda devolve a barra de tarefas
                 {
                     Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
+                    Win.LiberaEspaco(true);
                     Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
                     r.Tick += delegate { Win.BarraNativa(false); };
@@ -66,7 +67,7 @@ static class Mac
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { if (esconder) Win.BarraNativa(true); }
+            finally { if (esconder) { Win.LiberaEspaco(false); Win.BarraNativa(true); } }
         }
         return 0;
     }
@@ -74,6 +75,7 @@ static class Mac
     static int Guarda(int pid)
     {
         try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
+        Win.LiberaEspaco(false);
         Win.BarraNativa(true);
         return 0;
     }
@@ -130,6 +132,10 @@ static class Win
     [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IShellItemImageFactory { [PreserveSig] int GetImage(SIZE s, int f, out IntPtr bmp); }
 
+    [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem { void BindToHandler(); void GetParent(); [PreserveSig] int GetDisplayName(uint tipo, [MarshalAs(UnmanagedType.LPWStr)] out string nome); }
+    [StructLayout(LayoutKind.Sequential)] struct APPBARDATA { public int cb; public IntPtr H; public uint Msg, Borda; public RECT R; public IntPtr L; }
+
     delegate bool EnumProc(IntPtr h, IntPtr l);
     delegate void EvProc(IntPtr k, uint ev, IntPtr h, int o, int c, uint t, uint ms);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
@@ -158,6 +164,8 @@ static class Win
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint f, StringBuilder s, ref int n);
     [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, out IPropertyStore s);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHCreateItemFromParsingName(string n, IntPtr b, ref Guid g, out IShellItemImageFactory f);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHCreateItemFromParsingName(string n, IntPtr b, ref Guid g, out IShellItem f);
+    [DllImport("shell32.dll")] static extern IntPtr SHAppBarMessage(uint m, ref APPBARDATA d);
     [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
 
@@ -204,22 +212,29 @@ static class Win
             if (DwmGetWindowAttribute(h, 14, out oculta, 4) == 0 && oculta != 0) return true;
             string t = Texto(h, false), c = Texto(h, true);
             if (t == "" || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Windows.UI.Core.CoreWindow") return true;
-            l.Add(new Janela { H = h, Titulo = t, Exe = ExeDe(h), Aumid = AumidDe(h), Minimizada = IsIconic(h), Ativa = h == frente });
+            l.Add(new Janela { H = h, Titulo = t, Exe = ExeDe(h), Aumid = AumidDe(h), Minimizada = IsIconic(h), Ativa = h == frente && !IsIconic(h) }); // minimizada pode continuar em primeiro plano
             return true;
         }, IntPtr.Zero);
         return l;
     }
 
-    // A janela da frente cobre o monitor desta tela (maximizada ou tela cheia)? Entao barra e dock saem do caminho.
+    // Alguma janela maximizada ou em tela cheia cobre o monitor desta tela? Entao barra e dock saem do caminho.
     public static bool Coberta(Window w)
     {
-        IntPtr f = GetForegroundWindow(), eu = new WindowInteropHelper(w).Handle; RECT r;
-        string c = Texto(f, true);
-        if (f == IntPtr.Zero || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || IsIconic(f)) return false;
-        IntPtr m = MonitorFromWindow(f, 2);
-        if (m != MonitorFromWindow(eu, 2) || !GetWindowRect(f, out r)) return false;
-        MONITORINFO i = new MONITORINFO(); i.cb = Marshal.SizeOf(i); GetMonitorInfo(m, ref i);
-        return r.L <= i.Util.L && r.T <= i.Util.T && r.R >= i.Util.R && r.B >= i.Util.B;
+        IntPtr m = MonitorFromWindow(new WindowInteropHelper(w).Handle, 1), f = GetForegroundWindow();
+        MONITORINFO i = new MONITORINFO(); i.cb = Marshal.SizeOf(i);
+        if (!GetMonitorInfo(m, ref i)) return false;
+        if (Cobre(f, m, i.Util)) return true; // tela cheia sem titulo nao entra em Janelas()
+        foreach (Janela j in Janelas()) if (Cobre(j.H, m, i.Util)) return true;
+        return false;
+    }
+
+    static bool Cobre(IntPtr h, IntPtr m, RECT u)
+    {
+        RECT r; string c;
+        if (h == IntPtr.Zero || IsIconic(h) || MonitorFromWindow(h, 2) != m || !GetWindowRect(h, out r) || r.L > u.L || r.T > u.T || r.R < u.R || r.B < u.B) return false;
+        c = Texto(h, true);
+        return c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd" && c != "BolinhasOverlay";
     }
 
     public static void Traz(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); SetForegroundWindow(h); }
@@ -254,6 +269,46 @@ static class Win
         }
         catch (Exception e) { Mac.Log("icone " + alvo + ": " + e.Message); return null; }
         finally { if (b != IntPtr.Zero) DeleteObject(b); if (f != null) Marshal.ReleaseComObject(f); }
+    }
+
+    // Nome que a pessoa reconhece: "Explorador de Arquivos", "Google Chrome", "Configuracoes".
+    public static string Nome(string alvo)
+    {
+        string n = "";
+        try
+        {
+            if (alvo.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = FileVersionInfo.GetVersionInfo(alvo).FileDescription;
+            else
+            {
+                Guid g = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"); IShellItem i;
+                if (SHCreateItemFromParsingName(alvo, IntPtr.Zero, ref g, out i) == 0) { i.GetDisplayName(0, out n); Marshal.ReleaseComObject(i); }
+                if (n != null && n.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - 4);
+            }
+        }
+        catch (Exception e) { Mac.Log("nome " + alvo + ": " + e.Message); }
+        return string.IsNullOrEmpty(n) ? Path.GetFileNameWithoutExtension(alvo) : n;
+    }
+
+    // Escondida, a barra nativa ainda reserva a faixa dela; em "ocultar automaticamente" o espaco volta para as janelas.
+    // O estado original fica em arquivo: se o computador desligar no meio, a proxima abertura ainda sabe devolver.
+    public static void LiberaEspaco(bool liberar)
+    {
+        string arq = Path.Combine(Mac.Dados, "barra-nativa.txt"); int antes;
+        APPBARDATA d = new APPBARDATA(); d.cb = Marshal.SizeOf(d); d.H = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null);
+        try
+        {
+            if (liberar)
+            {
+                if (!File.Exists(arq)) File.WriteAllText(arq, SHAppBarMessage(4 /*GETSTATE*/, ref d).ToInt64().ToString());
+                d.L = (IntPtr)1; SHAppBarMessage(10 /*SETSTATE*/, ref d);
+            }
+            else if (File.Exists(arq))
+            {
+                d.L = (IntPtr)(int.TryParse(File.ReadAllText(arq), out antes) ? antes : 0);
+                SHAppBarMessage(10, ref d); File.Delete(arq);
+            }
+        }
+        catch (Exception e) { Mac.Log("espaco da barra: " + e.Message); }
     }
 
     public static void BarraNativa(bool mostrar)

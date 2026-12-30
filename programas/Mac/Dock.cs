@@ -21,12 +21,14 @@ static class Dock
     static readonly bool PT = CultureInfo.CurrentUICulture.Name.StartsWith("pt", StringComparison.OrdinalIgnoreCase);
     static readonly string Arquivo = Path.Combine(Mac.Dados, "dock.txt");
     static readonly Dictionary<string, ImageSource> icones = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> nomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Fixo> fixosCache = new Dictionary<string, Fixo>(StringComparer.OrdinalIgnoreCase);
     static Window janela;
     static DispatcherTimer espreita;
     static Tela tela;
     static string assinatura;
     static bool revelado;
+    static readonly List<string> vistos = new List<string>(); // ordem em que os programas abriram: o dock nao embaralha ao trocar de janela
 
     sealed class Fixo { public string Alvo = "", Aumid = "", Exe = ""; }
 
@@ -89,6 +91,9 @@ static class Dock
             List<Item> m = Monta(new List<Fixo>(), js);
             Mac.Confere(m.Count == 2 && m[0].Js.Count == 2, "janelas do mesmo exe ficam no mesmo grupo");
 
+            js.Reverse();
+            Mac.Confere(Monta(new List<Fixo>(), js)[0].Chave == m[0].Chave, "trocar o foco nao muda a ordem");
+
             string arq = Path.Combine(tmp, "dock.txt");
             File.WriteAllLines(arq, new[] { "# comentario", "", "  C:\\a.exe  ", AppsFolder + "X!Y" });
             List<string> al = Alvos(LinhasDock(arq));
@@ -136,6 +141,9 @@ static class Dock
             }
             it.Js.Add(j);
         }
+        foreach (Item it in l) if (it.Fixo == null && !vistos.Contains(it.Chave)) vistos.Add(it.Chave);
+        vistos.RemoveAll(delegate(string k) { return !abertos.ContainsKey(k); });
+        l.Sort(fixos.Count, l.Count - fixos.Count, Comparer<Item>.Create(delegate(Item a, Item b) { return vistos.IndexOf(a.Chave).CompareTo(vistos.IndexOf(b.Chave)); }));
         return l;
     }
 
@@ -245,7 +253,7 @@ static class Dock
             s.Children.Add(ic); s.Children.Add(ponto);
             s.MouseEnter += delegate { Aplica(t, n, true); };
             s.MouseLeftButtonUp += delegate { Clica(it); };
-            s.MouseRightButtonDown += delegate { s.ContextMenu = it.Tipo == 1 ? Menu(it) : null; };
+            s.MouseRightButtonDown += delegate { if (janela != null) Win.Traz(new System.Windows.Interop.WindowInteropHelper(janela).Handle); /* com foco, o menu fecha ao clicar fora */ s.ContextMenu = it.Tipo == 1 ? Menu(it) : null; };
             filas.Children.Add(s); t.Slots.Add(s); t.Escalas.Add(esc);
         }
         return t;
@@ -275,7 +283,7 @@ static class Dock
         }
         t.Rotulo.Opacity = sob < 0 ? 0 : 1;
         if (sob < 0) return;
-        t.Nome.Text = t.Itens[sob].Rotulo;
+        t.Nome.Text = t.Itens[sob].Tipo == 0 ? T("Iniciar", "Start") : t.Itens[sob].Tipo == 3 ? T("Lixeira", "Recycle Bin") : t.Itens[sob].Rotulo;
         FrameworkElement s = t.Slots[sob];
         t.Rotulo.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double x = s.TransformToAncestor(t.Raiz).Transform(new Point(s.ActualWidth / 2, 0)).X - t.Rotulo.DesiredSize.Width / 2;
@@ -391,8 +399,9 @@ static class Dock
 
     static string Nome(string s)
     {
-        if (s.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)) return s.Substring(s.LastIndexOfAny(new[] { '!', '\\' }) + 1);
-        return Path.GetFileNameWithoutExtension(s);
+        string n;
+        if (!nomes.TryGetValue(s, out n)) nomes[s] = n = Win.Nome(s);
+        return n;
     }
 
     static object Com(object o, string nome, BindingFlags f, params object[] a) { return o.GetType().InvokeMember(nome, f, null, o, a); }

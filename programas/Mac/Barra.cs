@@ -41,14 +41,14 @@ static class Barra
         void P3(); void P4(); void P5(); void P6(); void P7(); void P8();
         [PreserveSig] int GetMasterVolumeLevelScalar(out float n);
         void P10(); void P11(); void P12(); void P13(); void P14();
-        [PreserveSig] int GetMute(out bool m);
+        [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool m);
     }
 
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr depois, int x, int y, int cx, int cy, uint f);
 
     public static void Abrir()
     {
-        BarraJanela b = new BarraJanela(); b.Iniciar(); b.Show();
+        BarraJanela b = new BarraJanela(); b.Show(); b.Iniciar();
         CalendarioJanela c = new CalendarioJanela(); c.Iniciar(); c.Show(); c.Fundo();
     }
 
@@ -190,9 +190,9 @@ static class Barra
     static ContextMenu Menu()
     {
         ContextMenu m = new ContextMenu();
-        m.Items.Add(Opcao("Configura\u00E7\u00F5es", delegate { Mac.Abre("ms-settings:"); }));
-        m.Items.Add(Opcao("Mostrar bandeja", delegate { Win.Teclas(0x5B, 0x42); }));
-        m.Items.Add(Opcao("Sair do Visual Mac", delegate { Application.Current.Shutdown(); }));
+        m.Items.Add(Opcao(Pt ? "Configura\u00E7\u00F5es" : "Settings", delegate { Mac.Abre("ms-settings:"); }));
+        m.Items.Add(Opcao(Pt ? "Mostrar bandeja" : "Show system tray", delegate { Win.Teclas(0x5B, 0x42); }));
+        m.Items.Add(Opcao(Pt ? "Sair do Visual Mac" : "Quit Visual Mac", delegate { Application.Current.Shutdown(); }));
         return m;
     }
 
@@ -243,6 +243,7 @@ static class Barra
             pilhaBorda = Item(bat, Rapido);
             Border ajustes = Item(Interruptores(), Rapido);
             ajustes.ContextMenu = Menu();
+            ajustes.MouseRightButtonDown += delegate { Win.Traz(new WindowInteropHelper(this).Handle); }; // com foco, o menu fecha ao clicar fora
 
             StackPanel esq = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
             esq.Children.Add(Item(nome, null));
@@ -303,7 +304,7 @@ static class Barra
             if (raio.Visibility != r) raio.Visibility = r;
             string dica = pct + "%";
             if (p.BatteryLifeRemaining > 0)
-                dica += " \u00B7 " + p.BatteryLifeRemaining / 3600 + " h " + p.BatteryLifeRemaining % 3600 / 60 + " min restantes";
+                dica += " \u00B7 " + p.BatteryLifeRemaining / 3600 + " h " + p.BatteryLifeRemaining % 3600 / 60 + (Pt ? " min restantes" : " min left");
             if (dica != ultDica) { ultDica = dica; pilhaBorda.ToolTip = dica; }
         }
 
