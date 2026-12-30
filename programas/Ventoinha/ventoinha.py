@@ -10,8 +10,9 @@ que so e gravado a cada 60 s. Sem ela,
 clock alto (turbo) conta como quente.
 Com o arquivo SEMPRE-MAXIMO.txt nesta pasta, fica sempre no maximo.
 Com a tampa fechada ou o Windows suspendendo/hibernando, solta a ventoinha na hora.
+Com "verificar" (so leitura), diz se o driver responde neste notebook, sem mexer na ventoinha.
 Protocolo: github.com/jiarandiana0307/Lenovo-Fan-Control (MIT)."""
-import ctypes, glob, os, sys, threading, time
+import contextlib, ctypes, glob, io, os, sys, threading, time, winreg
 from collections import deque
 from ctypes import wintypes as w
 k = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -151,6 +152,25 @@ def assinar_energia():
     if r1 or r2: log(f"sem aviso de energia (erros {r1} e {r2})")
     return not (r1 or r2)
 
+def _valor(chave, nome):
+    try: return str(winreg.QueryValueEx(chave, nome)[0])
+    except OSError: return "?"
+
+def verificar(ler=estado):
+    """So le: diz se o driver responde. Nunca liga a ventoinha."""
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS") as c:
+        fab, modelo, versao = [_valor(c, n) for n in ("SystemManufacturer", "SystemProductName", "SystemVersion")]
+    print(f"Notebook: {fab} {modelo} ({versao})")
+    try: ler()
+    except OSError as e:
+        if getattr(e, "winerror", None) == 2:
+            print("Driver EnergyDrv não encontrado: este programa não funciona neste notebook.")
+            if "thinkpad" in versao.lower(): print("ThinkPads costumam controlar a ventoinha por outro caminho; veja docs/calor.md.")
+        else: print("O driver existe, mas recusou a leitura:", e)
+        return 1
+    print("Driver encontrado e respondeu. Isso ainda não garante a ventoinha: rode 'ventoinha.py teste' e ouça se ela acelera.")
+    return 0
+
 def renovar():  # driver para sozinho em ~9 s: reabre o modo maximo
     maximo(False); maximo(True)  # sem espera: quanto menor a pausa, menor o pulso
 
@@ -218,6 +238,12 @@ def autoteste():
         aviso_energia(7); assert pedir(True) and pedidos[-1] is True
     finally: maximo = de_verdade
     assert assinar_energia()
+    def falha(n):
+        e = OSError(n, "teste"); e.winerror = n; raise e
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        assert verificar(lambda: 0) == 0
+        assert verificar(lambda: falha(2)) == 1 and "não encontrado" in out.getvalue()
+        assert verificar(lambda: falha(5)) == 1 and "recusou" in out.getvalue()
     print("autoteste OK")
 
 if __name__ == "__main__":
@@ -229,4 +255,6 @@ if __name__ == "__main__":
         finally: maximo(False)
         time.sleep(.3); print("de volta:", hex(estado()))
     elif a == ["autoteste"]: autoteste()
+    elif a == ["verificar"]: sys.exit(verificar())
+    elif a: print("uso: ventoinha.py [verificar | teste | autoteste]", file=sys.stderr); sys.exit(2)
     else: main()
