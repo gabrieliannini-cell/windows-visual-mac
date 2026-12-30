@@ -47,21 +47,29 @@ function Elevar($acao, $pasta) {
   (Start-Process powershell -ArgumentList $a -Verb RunAs -Wait -PassThru).ExitCode
 }
 function Compilar($nome, $exeNome) {
-  $dir = Join-Path $PSScriptRoot "programas\$nome"
+  $dir = Join-Path $PSScriptRoot "programas\$nome"; $antes = (Get-Date).AddSeconds(-2)
   & "$dir\compilar.cmd" | ForEach-Object { Write-Host $_ }
   $exe = Join-Path $dir $exeNome
-  if (-not (Test-Path $exe)) { throw (L "não compilou $exeNome" "did not build $exeNome") }
+  if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $antes) { throw (L "não compilou $exeNome" "did not build $exeNome") }
   $exe
 }
+# Pede para fechar e espera: com o programa aberto, o Windows não deixa trocar nem apagar o arquivo.
+function Parar($exe) {
+  if (-not (Test-Path $exe)) { return }
+  try { & $exe --sair | Out-Null } catch {}
+  $nome = [IO.Path]::GetFileNameWithoutExtension($exe)
+  for ($n = 0; $n -lt 50 -and (Get-Process $nome -ErrorAction SilentlyContinue | Where-Object Path -eq $exe); $n++) { Start-Sleep -Milliseconds 100 }
+}
+function Abrir($exe, $argumentos) { if ($argumentos) { Start-Process $exe $argumentos } else { Start-Process $exe } }
 function Instalar-Programa($nome, $origem, $argumentos) {
   $pasta = Join-Path $Dados $nome; $exe = Join-Path $pasta "$nome.exe"; $lnk = Join-Path $Inicio "Visual Mac - $nome.lnk"
-  if (Test-Path $exe) { try { & $exe --sair | Out-Null } catch {} }
+  Parar $exe
   New-Item $pasta, $Inicio -ItemType Directory -Force | Out-Null
   Copy-Item $origem $exe -Force
   $l = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
   $l.TargetPath = $exe; $l.Arguments = $argumentos; $l.WorkingDirectory = $pasta; $l.Save()
   Registrar "programa|$nome"; Registrar "pasta|$pasta"; Registrar "atalho|$lnk"
-  if (-not $Teste) { Start-Process $exe $argumentos }
+  if (-not $Teste) { Abrir $exe $argumentos }
 }
 function Achar-Python {
   foreach ($c in 'python', 'py') {
@@ -80,7 +88,9 @@ function Ventoinha-ThinkPad {
     & "$staging\ThinkPad.exe" verificar | Out-Host
     $c = $LASTEXITCODE
     if ($c -eq 1) { Aviso (L 'Este modelo não é aceito pelo programa. Nada foi instalado.' 'This model is not accepted by the program. Nothing was installed.'); return }
-    if ($c -eq 2) { & winget install --id namazso.PawnIO --exact --source winget; if ($LASTEXITCODE -ne 0) { throw 'winget (PawnIO) falhou' } }
+    $dll = Join-Path $env:ProgramFiles 'PawnIO\PawnIOLib.dll'
+    if (-not (Test-Path $dll)) { & winget install --id namazso.PawnIO --exact --source winget | Out-Host }
+    if (-not (Test-Path $dll)) { throw (L 'o PawnIO não foi instalado' 'PawnIO was not installed') }
     Invoke-WebRequest $urlModulo -OutFile "$staging\modulos.zip" -UseBasicParsing
     Confirmar-Hash "$staging\modulos.zip" $hashModulo
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -90,10 +100,10 @@ function Ventoinha-ThinkPad {
       if (-not $e) { throw 'LpcACPIEC.bin não está no zip' }
       [IO.Compression.ZipFileExtensions]::ExtractToFile($e, "$staging\LpcACPIEC.bin", $true)
     } finally { $zip.Dispose() }
+    Registrar "tarefa|$tarefa"  # antes de elevar: o -Desfazer limpa mesmo se parar no meio
     if ((Elevar 'verificar' $staging) -ne 0) { Aviso (L 'O driver não passou na verificação elevada. Nada mais foi feito.' 'The driver failed the elevated check. Nothing else was done.'); return }
     if ((Read-Host (L 'Digite SIM para rodar o teste (a ventoinha acelera)' 'Type SIM to run the test (fan speeds up)')) -cne 'SIM') { return }
     if ((Elevar 'teste' $staging) -ne 0) { Aviso (L 'Teste falhou: a tarefa não foi criada.' 'Test failed: task not created.'); return }
-    Registrar "tarefa|$tarefa"; Registrar "pasta|$pf"
     Write-Host (L 'Ventoinha ThinkPad instalada: roda no login, com privilégios elevados.' 'ThinkPad fan control installed: runs at logon, elevated.')
   } finally { Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue }
 }
@@ -135,12 +145,12 @@ function Desfazer-Tudo {
   foreach ($l in $linhas) {
     $p = $l -split '\|', 2
     if ($p[0] -eq 'atalho') { if ($atalhos -contains $p[1]) { Remove-Item $p[1] -Force -ErrorAction SilentlyContinue } else { Aviso "ignorado: $($p[1])" } }
-    elseif ($p[0] -eq 'pasta' -and $p[1] -ne $pf) {
+    elseif ($p[0] -eq 'pasta') {
       if ($pastas -notcontains $p[1]) { Aviso "ignorado: $($p[1])"; continue }
       $dir = $p[1]
       if (-not (Test-Path $dir)) { continue }
       foreach ($f in @(Get-ChildItem $dir -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -eq 'ventoinha.py' })) {
-        if ($f.Extension -eq '.exe') { try { & $f.FullName --sair | Out-Null } catch {} }
+        if ($f.Extension -eq '.exe') { Parar $f.FullName }
         Remove-Item $f.FullName -Force
       }
       if (-not (Get-ChildItem $dir -Force)) { Remove-Item $dir -Force }
@@ -153,21 +163,24 @@ function Desfazer-Tudo {
 
 if ($Elevado) {
   if ($Elevado -eq 'desfazer') {
-    if (Test-Path "$pf\ThinkPad.exe") { & "$pf\ThinkPad.exe" --sair | Out-Null }
+    Parar "$pf\ThinkPad.exe"
     Unregister-ScheduledTask -TaskName $tarefa -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item $pf -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item (Split-Path $pf) -ErrorAction SilentlyContinue
     exit 0
   }
   New-Item $pf -ItemType Directory -Force | Out-Null
+  Parar "$pf\ThinkPad.exe"
   Copy-Item "$Origem\ThinkPad.exe", "$Origem\LpcACPIEC.bin" $pf -Force
   & "$pf\ThinkPad.exe" $Elevado
   $c = $LASTEXITCODE
   if ($Elevado -eq 'teste' -and $c -eq 0) {
-    $acao = New-ScheduledTaskAction -Execute "$pf\ThinkPad.exe" -WorkingDirectory $pf
+    $acao = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\conhost.exe" -Argument "--headless `"$pf\ThinkPad.exe`"" -WorkingDirectory $pf
+    $regras = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
     $gatilho = New-ScheduledTaskTrigger -AtLogOn -User $Usuario
     $principal = New-ScheduledTaskPrincipal -UserId $Usuario -LogonType Interactive -RunLevel Highest
-    Register-ScheduledTask -TaskName $tarefa -Action $acao -Trigger $gatilho -Principal $principal -Force | Out-Null
+    Register-ScheduledTask -TaskName $tarefa -Action $acao -Trigger $gatilho -Principal $principal -Settings $regras -Force | Out-Null
+    Start-ScheduledTask $tarefa
   }
   exit $c
 }
@@ -229,8 +242,8 @@ if ($Simular) {
 
 $fazer = @()
 if ($i.Seelen) { Aviso $seelenAviso } elseif (Perguntar (L 'Instalar barra, dock e calendário?' 'Install bar, dock and calendar?') $true) { $fazer += 'Mac' }
-Aviso (L 'Aviso: a tecla Windows sozinha deixa de abrir o Iniciar e Win+D muda. A instalação usa --menu-iniciar e --menu-desktop para reduzir isso.' 'Warning: the Windows key alone stops opening Start and Win+D changes. The install uses --menu-iniciar and --menu-desktop to reduce that.')
-if (Perguntar (L 'Instalar as Bolinhas?' 'Install Bolinhas?') $true) { $fazer += 'Bolinhas' }
+Aviso (L 'Bolinhas: botões vermelho, amarelo e verde nas janelas. Com elas, Win+D fecha a janela da frente em vez de mostrar a área de trabalho.' 'Bolinhas: red, yellow and green window buttons. With them, Win+D closes the front window instead of showing the desktop.')
+if (Perguntar (L 'Instalar as Bolinhas?' 'Install the window buttons?') $true) { $fazer += 'Bolinhas' }
 if ($i.Touchpad -and (Perguntar (L 'Instalar gestos de quatro dedos?' 'Install four-finger gestures?') $true)) { $fazer += 'Gestos' }
 $argsDe = @{ Mac = ''; Bolinhas = '--menu-iniciar --menu-desktop'; Gestos = '' }
 foreach ($n in $fazer) {
