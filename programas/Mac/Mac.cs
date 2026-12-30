@@ -1,0 +1,265 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+// Barra, dock e calendario no estilo do Mac, sem depender de outro programa. So usa o que ja vem no Windows.
+//   Mac.exe                abre
+//   Mac.exe --sair         fecha e devolve a barra de tarefas
+//   Mac.exe --teste        testes de logica, sem janelas (codigo de saida = falhas)
+//   Mac.exe --prova PASTA  desenha dock, barra e calendario em PNG, sem mostrar nada na tela
+//   Mac.exe --com-barra    nao esconde a barra de tarefas do Windows
+static class Mac
+{
+    public static readonly string Dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VisualMac");
+    const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair";
+    static int falhas;
+
+    [STAThread]
+    static int Main(string[] a)
+    {
+        if (Array.IndexOf(a, "--sair") >= 0)
+        {
+            try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
+            catch { return 1; } // nao estava rodando
+        }
+        if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
+        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); return falhas; }
+        Directory.CreateDirectory(Dados);
+        Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        int p = Array.IndexOf(a, "--prova");
+        if (p >= 0 && p + 1 < a.Length)
+        {
+            Directory.CreateDirectory(a[p + 1]);
+            Dock.Prova(a[p + 1]); Barra.Prova(a[p + 1]);
+            return 0;
+        }
+        bool nova;
+        using (Mutex m = new Mutex(true, Unica, out nova))
+        {
+            if (!nova) return 0;
+            app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e) { Log(e.Exception.ToString()); e.Handled = true; };
+            EventWaitHandle sair = new EventWaitHandle(false, EventResetMode.AutoReset, Sinal);
+            Thread t = new Thread(delegate() { sair.WaitOne(); app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); });
+            t.IsBackground = true; t.Start();
+            bool esconder = Array.IndexOf(a, "--com-barra") < 0;
+            try
+            {
+                if (esconder) // se este processo morrer, a guarda devolve a barra de tarefas
+                {
+                    Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
+                    Win.BarraNativa(false);
+                    DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
+                    r.Tick += delegate { Win.BarraNativa(false); };
+                    r.Start();
+                }
+                Win.Vigiar();
+                Dock.Abrir(); Barra.Abrir();
+                app.Run();
+            }
+            catch (Exception e) { Log(e.ToString()); return 1; }
+            finally { if (esconder) Win.BarraNativa(true); }
+        }
+        return 0;
+    }
+
+    static int Guarda(int pid)
+    {
+        try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
+        Win.BarraNativa(true);
+        return 0;
+    }
+
+    public static void Confere(bool ok, string nome) { Console.WriteLine((ok ? "ok    " : "FALHA ") + nome); if (!ok) falhas++; }
+
+    public static void Log(string s)
+    {
+        try
+        {
+            string f = Path.Combine(Dados, "mac.log");
+            if (File.Exists(f) && new FileInfo(f).Length > 200 * 1024) File.Delete(f);
+            File.AppendAllText(f, DateTime.Now.ToString("s") + " " + s + Environment.NewLine);
+        }
+        catch { }
+    }
+
+    // Abre um programa, atalho, pasta ou endereco (shell:AppsFolder\..., ms-settings:...). Nunca derruba o programa.
+    public static void Abre(string alvo, string args = "")
+    {
+        try { Process.Start(new ProcessStartInfo(alvo, args) { UseShellExecute = true }); }
+        catch (Exception e) { Log("abrir " + alvo + ": " + e.Message); }
+    }
+
+    // Desenha um elemento fora da tela e grava em PNG (para --prova).
+    public static void Grava(FrameworkElement e, string arquivo, double escala = 2)
+    {
+        e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        e.Arrange(new Rect(e.DesiredSize));
+        e.UpdateLayout();
+        RenderTargetBitmap b = new RenderTargetBitmap((int)Math.Ceiling(e.ActualWidth * escala), (int)Math.Ceiling(e.ActualHeight * escala), 96 * escala, 96 * escala, PixelFormats.Pbgra32);
+        b.Render(e);
+        PngBitmapEncoder p = new PngBitmapEncoder();
+        p.Frames.Add(BitmapFrame.Create(b));
+        using (FileStream f = File.Create(arquivo)) p.Save(f);
+    }
+}
+
+sealed class Janela
+{
+    public IntPtr H; public string Exe = "", Aumid = "", Titulo = ""; public bool Minimizada, Ativa;
+}
+
+// Tudo que fala com o Windows e e usado por mais de uma tela.
+static class Win
+{
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cb; public RECT Tela, Util; public uint F; }
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] struct PROPERTYKEY { public Guid F; public uint Id; }
+    [StructLayout(LayoutKind.Sequential)] struct PROPVARIANT { public ushort Vt, A, B, C; public IntPtr P, P2; }
+    [StructLayout(LayoutKind.Sequential)] struct SIZE { public int W, H; }
+    [ComImport, Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore { int GetCount(out uint n); int GetAt(uint i, out PROPERTYKEY k); [PreserveSig] int GetValue(ref PROPERTYKEY k, out PROPVARIANT v); }
+    [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItemImageFactory { [PreserveSig] int GetImage(SIZE s, int f, out IntPtr bmp); }
+
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+    delegate void EvProc(IntPtr k, uint ev, IntPtr h, int o, int c, uint t, uint ms);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint c);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetLong(IntPtr h, int i);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern IntPtr SetLong(IntPtr h, int i, IntPtr v);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h, int c);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr d, string c, string n);
+    [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint a, uint b, IntPtr m, EvProc f, uint p, uint t, uint fl);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte sc, uint f, UIntPtr x);
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int n);
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint a, bool i, uint p);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint f, StringBuilder s, ref int n);
+    [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, out IPropertyStore s);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHCreateItemFromParsingName(string n, IntPtr b, ref Guid g, out IShellItemImageFactory f);
+    [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+
+    // Avisa (na thread da interface, no maximo a cada 120 ms) que alguma janela abriu, fechou, mudou de foco, titulo ou tamanho.
+    public static event Action Mudou;
+    static EvProc ev;
+    public static void Vigiar()
+    {
+        DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        t.Tick += delegate { t.Stop(); if (Mudou != null) Mudou(); };
+        ev = delegate(IntPtr k, uint e, IntPtr h, int o, int c, uint th, uint ms) { if (o == 0 && h != IntPtr.Zero && !t.IsEnabled) t.Start(); };
+        foreach (uint e in new uint[] { 3 /*foco*/, 0xB /*fim do arrasto*/, 0x16, 0x17 /*minimizar*/, 0x8001 /*destruir*/, 0x8002, 0x8003 /*mostrar e esconder*/, 0x800B /*posicao*/, 0x800C /*nome*/, 0x8017, 0x8018 /*cloak*/ })
+            SetWinEventHook(e, e, IntPtr.Zero, ev, 0, 0, 2 /*fora do proprio processo*/);
+    }
+
+    static string Texto(IntPtr h, bool classe) { StringBuilder s = new StringBuilder(512); if (classe) GetClassName(h, s, 512); else GetWindowText(h, s, 512); return s.ToString(); }
+
+    static string ExeDe(IntPtr h)
+    {
+        uint pid; GetWindowThreadProcessId(h, out pid);
+        IntPtr p = OpenProcess(0x1000, false, pid);
+        if (p == IntPtr.Zero) return "";
+        try { StringBuilder s = new StringBuilder(1024); int n = 1024; return QueryFullProcessImageName(p, 0, s, ref n) ? s.ToString() : ""; }
+        finally { CloseHandle(p); }
+    }
+
+    static string AumidDe(IntPtr h)
+    {
+        Guid g = new Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"); IPropertyStore s;
+        if (SHGetPropertyStoreForWindow(h, ref g, out s) != 0) return "";
+        PROPERTYKEY k = new PROPERTYKEY { F = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Id = 5 }; PROPVARIANT v = new PROPVARIANT();
+        try { return s.GetValue(ref k, out v) == 0 && v.Vt == 31 ? Marshal.PtrToStringUni(v.P) : ""; }
+        finally { PropVariantClear(ref v); Marshal.ReleaseComObject(s); }
+    }
+
+    // Janelas que apareceriam na barra de tarefas, da frente para tras.
+    public static List<Janela> Janelas()
+    {
+        List<Janela> l = new List<Janela>(); IntPtr frente = GetForegroundWindow();
+        EnumWindows(delegate(IntPtr h, IntPtr x)
+        {
+            long ex = GetLong(h, -20).ToInt64(); int oculta;
+            if (!IsWindowVisible(h) || (ex & 0x80) != 0 || (GetWindow(h, 4) != IntPtr.Zero && (ex & 0x40000) == 0)) return true;
+            if (DwmGetWindowAttribute(h, 14, out oculta, 4) == 0 && oculta != 0) return true;
+            string t = Texto(h, false), c = Texto(h, true);
+            if (t == "" || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Windows.UI.Core.CoreWindow") return true;
+            l.Add(new Janela { H = h, Titulo = t, Exe = ExeDe(h), Aumid = AumidDe(h), Minimizada = IsIconic(h), Ativa = h == frente });
+            return true;
+        }, IntPtr.Zero);
+        return l;
+    }
+
+    // A janela da frente cobre o monitor desta tela (maximizada ou tela cheia)? Entao barra e dock saem do caminho.
+    public static bool Coberta(Window w)
+    {
+        IntPtr f = GetForegroundWindow(), eu = new WindowInteropHelper(w).Handle; RECT r;
+        string c = Texto(f, true);
+        if (f == IntPtr.Zero || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || IsIconic(f)) return false;
+        IntPtr m = MonitorFromWindow(f, 2);
+        if (m != MonitorFromWindow(eu, 2) || !GetWindowRect(f, out r)) return false;
+        MONITORINFO i = new MONITORINFO(); i.cb = Marshal.SizeOf(i); GetMonitorInfo(m, ref i);
+        return r.L <= i.Util.L && r.T <= i.Util.T && r.R >= i.Util.R && r.B >= i.Util.B;
+    }
+
+    public static void Traz(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); SetForegroundWindow(h); }
+    public static void Minimiza(IntPtr h) { ShowWindowAsync(h, 6); }
+    public static void Fecha(IntPtr h) { PostMessage(h, 0x112, (IntPtr)0xF060, IntPtr.Zero); }
+
+    // Aperta uma combinacao de teclas, por exemplo Teclas(0x5B, 0x41) para Win+A.
+    public static void Teclas(params byte[] vk)
+    {
+        foreach (byte k in vk) keybd_event(k, 0, 0, UIntPtr.Zero);
+        for (int i = vk.Length - 1; i >= 0; i--) keybd_event(vk[i], 0, 2, UIntPtr.Zero);
+    }
+
+    // Janela de enfeite: nao rouba o foco e nao aparece no Alt+Tab. Chame depois de criar e antes de mostrar.
+    public static void Enfeite(Window w)
+    {
+        w.WindowStyle = WindowStyle.None; w.AllowsTransparency = true; w.Background = Brushes.Transparent; w.ResizeMode = ResizeMode.NoResize;
+        w.ShowInTaskbar = false; w.ShowActivated = false; w.WindowStartupLocation = WindowStartupLocation.Manual;
+        w.SourceInitialized += delegate { IntPtr h = new WindowInteropHelper(w).Handle; SetLong(h, -20, (IntPtr)(GetLong(h, -20).ToInt64() | 0x8000000 | 0x80)); };
+    }
+
+    // Icone grande de um .exe, .lnk, pasta ou "shell:AppsFolder\AUMID". null se nao existir.
+    public static ImageSource Icone(string alvo, int px)
+    {
+        IntPtr b = IntPtr.Zero; IShellItemImageFactory f = null;
+        try
+        {
+            Guid g = new Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b");
+            if (SHCreateItemFromParsingName(alvo, IntPtr.Zero, ref g, out f) != 0 || f.GetImage(new SIZE { W = px, H = px }, 4 /*so icone*/, out b) != 0) return null;
+            BitmapSource s = Imaging.CreateBitmapSourceFromHBitmap(b, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            s.Freeze(); return s;
+        }
+        catch (Exception e) { Mac.Log("icone " + alvo + ": " + e.Message); return null; }
+        finally { if (b != IntPtr.Zero) DeleteObject(b); if (f != null) Marshal.ReleaseComObject(f); }
+    }
+
+    public static void BarraNativa(bool mostrar)
+    {
+        IntPtr h = IntPtr.Zero;
+        foreach (string c in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
+            while ((h = FindWindowEx(IntPtr.Zero, h, c, null)) != IntPtr.Zero) if (IsWindowVisible(h) != mostrar) ShowWindow(h, mostrar ? 8 /*sem ativar*/ : 0);
+    }
+}
