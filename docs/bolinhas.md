@@ -30,6 +30,17 @@ Dois programas para Windows, escritos em C#. Não têm instalador. Cada um compi
 - Se a GPU falhar, ou a captura passar de 400 ms, a ação acontece sem animação.
 - Guarda as 4 últimas janelas para restaurar com animação. As outras voltam sem animação.
 
+### Memória
+
+Medido no computador do autor, com uma janela de teste de 1200 × 700 em tela Full HD; em outra máquina o número muda.
+
+| Situação | Memória privada |
+|---|--:|
+| Logo depois de animar | 74 MB |
+| Parado há mais de 10 s | 36 MB |
+
+Depois de 10 segundos sem animação, o programa solta os buffers de vídeo da tela e os recria na animação seguinte. As cópias das janelas minimizadas (até 4) continuam guardadas, então com janelas minimizadas o número é maior.
+
 ### Limitações visíveis no código
 
 - Não desenha bolinhas em processos elevados (como administrador). O motivo registrado é "elevado".

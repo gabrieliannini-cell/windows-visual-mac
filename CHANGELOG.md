@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 - 2026-12-30
+
+Feita a partir dos comentários no Instagram do projeto.
+
+- Bolinhas usa menos memória em repouso: depois de 10 segundos sem animação, solta os buffers de vídeo do efeito gênio. No computador do autor, caiu de cerca de 74 MB para 36 MB. Durante a animação, o uso é o mesmo de antes.
+- Ventoinha: `ventoinha.py verificar` mostra o modelo do notebook e diz se o driver responde, sem mexer na ventoinha. Argumento desconhecido agora mostra o uso, em vez de ligar o controle.
+- Guia da ventoinha: o que se sabe sobre ThinkPads.
+- Corrigido: o autoteste da ventoinha às vezes caía ao terminar.
+
 ## 1.5.1 - 2026-12-26
 
 - Corrigido em `ajustes/tampa.ps1`: se o arquivo de hibernação do Windows era do tipo reduzido, fechar a tampa não hibernava. O script agora usa o tipo completo e confere antes de mudar a tampa.
