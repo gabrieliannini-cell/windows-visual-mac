@@ -73,8 +73,10 @@ internal static class SomTeclas
     [DllImport("winmm.dll")] static extern uint waveOutUnprepareHeader(IntPtr h, IntPtr hdr, int size);
     [DllImport("winmm.dll")] static extern uint waveOutWrite(IntPtr h, IntPtr hdr, int size);
 
+    [DllImport("kernel32.dll")] static extern bool SetProcessShutdownParameters(uint nivel, uint f);
     static int Main(string[] args)
     {
+        SetProcessShutdownParameters(0x100, 0); // o Windows fecha os programas por ordem de nivel: por ultimo (0x100), um reinicio cancelado no meio nao chega aqui
         string a = args.Length > 0 ? args[0] : "";
         try
         {
