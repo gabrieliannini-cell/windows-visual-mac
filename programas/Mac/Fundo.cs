@@ -215,9 +215,9 @@ static class Fundo
     // Uma vez por segundo: refaz o que o Explorer destruiu, pausa quando ninguem ve a area de trabalho e solta o video apos 20 s.
     static void Vigia()
     {
-        DateTime agora = DateTime.UtcNow;
         bool c = TudoCoberto();
         if (c != coberto) { coberto = c; Aplicar(); }
+        DateTime agora = DateTime.UtcNow; // depois do Aplicar: descobriu, remonta neste mesmo tique
         if (motor != null && Soltar(Oculto(), ocultoDesde, agora)) Solta();
         if (Oculto()) return; // escondido: espera; remonta quando descobrir ou desbloquear
         if (remontar != new DateTime()) { if (agora < remontar) return; remontar = new DateTime(); Montar(); }
@@ -229,7 +229,7 @@ static class Fundo
     static void Aplicar()
     {
         bool oculto = Oculto();
-        if (!oculto && ocultoDesde != new DateTime() && motor == null) remontar = DateTime.UtcNow; // soltado: remonta no proximo tique
+        if (!oculto && ocultoDesde != new DateTime() && motor == null) remontar = DateTime.UtcNow; // soltado: o Vigia remonta
         if (oculto && ocultoDesde == new DateTime()) ocultoDesde = DateTime.UtcNow;
         if (!oculto) ocultoDesde = new DateTime();
         bool toca = !oculto;

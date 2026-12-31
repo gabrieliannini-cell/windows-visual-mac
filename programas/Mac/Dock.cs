@@ -526,7 +526,8 @@ static class Dock
         if (it.Tipo == 3) return new[] { "lixeira" };
         string aumid = it.Fixo != null ? it.Fixo.Aumid : it.Aumid, exe = it.Fixo != null ? it.Fixo.Exe : it.Exe;
         if (aumid == "" && it.Js.Count > 0) aumid = it.Js[0].Aumid;
-        return new[] { aumid, Path.GetFileName(exe) };
+        exe = Path.GetFileName(exe);
+        return new[] { aumid, exe, it.Fixo != null && it.Fixo.Aumid == "" ? exe : "" }; // 3a: fixado pelo .exe, vale mesmo se a janela tiver outro AUMID (perfil do Edge)
     }
 
     // Icones embutidos (compilar.cmd): AUMID ou exe -> nome do recurso icone-NOME.png.
@@ -538,11 +539,11 @@ static class Dock
         { "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "calculadora" }, { "CalculatorApp.exe", "calculadora" }, { "calc.exe", "calculadora" },
         { "Microsoft.WindowsCamera_8wekyb3d8bbwe!App", "camera" }, { "WindowsCamera.exe", "camera" },
         { "Microsoft.ScreenSketch_8wekyb3d8bbwe!App", "captura" }, { "SnippingTool.exe", "captura" },
-        { "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App", "relogio" }, { "Time.exe", "relogio" },
+        { "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App", "relogio" },
         { "Microsoft.WindowsStore_8wekyb3d8bbwe!App", "loja" }, { "WinStore.App.exe", "loja" },
         { "Microsoft.Paint_8wekyb3d8bbwe!App", "paint" }, { "mspaint.exe", "paint" },
         { "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", "terminal" }, { "WindowsTerminal.exe", "terminal" },
-        { "Microsoft.Windows.Photos_8wekyb3d8bbwe!App", "fotos" }, { "Photos.exe", "fotos" },
+        { "Microsoft.Windows.Photos_8wekyb3d8bbwe!App", "fotos" },
         { "Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "midia" }, { "Microsoft.Media.Player.exe", "midia" },
         { "Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App", "gravador" }, { "VoiceRecorder.exe", "gravador" },
         { "Taskmgr.exe", "tarefas" },
@@ -579,7 +580,7 @@ static class Dock
             }
             // chaves: AUMID e nome do exe (Chaves)
             bool ligado = !(trocas.TryGetValue("embutidos", out arq) && string.Equals(arq, "nao", StringComparison.OrdinalIgnoreCase));
-            string emb = Embutido(chaves[0], chaves.Length > 1 ? chaves[1] : "", ligado);
+            string emb = Embutido(chaves[0], chaves.Length > 1 ? chaves[1] : "", ligado) ?? Embutido("", chaves.Length > 2 ? chaves[2] : "", ligado);
             if (emb != null) return Embutida(emb);
         }
         catch (Exception e) { Mac.Log("icones: " + e.Message); }
