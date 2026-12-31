@@ -48,6 +48,7 @@ Depois de 10 segundos sem animação, o programa solta os buffers de vídeo da t
 - Ignora janelas de ferramenta, área de trabalho, barra de tarefas e o próprio Bolinhas.
 - Win+D usa `RegisterHotKey`. Se o Windows já usar a combinação, o programa tenta de novo a cada 5 s.
 - O código não lê nenhuma chave de registro.
+- Nas janelas que o Visual Mac deixa translúcidas, os botões do Windows são escondidos. Se o Bolinhas for encerrado à força, essas janelas ficam sem botões até ele abrir de novo.
 
 ### Como compilar
 
