@@ -90,7 +90,7 @@ static class Mac
                 {
                     Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
                     Win.LiberaEspaco();
-                    Win.BarraNativa(false);
+                    Win.Escondendo = true; Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
                     r.Tick += delegate { if (!Win.UsandoBandeja()) Win.BarraNativa(false); };
                     r.Start();
@@ -100,7 +100,7 @@ static class Mac
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
+            finally { Win.Escondendo = false; if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
         }
         return 0;
     }
@@ -205,11 +205,17 @@ static class Win
     // Avisa (na thread da interface, no maximo a cada 120 ms) que alguma janela abriu, fechou, mudou de foco, titulo ou tamanho.
     public static event Action Mudou;
     static EvProc ev;
+    public static bool Escondendo;
     public static void Vigiar()
     {
         DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         t.Tick += delegate { t.Stop(); if (Mudou != null) Mudou(); };
-        ev = delegate(IntPtr k, uint e, IntPtr h, int o, int c, uint th, uint ms) { if (o == 0 && h != IntPtr.Zero && !t.IsEnabled) t.Start(); };
+        ev = delegate(IntPtr k, uint e, IntPtr h, int o, int c, uint th, uint ms)
+        {
+            // Alt+Tab e avisos fazem o Explorer mostrar a barra dele: esconde na hora, sem esperar o relogio de 3 s
+            if (e == 0x8002 && o == 0 && Escondendo && Texto(h, true).EndsWith("TrayWnd") && !UsandoBandeja()) BarraNativa(false);
+            if (o == 0 && h != IntPtr.Zero && !t.IsEnabled) t.Start();
+        };
         foreach (uint e in new uint[] { 3 /*foco*/, 0xB /*fim do arrasto*/, 0x16, 0x17 /*minimizar*/, 0x8001 /*destruir*/, 0x8002, 0x8003 /*mostrar e esconder*/, 0x800B /*posicao*/, 0x800C /*nome*/, 0x8017, 0x8018 /*cloak*/ })
             SetWinEventHook(e, e, IntPtr.Zero, ev, 0, 0, 2 /*fora do proprio processo*/);
     }
