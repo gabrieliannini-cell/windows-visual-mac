@@ -33,13 +33,14 @@ One program, `Mac.exe`:
 - Calendar with your next events, plus usage and Claude limit widgets.
 - Control center (Wi-Fi, Bluetooth, brightness, volume, dark mode, media, battery, power).
 - Agenda in day, week and month views; click the calendar to open it.
+- Its own dock icons for 17 Windows apps (File Explorer, Settings, Notepad, Calculator and others). You can use yours, or keep the Windows ones.
 - Animated wallpaper from a video of yours: right-click the empty area of the dock and choose "Animated wallpaper…".
 
 To quit, use "Quit Visual Mac" in that same menu.
 
 The widgets for usage, Claude limits and Google Calendar need Python from python.org (not the Microsoft Store one). For Google Calendar the installer also downloads the `tzdata` package with pip. The installer offers usage if Python is present, Claude limits if `~/.claude.json` exists, and Google Calendar (synced at each logon) if `~/Agenda/endereco.txt` exists.
 
-On the author's computer, with the video wallpaper running and visible, it used about 7% of one core and 350 MB of memory.
+On the author's computer, with the video wallpaper running and visible, it used about 7 to 15% of one core and 240 MB of memory with a 1920 px video (330 MB with a 5760 px one). After 20 seconds with the screen fully covered, the video is unloaded.
 
 ## Limits
 

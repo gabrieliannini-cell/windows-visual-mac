@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0 - 2026-12-30
+
+- Ícones próprios no dock para 17 programas do Windows: Explorador, Configurações, Bloco de Notas, Calculadora, Câmera, Captura, Relógio, Loja, Paint, Terminal, Fotos, Reprodutor, Gravador, Gerenciador de Tarefas, Segurança, Edge e Outlook. Os seus, em `icones.txt`, continuam valendo primeiro; `embutidos=nao` volta aos do Windows.
+- Menos memória: depois de 20 segundos com a tela toda coberta, bloqueada ou suspensa, o vídeo de fundo é solto e volta de onde parou. No computador do autor, com um vídeo de 5760 px, caiu de 329 para 124 MB.
+- O processo auxiliar que devolve a barra do Windows usa 12 MB, em vez de 26.
+- Corrigido: a barra do Windows aparecia por até 2,7 segundos, por exemplo no Alt+Tab. Agora é escondida assim que aparece.
+
 ## 3.0.0 - 2026-12-30
 
 Visual próprio completo. A opção com o Seelen UI saiu do projeto; ela continua na [versão 2.0.0](https://github.com/gabrieliannini-cell/windows-visual-mac/releases/tag/v2.0.0).

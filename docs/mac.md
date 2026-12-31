@@ -2,7 +2,7 @@
 
 `programas/Mac` é um programa só, em C#, que compila com o que já vem no Windows. Ele desenha a barra de cima, o dock, o calendário, os widgets, a central de ajustes, a agenda e o fundo animado.
 
-No computador do autor, com o vídeo de fundo rodando e visível, usou cerca de 7% de um núcleo e 350 MB de memória.
+No computador do autor, com o vídeo de fundo rodando e visível, usou de 7 a 15% de um núcleo e 240 MB de memória com um vídeo de 1920 px de largura (330 MB com um de 5760 px).
 
 ## Instalar
 
@@ -84,7 +84,8 @@ Clique com o botão direito numa faixa vazia do dock, escolha **Fundo animado…
 
 - Toca em laço e sem som, atrás dos ícones da área de trabalho.
 - É ampliado e cortado para cobrir a tela sem deformar.
-- Pausa com a tela coberta por janelas, bloqueada ou suspensa.
+- Pausa com a tela coberta por janelas, bloqueada ou suspensa. Depois de 20 segundos assim, sai da memória; ao voltar, continua de onde parou.
+- Use um vídeo do tamanho da sua tela: um maior só gasta memória. Para cortar o centro de um vídeo largo com o ffmpeg: `ffmpeg -i largo.webm -an -vf crop=1920:1080 -c:v libx264 menor.mp4`.
 - A janela de escolha aceita mp4, webm, mov, m4v, wmv e mkv. Abrir ou não depende dos codecs do Windows. Se o vídeo escolhido não tocar, aparece um aviso e ele é descartado; tente um MP4 (H.264).
 
 Para o vídeo do Congresso Nacional usado nas imagens, veja [fundo.md](fundo.md).
@@ -122,6 +123,8 @@ data
 iniciar=iniciar.png
 chrome.exe=chrome.png
 ```
+
+Dezessete programas do Windows já vêm com ícone próprio, desenhado por `programas/Mac/icones/gerar.py`. Uma linha sua para o mesmo programa vale mais. A linha `embutidos=nao` volta aos ícones do Windows.
 
 ## Sair
 

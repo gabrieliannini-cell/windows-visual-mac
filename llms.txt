@@ -42,7 +42,7 @@
 
 ## Configuration
 
-Files in %LOCALAPPDATA%\VisualMac: `barra.txt` (one word per line: nome, volume, rede, bateria, central, data; default is bateria and central), `dock.txt` (one pinned target per line), `icones\icones.txt` (key=file.png), `fundo.txt` (wallpaper video path). Quit: right-click the empty area of the dock, or Shift+right-click the control center button, then "Sair do Visual Mac"; or `Mac.exe --sair`.
+Files in %LOCALAPPDATA%\VisualMac: `barra.txt` (one word per line: nome, volume, rede, bateria, central, data; default is bateria and central), `dock.txt` (one pinned target per line), `icones\icones.txt` (key=file.png; `embutidos=nao` turns off the 17 built-in icons for Windows apps), `fundo.txt` (wallpaper video path). Quit: right-click the empty area of the dock, or Shift+right-click the control center button, then "Sair do Visual Mac"; or `Mac.exe --sair`.
 
 ## How to undo
 
@@ -56,8 +56,8 @@ Files in %LOCALAPPDATA%\VisualMac: `barra.txt` (one word per line: nome, volume,
 
 ## Limitations
 
-- Tested on one computer only. Not tested: multiple monitors, restarting Windows with 3.0.0, changing brightness, volume, Wi-Fi or Bluetooth from the control center, power buttons, reordering the dock.
+- Tested on one computer only. Not tested: multiple monitors, restarting Windows with 3.x, changing brightness, volume, Wi-Fi or Bluetooth from the control center, power buttons, reordering the dock.
 - Bar and dock only on the primary monitor. No notification counters. Night light, do not disturb and hotspot only open Settings. No power mode switch.
-- About 7% of one core and 350 MB of memory with the video wallpaper running, on the author's computer.
+- About 7 to 15% of one core and 240 MB of memory with a 1920 px video wallpaper running (330 MB with a 5760 px one), on the author's computer.
 - The `vp9_qsv` encoder needs an Intel GPU with Quick Sync.
 - With Bolinhas, Win+D closes the front window.
