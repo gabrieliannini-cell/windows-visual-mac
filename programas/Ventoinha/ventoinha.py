@@ -115,7 +115,8 @@ TAMPA = bytes.fromhex("4d0f3eba17b89440a2d1d56379e6a0f3")  # GUID_LIDSWITCH_STAT
 def aviso_energia(tipo, guid=b"", valor=1):
     """Trata um aviso de energia do Windows. Devolve True se a ventoinha deve parar."""
     if tipo == 4: parado["suspenso"] = True                      # PBT_APMSUSPEND
-    elif tipo in (7, 0x12): parado.update(tampa=False, suspenso=False)  # voltou: quem abriu esta usando
+    elif tipo == 7: parado.update(tampa=False, suspenso=False)  # voltou pelo usuario: quem abriu esta usando
+    elif tipo == 0x12: parado["suspenso"] = False               # resume automatico: a tampa so muda pelo aviso dela
     elif tipo == 0x8013 and guid == TAMPA: parado["tampa"] = valor == 0  # PBT_POWERSETTINGCHANGE
     return any(parado.values())
 
@@ -231,7 +232,8 @@ def autoteste():
     assert extrair_temp(log_ts[:log_ts.index("63") + 1]) is None  # linha cortada nao vira 6 graus
     assert aviso_energia(0x8013, TAMPA, 0) and not aviso_energia(0x8013, TAMPA, 1)  # tampa fecha e abre
     assert not aviso_energia(0x8013, b"outro", 0)
-    assert aviso_energia(4) and aviso_energia(0x8013, TAMPA, 0) and not aviso_energia(0x12)  # suspende e volta
+    assert aviso_energia(4) and not aviso_energia(0x12)  # suspende e volta: 0x12 so solta o suspenso
+    assert aviso_energia(0x8013, TAMPA, 0) and aviso_energia(0x12) and not aviso_energia(0x8013, TAMPA, 1)  # 0x12 nao abre a tampa
     global maximo; de_verdade, pedidos = maximo, []; maximo = pedidos.append
     try:
         aviso_energia(4); assert not pedir(True) and not pedir(True, True) and pedidos == [False, False]  # nunca liga fechada

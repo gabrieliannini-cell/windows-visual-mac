@@ -48,6 +48,13 @@ TEXTO = "\r\n".join([
     "STATUS:CANCELLED",
     "SUMMARY:Cancelado de teste",
     "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:hora-1",
+    "DTSTART:20260106T090000",
+    "DTEND:20260106T100000",
+    "RRULE:FREQ=HOURLY",
+    "SUMMARY:Por hora inventado",
+    "END:VEVENT",
     "END:VCALENDAR",
 ])
 
@@ -90,6 +97,28 @@ with tempfile.TemporaryDirectory() as d:
     e = s.ler_enderecos(c)
     assert e[0] == ("Trabalho", "#ff0000", "https://calendar.google.com/x"), e
     assert e[1][0] == "Agenda 2" and e[1][2].endswith("/y"), e
+
+# FREQ não suportada pula só o evento (os outros continuam: asserts acima já provam)
+assert do("Por hora inventado") == []
+
+# mensal com BYDAY: "2MO" = 2ª segunda, "-1FR" = última sexta, independe do dia do DTSTART
+def dias_mensal(regra, inicio):
+    txt = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:m-1", f"DTSTART:{inicio}T090000",
+                       f"DTEND:{inicio}T100000", f"RRULE:{regra}", "SUMMARY:Mensal", "END:VEVENT", "END:VCALENDAR"])
+    return [x["dia"] for x in s.converter([("a0", "T", "#0A84FF", txt)], dt.date(2026, 1, 2))["eventos"]]
+
+assert dias_mensal("FREQ=MONTHLY;BYDAY=2MO;COUNT=3", "20260112") == ["2026-01-12", "2026-02-09", "2026-03-09"]
+assert dias_mensal("FREQ=MONTHLY;BYDAY=-1FR;COUNT=3", "20260130") == ["2026-01-30", "2026-02-27", "2026-03-27"]
+
+# BYSETPOS: última dia útil do mês; BYMONTHDAY: sexta 13 e último dia do mês
+assert dias_mensal("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;COUNT=3", "20260130") == ["2026-01-30", "2026-02-27", "2026-03-31"]
+assert dias_mensal("FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13;COUNT=2", "20260213") == ["2026-02-13", "2026-03-13"]
+assert dias_mensal("FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3", "20260131") == ["2026-01-31", "2026-02-28", "2026-03-31"]
+
+# BYSETPOS fora do mensal pula o evento; semanal com DOMINGO e mensal sem BYDAY continuam iguais
+assert dias_mensal("FREQ=WEEKLY;BYDAY=MO;BYSETPOS=1;COUNT=2", "20260105") == []
+assert dias_mensal("FREQ=WEEKLY;BYDAY=SU;COUNT=2", "20260104") == ["2026-01-04", "2026-01-11"]
+assert dias_mensal("FREQ=MONTHLY;COUNT=2", "20260115") == ["2026-01-15", "2026-02-15"]
 
 # só https em calendar.google.com
 for url in ["http://calendar.google.com/x", "https://exemplo.com/x"]:

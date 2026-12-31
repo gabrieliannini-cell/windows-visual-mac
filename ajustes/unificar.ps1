@@ -15,4 +15,4 @@ try {
     New-ItemProperty $k -Name NoLockScreen -Value 1 -PropertyType DWord -Force | Out-Null
   }
   "NoLockScreen=$((Get-ItemProperty $k -ErrorAction SilentlyContinue).NoLockScreen) ok" | Out-File $log -Append -Encoding utf8
-} catch { "ERRO $_" | Out-File $log -Append -Encoding utf8 }
+} catch { $m = "ERRO $_"; Write-Host $m -ForegroundColor Red; $m | Out-File $log -Append -Encoding utf8 }

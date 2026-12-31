@@ -76,11 +76,13 @@ static class Central
     static readonly List<KeyValuePair<string, Action>> pedidos = new List<KeyValuePair<string, Action>>(); // em ordem: a releitura vem depois da escrita
     static readonly AutoResetEvent sinal = new AutoResetEvent(false);
     static Thread trabalho;
+    static volatile int escritas; // sobe a cada escrita pedida; leitura pedida antes dela e descartada
 
     static void Pede(string chave, Action a)
     {
         lock (pedidos)
         {
+            if (chave != "ler" && chave != "ler tudo") escritas++;
             pedidos.RemoveAll(delegate(KeyValuePair<string, Action> p) { return p.Key == chave; });
             pedidos.Add(new KeyValuePair<string, Action>(chave, a));
         }
@@ -415,22 +417,47 @@ static class Central
     static void Atualiza(bool comBrilho)
     {
         Dispatcher d = Application.Current.Dispatcher;
+        int vez = escritas; // pedida antes de uma escrita: a leitura chega velha e desfaria o clique
         Pede(comBrilho ? "ler tudo" : "ler", delegate
         {
             Estado e = Le(comBrilho);
             d.BeginInvoke((Action)delegate
             {
-                if (janela == null || Mouse.LeftButton == MouseButtonState.Pressed || e.Assinatura() == assinatura) return; // nao troca embaixo do arrasto
-                estado = e; Desenha();
+                if (janela == null || vez != escritas || Mouse.LeftButton == MouseButtonState.Pressed || e.Assinatura() == assinatura) return; // nao troca embaixo do arrasto
+                estado = e; Desenha(true);
             });
         });
     }
 
-    static void Desenha() { assinatura = estado.Assinatura(); 
+    static void Desenha() { Desenha(false); }
+
+    // 'refresco': releitura de 2 s. Mantem a rolagem e o foco do teclado (o slider nao pode perder o foco).
+    static void Desenha(bool refresco)
+    {
+        assinatura = estado.Assinatura();
+        ScrollViewer velho = raiz.Child as ScrollViewer;
+        double rolagem = velho == null ? 0 : velho.VerticalOffset;
+        FrameworkElement com = Keyboard.FocusedElement as FrameworkElement;
+        string foco = refresco && com != null ? AutomationProperties.GetName(com) : "";
         // tela baixa: rola com a roda do mouse em vez de passar da borda
         ScrollViewer r = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Focusable = false, MaxHeight = Math.Max(200, SystemParameters.PrimaryScreenHeight - 42), Content = Painel(estado) };
         raiz.Child = r;
-        if (energiaAberta) r.ScrollToEnd();
+        if (refresco && velho != null) { r.UpdateLayout(); r.ScrollToVerticalOffset(rolagem); }
+        else if (energiaAberta) r.ScrollToEnd();
+        if (foco != "") { raiz.UpdateLayout(); Foca(raiz, foco); }
+    }
+
+    // Devolve o foco ao controle de mesmo nome (o Deslizante usa o nome da chave).
+    static bool Foca(DependencyObject d, string nome)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            DependencyObject c = VisualTreeHelper.GetChild(d, i);
+            FrameworkElement f = c as FrameworkElement;
+            if (f != null && f.Focusable && AutomationProperties.GetName(f) == nome && f.Focus()) return true;
+            if (Foca(c, nome)) return true;
+        }
+        return false;
     }
 
     // Le uma vez ao iniciar: a primeira abertura ja sai com o tamanho certo.

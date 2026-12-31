@@ -120,7 +120,7 @@ static class Ajustes
     static void Atalho(string pasta, bool ligar)
     {
         string lnk = LnkInicio(pasta);
-        if (ligar) Dock.CriaLnk(lnk, Path.Combine(Mac.Dados, "Mac", "Mac.exe"));
+        if (ligar) Dock.CriaLnk(lnk, System.Reflection.Assembly.GetEntryAssembly().Location); // o exe em execucao, onde quer que esteja
         else if (File.Exists(lnk)) File.Delete(lnk);
     }
 
@@ -539,7 +539,8 @@ static class Ajustes
         w.PreviewKeyDown += delegate(object s, KeyEventArgs k) { if (k.Key == Key.Escape) { Fecha(); k.Handled = true; } };
         w.Closed += delegate { janela = null; raiz = null; faixa = null; };
         janela = w;
-        Redesenha(null);
+        try { Redesenha(null); }
+        catch (Exception ex) { Mac.Log("ajustes: " + ex.Message); janela = null; raiz = null; faixa = null; return; } // ex.: dock.txt bloqueado; sem limpar, Ajustes nao reabre
         w.Show(); w.Activate(); Win.Traz(new WindowInteropHelper(w).Handle);
     }
 

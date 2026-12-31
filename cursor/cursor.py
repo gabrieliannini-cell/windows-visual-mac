@@ -1,13 +1,15 @@
 """Cursor do Mac (apple_cursor v2.0.1, GPL-3.0). cursor.py aplica; cursor.py --desfazer volta ao anterior."""
 import ctypes, json, shutil, sys, winreg as R
 from pathlib import Path
-A=Path(__file__).parent; D=Path.home()/"CursorMac"; BK=A/"antes/cursor.json"
+A=Path(__file__).parent; D=Path.home()/"CursorMac"
+# backup: acha o antigo da pasta do projeto primeiro; se não houver, cria em ~\CursorMac (sobrevive a trocar o ZIP)
+BK=next((p for p in (A/"antes/cursor.json", D/"antes/cursor.json") if p.exists()), D/"antes/cursor.json")
 M={"Arrow":"Pointer.cur","Help":"Help.cur","AppStarting":"Work.ani","Wait":"Busy.ani","Crosshair":"Cross.cur","IBeam":"Text.cur","NWPen":"Handwriting.cur","No":"Unavailiable.cur","SizeNS":"Vert.cur","SizeWE":"Horz.cur","SizeNWSE":"Dng1.cur","SizeNESW":"Dng2.cur","SizeAll":"Move.cur","UpArrow":"Alternate.cur","Hand":"Link.cur","Pin":"Pin.cur","Person":"Person.cur"}
 k=R.OpenKey(R.HKEY_CURRENT_USER,r"Control Panel\Cursors",0,R.KEY_READ|R.KEY_WRITE)
 def ler(n):
     try: return R.QueryValueEx(k,n)[0]
     except OSError: return ""
-BK.parent.mkdir(exist_ok=True)
+BK.parent.mkdir(parents=True, exist_ok=True)
 if not BK.exists(): BK.write_text(json.dumps({n:ler(n) for n in ["",*M]}))
 if "--desfazer" in sys.argv: v=json.loads(BK.read_text())
 else:

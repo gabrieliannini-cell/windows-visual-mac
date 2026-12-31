@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.1 - 2026-12-31
+
+Só correções.
+
+- SomTeclas: os sons não tocavam, porque eram maiores que o espaço reservado para eles.
+- Ventoinha: corrigida a queda do programa ao sair; o retorno automático da suspensão não esquece mais que a tampa está fechada; um desligamento cancelado não deixa mais o controle parado.
+- Menu Iniciar: fixados como o Edge passam a ser importados, sem repetir itens; corrigidos o nome de usuário com apóstrofo e o menu saindo da tela em telas baixas.
+- Dock: um ícone que falhou ao carregar é tentado de novo.
+- Central e Ajustes: o painel não volta mais ao topo sozinho, o botão não "desfaz" por um instante e "Abrir com o Windows" usa o caminho certo.
+- Agenda: repetições como "2ª segunda do mês", "último dia útil" e "sexta 13" aparecem nos dias certos; um evento não suportado não derruba mais a sincronização.
+- Desfazer: a limpeza continua depois de um item que falha e guarda o que falta para tentar de novo; o instalador encerra a ventoinha e apaga os eventos da agenda.
+- Cursor: a cópia do cursor original passa a ficar em `~\CursorMac`.
+
 ## 3.2.0 - 2026-12-31
 
 - Menu Iniciar próprio, no lugar do menu do Windows 11: busca, programas fixados (copiados do menu do Windows na primeira vez), todos os aplicativos, arquivos recentes e botão de energia. Abre pelo dock, pela tecla Windows e pelo gesto de juntar os dedos.

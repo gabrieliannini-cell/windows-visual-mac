@@ -153,9 +153,24 @@ def texto(ev, nome):
     return desescapar(ev[nome][0][1])
 
 
+def _dias_no_mes(ano, mes, pedidos):
+    """Dias (1..31) do mês pedidos por BYDAY: n-ésimo dia da semana; n negativo conta do fim; 0 = todos."""
+    tam = monthrange(ano, mes)[1]
+    out = set()
+    for n_, wd in pedidos:
+        dias = [d for d in range(1, tam + 1) if dt.date(ano, mes, d).weekday() == wd]
+        if n_ == 0:
+            out.update(dias)
+        elif -len(dias) <= n_ <= len(dias):
+            out.add(dias[n_ - 1] if n_ > 0 else dias[n_])
+    return sorted(out)
+
+
 def gerar(inicio, regra, fim):
     """Ocorrências (datetime) da RRULE a partir de inicio, até a data fim. COUNT conta desde inicio."""
     freq = regra.get("FREQ")
+    if "BYSETPOS" in regra and freq != "MONTHLY":
+        raise ValueError("BYSETPOS só com FREQ=MONTHLY")
     n = int(regra.get("INTERVAL", "1"))
     total_max = int(regra["COUNT"]) if "COUNT" in regra else None
     until = None
@@ -183,13 +198,27 @@ def gerar(inicio, regra, fim):
                         yield d
                 j += 1
         elif freq == "MONTHLY":
+            # BYDAY com número: "2MO" = 2ª segunda, "-1FR" = última sexta; sem número = todas
+            # BYMONTHDAY filtra os dias do mês (-1 = último); BYSETPOS escolhe pela posição na lista resultante
+            pedidos = [(int(d[:-2] or 0), DIAS[d[-2:]]) for d in regra["BYDAY"].split(",")] if "BYDAY" in regra else None
+            mdias = [int(x) for x in regra["BYMONTHDAY"].split(",")] if "BYMONTHDAY" in regra else None
+            setpos = [int(x) for x in regra["BYSETPOS"].split(",")] if "BYSETPOS" in regra else None
             j = 0
             while True:
                 ano, mes = divmod(inicio.year * 12 + inicio.month - 1 + j * n, 12)
                 j += 1
-                if inicio.day <= monthrange(ano, mes + 1)[1]:
-                    d = inicio.replace(year=ano, month=mes + 1)
-                    if not byday or d.weekday() in byday:
+                tam = monthrange(ano, mes + 1)[1]
+                if pedidos is None and mdias is None:  # sem BYDAY nem BYMONTHDAY: o dia do DTSTART
+                    dias = [inicio.day] if inicio.day <= tam else []
+                else:
+                    dias = _dias_no_mes(ano, mes + 1, pedidos) if pedidos is not None else list(range(1, tam + 1))
+                    if mdias is not None:
+                        dias = [x for x in dias if x in mdias or x - tam - 1 in mdias]
+                if setpos is not None:
+                    dias = sorted({dias[p - 1] if p > 0 else dias[p] for p in setpos if p != 0 and -len(dias) <= p <= len(dias)})
+                for dia in dias:
+                    d = inicio.replace(year=ano, month=mes + 1, day=dia)
+                    if d >= inicio:  # ocorrências antes do DTSTART não contam
                         yield d
         elif freq == "YEARLY":
             j = 0
@@ -281,12 +310,22 @@ def converter(fontes, hoje):
             if texto(m, "STATUS") == "CANCELLED":
                 continue
             uid = texto(m, "UID")
-            for s, e, di in instancias(m, ini, fim):
+            try:  # um evento ruim (ex.: FREQ=HOURLY) é pulado, não derruba o resto
+                inst = instancias(m, ini, fim)
+            except (ValueError, KeyError, IndexError) as err:
+                print(f"Aviso: evento '{texto(m, 'SUMMARY') or '(sem título)'}' pulado: {err}")
+                continue
+            for s, e, di in inst:
                 if (uid, s) not in substituidas:
                     emitir(aid, m, s, e, di)
         for ov in ovs:
             if texto(ov, "STATUS") != "CANCELLED":
-                for s, e, di in instancias(ov, ini, fim):
+                try:
+                    inst = instancias(ov, ini, fim)
+                except (ValueError, KeyError, IndexError) as err:
+                    print(f"Aviso: evento '{texto(ov, 'SUMMARY') or '(sem título)'}' pulado: {err}")
+                    continue
+                for s, e, di in inst:
                     emitir(aid, ov, s, e, di)
 
     eventos.sort(key=lambda x: (x["dia"], x["ini"] or "", x["agenda"]))

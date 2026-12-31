@@ -179,7 +179,8 @@ class ThinkPad {
             Console.WriteLine("erro: " + x.Message);
             return 3;
         } finally {
-            if (driver != null) driver.Dispose();
+            // ProcessExit chama Solta depois do Main: com ec nulo ele nao toca na DLL ja liberada
+            lock (Trava) { ec = null; if (driver != null) driver.Dispose(); }
         }
     }
 
@@ -237,7 +238,8 @@ class ThinkPad {
             if (c != 0) return c;
             var sair = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\VisualMacThinkPadSair");
             SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == PowerModes.Suspend) Solta("suspendeu"); else if (e.Mode == PowerModes.Resume) parado = false; };
-            SystemEvents.SessionEnding += (s, e) => Solta("fim de sessao");
+            // SessionEnding pode ser cancelado (deixaria parado para sempre); SessionEnded so vem no desligamento de verdade
+            SystemEvents.SessionEnded += (s, e) => Solta("fim de sessao");
             AppDomain.CurrentDomain.ProcessExit += (s, e) => Solta("saiu");
             SetConsoleCtrlHandler(AoFechar, true);
             Log("iniciado");

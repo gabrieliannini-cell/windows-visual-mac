@@ -65,12 +65,12 @@ O endereço secreto dá acesso à agenda inteira, não só aos eventos que apare
 ## Limitações
 
 - Os horários são convertidos para o fuso de São Paulo.
-- Regra com ordinal em `BYDAY`, como `2MO`, vira só o dia da semana (`MO`). O número é ignorado, então vira "toda segunda".
+- Evento com repetição não suportada (como `FREQ=HOURLY`) é pulado, com aviso.
 - Sem login novo (ou sem rodar o script), os eventos não mudam.
 
 ## Como desfazer
 
-`INSTALAR.cmd -Desfazer` remove o script e o atalho. O `eventos.json` fica em `dados\`; apague se quiser.
+`INSTALAR.cmd -Desfazer` remove o script, o atalho e o `eventos.json`.
 
 ## Teste
 

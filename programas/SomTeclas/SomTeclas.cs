@@ -8,7 +8,7 @@ using System.Threading;
 // Do evento usa so: pressionou?, repeticao?, categoria do som. bool[256] apenas para ignorar repeticao.
 internal static class SomTeclas
 {
-    const int SR = 44100, SLOTS = 8, TAM_SLOT = 4096, TIMER_ID = 1, OCIOSO_MS = 3000;
+    const int SR = 44100, SLOTS = 8, TAM_SLOT = 16384, TIMER_ID = 1, OCIOSO_MS = 3000;
     const int WM_INPUT = 0x00FF, WM_TIMER = 0x0113, WM_APP = 0x8000;
     const int MSG_SAIR = WM_APP + 1, MSG_CONFIG = WM_APP + 2;
     const uint RIDEV_INPUTSINK = 0x00000100, RID_INPUT = 0x10000003, RIM_TYPEKEYBOARD = 1;
