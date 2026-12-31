@@ -34,7 +34,7 @@ static class Fundo
         void SetSource([MarshalAs(UnmanagedType.BStr)] string url);
         void P5(); void P6(); void P7(); void P8(); void P9(); void P10(); void P11(); void P12(); void P13();
         [PreserveSig] double GetCurrentTime();
-        void P15(); void P16(); void P17(); void P18(); void P19(); void P20(); void P21(); void P22(); void P23(); void P24(); void P25(); void P26();
+        void SetCurrentTime(double t); void P16(); void P17(); void P18(); void P19(); void P20(); void P21(); void P22(); void P23(); void P24(); void P25(); void P26();
         void SetAutoPlay([MarshalAs(UnmanagedType.Bool)] bool v);
         void P28();
         void SetLoop([MarshalAs(UnmanagedType.Bool)] bool v);
@@ -132,6 +132,8 @@ static class Fundo
     static int largura, altura;
     static bool mf, hospedou, coberto, bloqueado, suspenso, tocando = true, falhou;
     static DateTime remontar;
+    static DateTime ocultoDesde; // desde quando esta coberto, bloqueado ou suspenso (vazio = visivel)
+    static double posicao; // onde o video parou na soltura; aplicado quando chegam os metadados
 
     static string Escolha { get { return Path.Combine(Mac.Dados, "fundo.txt"); } }
     public static bool Ligado { get { return File.Exists(Escolha); } }
@@ -183,7 +185,7 @@ static class Fundo
             StringBuilder s = new StringBuilder(520);
             if (SystemParametersInfo(0x73, 520, s, 0)) SystemParametersInfo(0x14, 0, s, 0);
         }
-        hospedou = coberto = bloqueado = suspenso = false; remontar = new DateTime();
+        hospedou = coberto = bloqueado = suspenso = false; remontar = ocultoDesde = new DateTime(); posicao = 0;
     }
 
     static void Sentinelar() { sentinela = new Sentinela(); sentinela.CreateHandle(new WinForms.CreateParams()); }
@@ -210,27 +212,44 @@ static class Fundo
     static bool novo;
     static DateTime ultima;
 
-    // Uma vez por segundo: refaz o que o Explorer destruiu e pausa quando ninguem ve a area de trabalho.
+    // Uma vez por segundo: refaz o que o Explorer destruiu, pausa quando ninguem ve a area de trabalho e solta o video apos 20 s.
     static void Vigia()
     {
-        if (remontar != new DateTime()) { if (DateTime.UtcNow < remontar) return; remontar = new DateTime(); Montar(); }
-        else if (janela == null || !IsWindow(janela.Handle)) Montar();
+        DateTime agora = DateTime.UtcNow;
         bool c = TudoCoberto();
         if (c != coberto) { coberto = c; Aplicar(); }
+        if (motor != null && Soltar(Oculto(), ocultoDesde, agora)) Solta();
+        if (Oculto()) return; // escondido: espera; remonta quando descobrir ou desbloquear
+        if (remontar != new DateTime()) { if (agora < remontar) return; remontar = new DateTime(); Montar(); }
+        else if (janela == null || !IsWindow(janela.Handle)) Montar();
     }
+
+    static bool Oculto() { return coberto || bloqueado || suspenso; }
 
     static void Aplicar()
     {
-        bool toca = !coberto && !bloqueado && !suspenso;
+        bool oculto = Oculto();
+        if (!oculto && ocultoDesde != new DateTime() && motor == null) remontar = DateTime.UtcNow; // soltado: remonta no proximo tique
+        if (oculto && ocultoDesde == new DateTime()) ocultoDesde = DateTime.UtcNow;
+        if (!oculto) ocultoDesde = new DateTime();
+        bool toca = !oculto;
         if (motor == null || toca == tocando) return;
         tocando = toca;
         if (toca) motor.Play(); else motor.Pause();
+    }
+
+    // Escondido ha 20 s: solta motor, dispositivo e janela, guardando onde o video parou.
+    static void Solta()
+    {
+        posicao = motor.GetCurrentTime();
+        Desmontar();
     }
 
     static void Evento(int ev, long hr)
     {
         if (motor == null) return;
         if (ev == 5) throw new COMException("erro da Media Engine em " + video, (int)hr);
+        if (ev == 10 && posicao > 0) { motor.SetCurrentTime(posicao); posicao = 0; } // remontado depois da soltura: volta onde parou
         uint w, h; motor.GetNativeVideoSize(out w, out h);
         if (w == 0 || h == 0) return;
         Rect c = Corte(w, h, largura, altura);
@@ -368,6 +387,12 @@ static class Fundo
         return new Rect((vw - w) / 2, (vh - h) / 2, w, h);
     }
 
+    // Escondido desde 'desde' ha 20 s seguidos ou mais: hora de soltar o video.
+    public static bool Soltar(bool oculto, DateTime desde, DateTime agora)
+    {
+        return oculto && desde != new DateTime() && agora - desde >= TimeSpan.FromSeconds(20);
+    }
+
     // 1a linha do arquivo, se apontar para um arquivo que existe; senao null.
     static string Ler(string arquivo)
     {
@@ -395,6 +420,11 @@ static class Fundo
         Mac.Confere(Ler(f) == f, "fundo: primeira linha, com aspas");
         File.Delete(f);
         Mac.Confere(Ler(f) == null, "fundo: sem fundo.txt");
+        DateTime t0 = new DateTime(2026, 1, 1, 12, 0, 0);
+        Mac.Confere(!Soltar(false, t0, t0.AddMinutes(5)), "fundo: visivel nao solta");
+        Mac.Confere(!Soltar(true, new DateTime(), t0.AddMinutes(5)), "fundo: escondido sem inicio nao solta");
+        Mac.Confere(!Soltar(true, t0, t0.AddSeconds(19)), "fundo: 19 s escondido nao solta");
+        Mac.Confere(Soltar(true, t0, t0.AddSeconds(20)), "fundo: 20 s escondido solta");
     }
 
     // --fundo-teste: toca numa janela comum de 960x540, sem ativar, por 8 s. Sai com 0 se o video andou.

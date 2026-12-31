@@ -124,6 +124,14 @@ static class Dock
             Mac.Confere(string.Join("|", re.ToArray()) == "b|c||a", "arrastar para a direita reordena");
             ContextMenu cm = Claro(new ContextMenu()); cm.Items.Add(Opcao("x", delegate { })); cm.Items.Add(new Separator()); Layout(cm);
             Mac.Confere(cm.DesiredSize.Height >= 48, "menu claro monta");
+            Mac.Confere(Embutido("Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "", true) == "notas", "embutido: AUMID do Bloco de Notas");
+            Mac.Confere(Embutido("", "notepad.exe", true) == "notas", "embutido: so exe");
+            Mac.Confere(Embutido("Contoso.Pwa_1", "msedge.exe", true) == null, "embutido: PWA do Edge nao vira navegador");
+            Mac.Confere(Embutido("MSEdge", "msedge.exe", true) == "navegador", "embutido: MSEdge vira navegador");
+            Mac.Confere(Embutido("Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "", false) == null, "embutidos=nao desliga");
+            bool recursos = true;
+            foreach (string nome in Embutidos.Values) recursos &= typeof(Dock).Assembly.GetManifestResourceStream("icone-" + nome + ".png") != null;
+            Mac.Confere(recursos, "todo nome embutido tem recurso");
 
             Tela td = Desenha(new List<Item> { new Item { Tipo = 0 }, new Item { Tipo = 1, Rotulo = new string('W', 80) } });
             Layout(td.Raiz); Size s0 = td.Raiz.DesiredSize;
@@ -215,7 +223,8 @@ static class Dock
         List<Item> r = new List<Item> { new Item { Tipo = 0, Chave = "I" } };
         foreach (Item it in Monta(fixos, js))
         {
-            it.Icone = it.Fixo != null ? Ico(it.Alvo) : IconeAberto(it.Aumid, it.Exe);
+            ImageSource troca = Trocado(Chaves(it)); // com troca, o icone do Windows nem e carregado
+            it.Icone = troca ?? (it.Fixo != null ? Ico(it.Alvo) : IconeAberto(it.Aumid, it.Exe));
             if (it.Icone != null) r.Add(it);
         }
         r.Add(new Item { Tipo = 2, Chave = "S" });
@@ -520,7 +529,39 @@ static class Dock
         return new[] { aumid, Path.GetFileName(exe) };
     }
 
-    // PNG trocado pelo usuario para a primeira chave que houver, ou null. icones.txt: chave=arquivo.png
+    // Icones embutidos (compilar.cmd): AUMID ou exe -> nome do recurso icone-NOME.png.
+    static readonly Dictionary<string, string> Embutidos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Microsoft.Windows.Explorer", "explorador" }, { "explorer.exe", "explorador" },
+        { "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel", "configuracoes" }, { "SystemSettings.exe", "configuracoes" },
+        { "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "notas" }, { "notepad.exe", "notas" },
+        { "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "calculadora" }, { "CalculatorApp.exe", "calculadora" }, { "calc.exe", "calculadora" },
+        { "Microsoft.WindowsCamera_8wekyb3d8bbwe!App", "camera" }, { "WindowsCamera.exe", "camera" },
+        { "Microsoft.ScreenSketch_8wekyb3d8bbwe!App", "captura" }, { "SnippingTool.exe", "captura" },
+        { "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App", "relogio" }, { "Time.exe", "relogio" },
+        { "Microsoft.WindowsStore_8wekyb3d8bbwe!App", "loja" }, { "WinStore.App.exe", "loja" },
+        { "Microsoft.Paint_8wekyb3d8bbwe!App", "paint" }, { "mspaint.exe", "paint" },
+        { "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", "terminal" }, { "WindowsTerminal.exe", "terminal" },
+        { "Microsoft.Windows.Photos_8wekyb3d8bbwe!App", "fotos" }, { "Photos.exe", "fotos" },
+        { "Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "midia" }, { "Microsoft.Media.Player.exe", "midia" },
+        { "Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App", "gravador" }, { "VoiceRecorder.exe", "gravador" },
+        { "Taskmgr.exe", "tarefas" },
+        { "Microsoft.SecHealthUI_8wekyb3d8bbwe!SecHealthUI", "seguranca" }, { "SecHealthUI.exe", "seguranca" },
+        { "MSEdge", "navegador" }, { "msedge.exe", "navegador" },
+        { "Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows", "email" }, { "olk.exe", "email" },
+    };
+
+    // Nome do embutido do programa, ou null. AUMID vence exe: AUMID desconhecido (PWA do Edge) nao cai no msedge.exe.
+    static string Embutido(string aumid, string exe, bool ligado)
+    {
+        string n = null;
+        if (!ligado) return null;
+        if (aumid != "") Embutidos.TryGetValue(aumid, out n);
+        else if (exe != "") Embutidos.TryGetValue(exe, out n);
+        return n;
+    }
+
+    // PNG trocado pelo usuario para a primeira chave que houver; sem troca, o embutido; senao null. icones.txt: chave=arquivo.png
     public static ImageSource Trocado(params string[] chaves)
     {
         try
@@ -534,13 +575,46 @@ static class Dock
                 arq = Path.Combine(pastaIcones, Path.GetFileName(arq));
                 if (icones.TryGetValue(arq, out s)) return s;
                 icones[arq] = null; // se falhar, nao tenta de novo a cada redesenho
-                BitmapImage b = new BitmapImage();
-                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(arq); b.EndInit(); b.Freeze();
-                return icones[arq] = b;
+                return icones[arq] = Decodifica(File.ReadAllBytes(arq));
             }
+            // chaves: AUMID e nome do exe (Chaves)
+            bool ligado = !(trocas.TryGetValue("embutidos", out arq) && string.Equals(arq, "nao", StringComparison.OrdinalIgnoreCase));
+            string emb = Embutido(chaves[0], chaves.Length > 1 ? chaves[1] : "", ligado);
+            if (emb != null) return Embutida(emb);
         }
         catch (Exception e) { Mac.Log("icones: " + e.Message); }
         return null;
+    }
+
+    // Icone embutido no Mac.exe. Falha vira null e nao tenta de novo.
+    static ImageSource Embutida(string nome)
+    {
+        string r = "icone-" + nome + ".png";
+        ImageSource s;
+        if (icones.TryGetValue(r, out s)) return s;
+        icones[r] = null;
+        try
+        {
+            using (Stream st = typeof(Dock).Assembly.GetManifestResourceStream(r))
+            using (MemoryStream m = new MemoryStream())
+            {
+                if (st == null) throw new FileNotFoundException("recurso faltando", r);
+                st.CopyTo(m);
+                return icones[r] = Decodifica(m.ToArray());
+            }
+        }
+        catch (Exception e) { Mac.Log("icone " + r + ": " + e.Message); return null; }
+    }
+
+    // Decodifica no tamanho que precisa: nunca amplia, no maximo 192 px de largura.
+    static BitmapImage Decodifica(byte[] bytes)
+    {
+        int w;
+        using (MemoryStream m = new MemoryStream(bytes))
+            w = BitmapDecoder.Create(m, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0].PixelWidth;
+        BitmapImage b = new BitmapImage();
+        b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = new MemoryStream(bytes); b.DecodePixelWidth = Math.Min(w, 192); b.EndInit(); b.Freeze();
+        return b;
     }
 
     static Dictionary<string, string> LeTrocas(string[] linhas)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -47,15 +48,22 @@ static class Mac
         }
     }
 
+    // So a guarda passa por aqui: o resto fica em Roda, para o JIT nao carregar o WPF so para compilar o Main.
     [STAThread]
     static int Main(string[] a)
+    {
+        if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
+        return Roda(a);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int Roda(string[] a)
     {
         if (Array.IndexOf(a, "--sair") >= 0)
         {
             try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
             catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
-        if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
         if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); return falhas; }
         if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
         Directory.CreateDirectory(Dados);
@@ -97,6 +105,7 @@ static class Mac
         return 0;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     static int Guarda(int pid)
     {
         try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
