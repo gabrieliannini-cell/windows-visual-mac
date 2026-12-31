@@ -1,5 +1,9 @@
 # Changelog
 
+## Ainda sem versão
+
+- Bolinhas: nas janelas translúcidas não aparece mais um retângulo em volta delas. No Explorador e no Bloco de Notas, os botões do Windows ficam escondidos enquanto as Bolinhas estão abertas; na Calculadora e em outros apps da Loja, elas ficam em cima dos botões, um pouco maiores e mais espaçadas.
+
 ## 3.3.0 - 2026-12-31
 
 - Janelas levemente translúcidas nos apps do Windows: Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações. Voltam ao normal quando o Visual Mac fecha, mesmo se ele cair. Ainda não há opção para desligar.
