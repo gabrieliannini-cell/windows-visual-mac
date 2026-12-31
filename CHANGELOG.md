@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.2 - 2026-12-31
+
+- Menu Iniciar, Agenda e Central de ajustes mais transparentes.
+- Barra superior: some quando uma janela chega embaixo dos ícones da direita, por exemplo encaixada de um lado. Antes eles ficavam em cima dos botões dela.
+
 ## 3.2.1 - 2026-12-31
 
 Só correções.

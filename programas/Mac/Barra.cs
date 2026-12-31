@@ -205,6 +205,7 @@ static class Barra
         const double Alto = 34.4;
         readonly List<string> itens;
         TextBlock nome, volIco, redeIco, dataTxt;
+        StackPanel icones;
         Border pilhaBorda;
         Path pilha, polo;
         int ultEstado = -1;
@@ -253,6 +254,7 @@ static class Barra
             if (itens.Contains("central")) dir.Children.Add(ajustes);
             if (itens.Contains("data")) dir.Children.Add(Item(dataTxt, Agenda));
 
+            icones = dir;
             Grid g = new Grid { Height = 26, Margin = new Thickness(0, 4.2, 0, 0), VerticalAlignment = VerticalAlignment.Top };
             Texto(g, 12, FontWeights.SemiBold);
             g.Children.Add(esq); g.Children.Add(dir);
@@ -309,11 +311,20 @@ static class Barra
             pilha.Fill = polo.Fill = Pincel(CorBateria(pct));
         }
 
-        // Some quando a janela da frente cobre a tela; reaparece se o cursor encostar no topo por 700 ms.
+        // Ha uma janela embaixo dos icones da direita (os botoes dela ficariam tampados)?
+        bool SobreJanela()
+        {
+            UpdateLayout();
+            if (icones.ActualWidth <= 0) return false;
+            Point a = icones.PointToScreen(new Point(0, 0)), z = icones.PointToScreen(new Point(icones.ActualWidth, icones.ActualHeight));
+            return Win.Invade(a.X, a.Y, z.X, z.Y);
+        }
+
+        // Some quando uma janela cobre a tela ou chega embaixo dos icones; reaparece se o cursor encostar no topo por 700 ms.
         void AoMudar()
         {
             Nome();
-            if (!Win.Coberta(this)) { revelada = false; tTopo.Stop(); Show(); }
+            if (!Win.Coberta(this) && !SobreJanela()) { revelada = false; tTopo.Stop(); Show(); }
             else if (!revelada) { Hide(); tTopo.Start(); }
         }
 

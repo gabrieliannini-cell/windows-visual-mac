@@ -25,7 +25,7 @@ static class Mac
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
     static int falhas, guardaPid;
     static FontFamily fonte;
-    public const string Versao = "3.2.1";
+    public const string Versao = "3.2.2";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -309,6 +309,17 @@ static class Win
         if (!GetMonitorInfo(m, ref i)) return false;
         if (Cobre(f, m, i.Util)) return true; // tela cheia sem titulo nao entra em Janelas()
         foreach (Janela j in Janelas()) if (Cobre(j.H, m, i.Util)) return true;
+        return false;
+    }
+
+    // Alguma janela aberta entra neste retangulo da tela (em pixels)? Encaixada de lado nao esta maximizada, mas vai ate o topo.
+    public static bool Invade(double l, double t, double r, double b)
+    {
+        foreach (Janela j in Janelas())
+        {
+            RECT w;
+            if (!j.Minimizada && GetWindowRect(j.H, out w) && w.L < r && w.R > l && w.T < b && w.B > t) return true;
+        }
         return false;
     }
 

@@ -520,7 +520,7 @@ static class Iniciar
             Width = Largura, Height = 600, Topmost = true, Content = raiz, Title = "Iniciar",
             Left = (SystemParameters.PrimaryScreenWidth - Largura) / 2, Top = 0
         };
-        Central.Vidro(w, raiz, 18, Color.FromArgb(184, 246, 248, 252));
+        Central.Vidro(w, raiz, 18, Color.FromArgb(105, 246, 248, 252));
         w.PreviewKeyDown += Teclado;
         w.Deactivated += delegate { if (!menuAberto) Fecha(); }; // o menu de contexto tira o foco sem fechar
         w.Closed += delegate { janela = null; fechada = DateTime.Now; Esquece(); };
@@ -639,7 +639,7 @@ static class Iniciar
         lupa.Margin = new Thickness(14, 0, 0, 0); lupa.HorizontalAlignment = HorizontalAlignment.Left; lupa.VerticalAlignment = VerticalAlignment.Center; lupa.Opacity = 0.6;
         Grid campo = new Grid();
         campo.Children.Add(lupa); campo.Children.Add(busca); campo.Children.Add(dica);
-        caixa = new Border { Height = 40, CornerRadius = new CornerRadius(12), Background = Central.Branco(0.55), BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent, Child = campo };
+        caixa = new Border { Height = 40, CornerRadius = new CornerRadius(12), Background = Central.Branco(0.35), BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent, Child = campo };
 
         corpo = new ContentControl();
         rodape = new ContentControl();
@@ -727,7 +727,7 @@ static class Iniciar
     // Cartao translucido como os da Central (raio 14, borda branca fina).
     static Border Cartao(Thickness p, UIElement filho)
     {
-        return new Border { Background = Central.Branco(0.55), CornerRadius = new CornerRadius(14), BorderBrush = Brushes.White, BorderThickness = new Thickness(0.5), Padding = p, Child = filho };
+        return new Border { Background = Central.Branco(0.35), CornerRadius = new CornerRadius(14), BorderBrush = Brushes.White, BorderThickness = new Thickness(0.5), Padding = p, Child = filho };
     }
 
     static void Lista(StackPanel s)
