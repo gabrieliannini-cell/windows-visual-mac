@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0 - 2026-12-31
+
+- Janelas levemente translúcidas nos apps do Windows: Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações. Voltam ao normal quando o Visual Mac fecha, mesmo se ele cair. Ainda não há opção para desligar.
+- Botões dos painéis mais arredondados.
+
 ## 3.2.3 - 2026-12-31
 
 Só correções.

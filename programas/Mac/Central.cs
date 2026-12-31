@@ -538,7 +538,7 @@ static class Central
     internal static Button Botao(object conteudo, double raio, Brush fundo, Action clique, string nome)
     {
         FrameworkElementFactory b = new FrameworkElementFactory(typeof(Border));
-        b.SetValue(Border.CornerRadiusProperty, new CornerRadius(raio));
+        b.SetValue(Border.CornerRadiusProperty, new CornerRadius(raio >= 6 ? raio * 1.6 : raio)); // mais arredondado; o WPF limita a metade do lado
         foreach (DependencyProperty p in new[] { Border.BackgroundProperty, Border.BorderBrushProperty, Border.BorderThicknessProperty, Border.PaddingProperty })
             b.SetValue(p, new TemplateBindingExtension(p == Border.BackgroundProperty ? Control.BackgroundProperty : p == Border.BorderBrushProperty ? Control.BorderBrushProperty : p == Border.BorderThicknessProperty ? Control.BorderThicknessProperty : Control.PaddingProperty));
         FrameworkElementFactory c = new FrameworkElementFactory(typeof(ContentPresenter));

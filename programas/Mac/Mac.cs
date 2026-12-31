@@ -25,7 +25,7 @@ static class Mac
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
     static int falhas, guardaPid;
     static FontFamily fonte;
-    public const string Versao = "3.2.3";
+    public const string Versao = "3.3.0";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -72,7 +72,7 @@ static class Mac
         if (Array.IndexOf(a, "--sair") >= 0)
         {
             try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
-            catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
+            catch { Win.DevolveOpacidade(); if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
         if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); Iniciar.Teste(); Ajustes.Teste(); uint nivel, f; if (!GetProcessShutdownParameters(out nivel, out f) || nivel != 0x100) { Console.WriteLine("FALHA ordem de desligamento"); falhas++; } return falhas; }
         if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
@@ -116,7 +116,7 @@ static class Mac
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { Win.SoltaGanchos(); Iniciar.SoltaGancho(); Log("fechado"); Win.Escondendo = false; if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
+            finally { Win.SoltaGanchos(); Iniciar.SoltaGancho(); Win.DevolveOpacidade(); Log("fechado"); Win.Escondendo = false; if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
         }
         return 0;
     }
@@ -125,7 +125,7 @@ static class Mac
     static int Guarda(int pid)
     {
         try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
-        Win.DevolveBarra();
+        Win.DevolveOpacidade(); Win.DevolveBarra();
         return 0;
     }
 
@@ -308,6 +308,43 @@ static class Win
             return true;
         }, IntPtr.Zero);
         return l;
+    }
+
+    // Janela inteira levemente translucida nos apps padrao do Windows (o fundo sozinho nao da para mudar de fora).
+    // Fotos, Camera, Paint e o tocador ficam de fora para nao lavar as imagens.
+    const byte Opacidade = 210;
+    static readonly string[] AppsTranslucidos = { "Microsoft.WindowsCalculator_", "Microsoft.WindowsNotepad_", "Microsoft.WindowsAlarms_", "Microsoft.WindowsStore_", "windows.immersivecontrolpanel_" };
+    // A marca fica na propria janela: se este processo cair, a guarda (ou a proxima abertura) acha e devolve.
+    const string Marca = "VisualMacOpacidade";
+    static readonly HashSet<IntPtr> recusadas = new HashSet<IntPtr>(); // nao tenta de novo: piscaria a cada volta
+    [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint cor, byte alfa, uint f);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SetProp(IntPtr h, string n, IntPtr v);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetProp(IntPtr h, string n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr RemoveProp(IntPtr h, string n);
+
+    // Recebe a lista que o dock ja montou, para nao varrer as janelas outra vez.
+    public static void Translucidas(List<Janela> janelas)
+    {
+        foreach (Janela j in janelas)
+        {
+            long ex = GetLong(j.H, -20).ToInt64();
+            if ((ex & 0x80000) != 0 || recusadas.Contains(j.H)) continue; // ja aplicado, ou a janela cuida da propria transparencia
+            if (!Array.Exists(AppsTranslucidos, delegate(string a) { return j.Aumid.StartsWith(a, StringComparison.OrdinalIgnoreCase); }) && Texto(j.H, true) != "CabinetWClass") continue;
+            if (SetProp(j.H, Marca, (IntPtr)1))
+            {
+                SetLong(j.H, -20, (IntPtr)(ex | 0x80000));
+                if (SetLayeredWindowAttributes(j.H, 0, Opacidade, 2)) continue;
+                Opaca(j.H); // com o estilo e sem a opacidade, a janela ficaria invisivel
+            }
+            recusadas.Add(j.H);
+        }
+    }
+
+    static void Opaca(IntPtr h) { SetLong(h, -20, (IntPtr)(GetLong(h, -20).ToInt64() & ~0x80000L)); RemoveProp(h, Marca); }
+
+    public static void DevolveOpacidade()
+    {
+        EnumWindows(delegate(IntPtr h, IntPtr x) { if (GetProp(h, Marca) != IntPtr.Zero) Opaca(h); return true; }, IntPtr.Zero);
     }
 
     // Alguma janela maximizada ou em tela cheia cobre o monitor desta tela? Entao barra e dock saem do caminho.
