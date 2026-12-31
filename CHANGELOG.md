@@ -1,5 +1,10 @@
 # Changelog
 
+## Ainda sem versão
+
+- Versão para Ubuntu 24.04 ou mais novo, com GNOME, em `linux/`: instalador com `--simular` e `--desfazer`, dock, bolinhas, widgets e efeito gênio ([guia](docs/linux.md)).
+- `limites.py`, `sincronizar.py` e `sons_mac.py` rodam também no Linux. No Windows, nada muda.
+
 ## 3.4.0 - 2026-12-31
 
 - Ajustes do Visual Mac: opção para desligar a transparência das janelas, mudar a força e escolher os apps, sem reiniciar.

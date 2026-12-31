@@ -18,6 +18,10 @@
 - [Limpeza do Windows](docs/limpeza.md): optional script that removes Xbox and Epic, reduces telemetry and limits Windows Update; what it breaks and how to undo.
 - [Problemas comuns](docs/problemas-comuns.md): common problems and fixes.
 
+## Ubuntu version
+
+- [linux/](linux/) and [docs/linux.md](docs/linux.md): Ubuntu 24.04+ with GNOME 46 to 50, no sudo. `bash linux/instalar.sh` (`--simular`, `--sim`, `--desfazer`). GNOME Shell extension in `linux/extensao`; data in `~/.local/share/visual-mac`. Tested only on GNOME 46 in a virtual environment.
+
 ## Folders
 
 - `INSTALAR.cmd` / `instalar.ps1`: installer. `-Simular` only shows the plan, `-Desfazer` undoes it.

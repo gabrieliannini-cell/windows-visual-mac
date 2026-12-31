@@ -25,6 +25,10 @@ It detects your computer, asks if it got it right, and offers only the parts tha
 
 To see what it would do, run `INSTALAR.cmd -Simular`. To undo, run `INSTALAR.cmd -Desfazer`. Full guide (in Portuguese): [docs/mac.md](docs/mac.md).
 
+## Ubuntu
+
+There is also a version for Ubuntu 24.04 or newer with GNOME: `bash linux/instalar.sh`. It sets up the Ubuntu dock, adds traffic-light buttons, and installs a GNOME Shell extension with the widgets and the genie minimize effect. Guide (in Portuguese): [docs/linux.md](docs/linux.md).
+
 ## What you get
 
 One program, `Mac.exe`:

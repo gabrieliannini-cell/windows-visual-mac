@@ -30,7 +30,10 @@ LIMITE_BYTES = 10 * 1024 * 1024
 TIMEOUT = 15
 HOST = "calendar.google.com"
 ENDERECO_PADRAO = os.path.join(os.path.expanduser("~"), "Agenda", "endereco.txt")
-SAIDA_PADRAO = os.path.join(os.environ.get("LOCALAPPDATA", "."), "VisualMac", "dados", "eventos.json")
+if os.name == "nt":
+    SAIDA_PADRAO = os.path.join(os.environ.get("LOCALAPPDATA", "."), "VisualMac", "dados", "eventos.json")
+else:  # Linux: ${XDG_DATA_HOME:-~/.local/share}/visual-mac/dados
+    SAIDA_PADRAO = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "visual-mac", "dados", "eventos.json")
 CORES = ["#0A84FF", "#FF375F", "#30D158", "#FF9F0A", "#BF5AF2", "#64D2FF"]
 DIAS = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
 

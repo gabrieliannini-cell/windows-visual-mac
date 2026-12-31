@@ -20,27 +20,32 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent
 LOG = PASTA / "limites.log"
 CLAUDE_JSON = Path.home() / ".claude.json"
-SAIDA_PADRAO = Path(os.environ["LOCALAPPDATA"]) / "VisualMac" / "dados" / "limites.json"
+WINDOWS = os.name == "nt"
+if WINDOWS:
+    SAIDA_PADRAO = Path(os.environ["LOCALAPPDATA"]) / "VisualMac" / "dados" / "limites.json"
+else:  # Linux: ${XDG_DATA_HOME:-~/.local/share}/visual-mac/dados
+    SAIDA_PADRAO = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "visual-mac" / "dados" / "limites.json"
 INTERVALO_S = 90
 TIMEOUT_S = 60
 MAX_LINHAS_LOG = 200
 ARGS_USAGE = ["-p", "/usage", "--output-format", "json", "--setting-sources", "",
               "--strict-mcp-config", "--no-session-persistence"]
-CREATE_NO_WINDOW = 0x08000000
+CREATE_NO_WINDOW = 0x08000000 if WINDOWS else 0
 NOME_MUTEX = "Local\\LimitesClaudeWidget"
 NOME_EVENTO = "Local\\LimitesClaudeWidgetSair"
 ERROR_ALREADY_EXISTS = 183
 EVENT_MODIFY_STATE = 0x0002
 
-k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-# Sem isso o ctypes trunca handles de 64 bits para int de 32 bits.
-k32.CreateMutexW.restype = ctypes.c_void_p
-k32.CreateEventW.restype = ctypes.c_void_p
-k32.OpenEventW.restype = ctypes.c_void_p
-k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
-k32.WaitForSingleObject.restype = ctypes.c_uint32
-k32.SetEvent.argtypes = [ctypes.c_void_p]
-k32.CloseHandle.argtypes = [ctypes.c_void_p]
+if WINDOWS:
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    # Sem isso o ctypes trunca handles de 64 bits para int de 32 bits.
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    k32.CreateEventW.restype = ctypes.c_void_p
+    k32.OpenEventW.restype = ctypes.c_void_p
+    k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k32.WaitForSingleObject.restype = ctypes.c_uint32
+    k32.SetEvent.argtypes = [ctypes.c_void_p]
+    k32.CloseHandle.argtypes = [ctypes.c_void_p]
 
 
 def registrar(msg):
@@ -129,7 +134,7 @@ def achar_claude():
     exe = shutil.which("claude")
     if exe:
         return exe
-    alt = Path.home() / ".local" / "bin" / "claude.exe"
+    alt = Path.home() / ".local" / "bin" / ("claude.exe" if WINDOWS else "claude")
     return str(alt) if alt.exists() else None
 
 
@@ -232,6 +237,9 @@ def main():
         return 0
 
     if args.sair:
+        if not WINDOWS:
+            print("no Linux: systemctl --user stop visual-mac-limites")
+            return 1
         evento = k32.OpenEventW(EVENT_MODIFY_STATE, False, NOME_EVENTO)
         if not evento:
             print("nenhuma instância em execução")
@@ -241,23 +249,27 @@ def main():
         print("sinal de saída enviado")
         return 0
 
-    k32.SetProcessShutdownParameters(0x100, 0)  # fecha por último: um reinício cancelado no meio não derruba o script
-    # Instância única: o mutex some quando o processo termina.
-    k32.CreateMutexW(None, False, NOME_MUTEX)
-    if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
-        print("já existe uma instância em execução")
-        return 1
+    # Instância única: o mutex some quando o processo termina. No Linux, o systemd garante isso.
+    if WINDOWS:
+        k32.SetProcessShutdownParameters(0x100, 0)  # fecha por último: um reinício cancelado no meio não derruba o script
+        k32.CreateMutexW(None, False, NOME_MUTEX)
+        if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
+            print("já existe uma instância em execução")
+            return 1
 
     if args.uma_vez:
         return 0 if coletar_seguro(args.saida) else 1
 
-    evento = k32.CreateEventW(None, True, False, NOME_EVENTO)
+    if WINDOWS:
+        evento = k32.CreateEventW(None, True, False, NOME_EVENTO)
     registrar("iniciado")
     while True:
         inicio = time.monotonic()
         coletar_seguro(args.saida)
         # Completa 90 s desde o início da coleta, mas acorda na hora se --sair sinalizar o evento.
-        if k32.WaitForSingleObject(evento, max(0, int((INTERVALO_S - time.monotonic() + inicio) * 1000))) == 0:
+        if not WINDOWS:
+            time.sleep(max(0, INTERVALO_S - time.monotonic() + inicio))
+        elif k32.WaitForSingleObject(evento, max(0, int((INTERVALO_S - time.monotonic() + inicio) * 1000))) == 0:
             registrar("encerrado por --sair")
             return 0
 
