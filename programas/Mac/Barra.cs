@@ -149,7 +149,7 @@ static class Barra
     }
 
     // Itens da barra.txt (uma palavra por linha). Sem o arquivo: so bateria e central, como na foto.
-    static List<string> LeItens(string[] linhas)
+    internal static List<string> LeItens(string[] linhas)
     {
         List<string> l = new List<string>();
         if (linhas == null) { l.Add("bateria"); l.Add("central"); return l; }
@@ -182,6 +182,7 @@ static class Barra
     public static ContextMenu Menu()
     {
         ContextMenu m = new ContextMenu();
+        m.Items.Add(Opcao(Pt ? "Ajustes do Visual Mac\u2026" : "Visual Mac settings\u2026", delegate { Ajustes.Alterna(); }));
         m.Items.Add(Opcao(Pt ? "Configura\u00E7\u00F5es" : "Settings", delegate { Mac.Abre("ms-settings:"); }));
         m.Items.Add(Opcao(Pt ? "Mostrar bandeja" : "Show system tray", delegate { Win.Bandeja(); }));
         m.Items.Add(Opcao(Pt ? "Fundo animado\u2026" : "Animated wallpaper\u2026", delegate { Fundo.Escolhe(); }));

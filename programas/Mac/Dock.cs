@@ -22,7 +22,7 @@ static class Dock
 {
     const string AppsFolder = "shell:AppsFolder\\", Explorer = @"C:\Windows\explorer.exe";
     static readonly bool PT = CultureInfo.CurrentUICulture.Name.StartsWith("pt", StringComparison.OrdinalIgnoreCase);
-    static readonly string Arquivo = Path.Combine(Mac.Dados, "dock.txt");
+    internal static readonly string Arquivo = Path.Combine(Mac.Dados, "dock.txt");
     static readonly Dictionary<string, ImageSource> icones = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> nomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Fixo> fixosCache = new Dictionary<string, Fixo>(StringComparer.OrdinalIgnoreCase);
@@ -440,6 +440,7 @@ static class Dock
         t.Faixa.MouseRightButtonUp += delegate(object o, MouseButtonEventArgs e)
         {
             int n = Sob(t, e.GetPosition(t.Faixa).X);
+            if (n >= 0 && t.Itens[n].Tipo == 0) n = -1; // Iniciar: menu do Visual Mac (e daqui que se chega aos Ajustes)
             if (n >= 0 && t.Itens[n].Tipo != 1) return;
             if (janela != null) Win.Traz(new WindowInteropHelper(janela).Handle); // com foco, o menu fecha ao clicar fora
             ContextMenu m = n < 0 ? Barra.Menu() : Menu(t.Itens[n]);
@@ -588,7 +589,7 @@ static class Dock
     }
 
     // Icone embutido no Mac.exe. Falha vira null e nao tenta de novo.
-    static ImageSource Embutida(string nome)
+    internal static ImageSource Embutida(string nome)
     {
         string r = "icone-" + nome + ".png";
         ImageSource s;
@@ -656,7 +657,7 @@ static class Dock
 
     static void Clica(Item it)
     {
-        if (it.Tipo == 0) { Win.Teclas(0x11, 0x1B); return; } // Ctrl+Esc
+        if (it.Tipo == 0) { Iniciar.Alterna(); return; }
         if (it.Tipo == 3) { Mac.Abre("explorer.exe", "shell:RecycleBinFolder"); return; }
         if (it.Js.Count == 0) { Mac.Abre(it.Alvo); return; }
         Janela frente = null;
@@ -732,7 +733,7 @@ static class Dock
     }
 
     // Tira ou poe um alvo sem mexer nas outras linhas (comentarios ficam).
-    static List<string> Edita(List<string> linhas, string alvo, bool fixar)
+    internal static List<string> Edita(List<string> linhas, string alvo, bool fixar)
     {
         List<string> r = new List<string>();
         foreach (string s in linhas) if (!string.Equals(s.Trim(), alvo, StringComparison.OrdinalIgnoreCase)) r.Add(s);
@@ -741,7 +742,7 @@ static class Dock
     }
 
     // Move um alvo para o lugar de outro; comentarios e linhas vazias ficam onde estao.
-    static List<string> Reordena(List<string> linhas, string alvo, string destino)
+    internal static List<string> Reordena(List<string> linhas, string alvo, string destino)
     {
         List<string> a = Alvos(linhas), r = new List<string>(linhas);
         int de = a.FindIndex(delegate(string s) { return string.Equals(s, alvo, StringComparison.OrdinalIgnoreCase); });
@@ -753,7 +754,7 @@ static class Dock
     }
 
     // Alvos do dock.txt: sem linhas vazias nem comentarios (#).
-    static List<string> Alvos(IEnumerable<string> linhas)
+    internal static List<string> Alvos(IEnumerable<string> linhas)
     {
         List<string> l = new List<string>();
         foreach (string s in linhas) { string t = s.Trim(); if (t != "" && t[0] != '#') l.Add(t); }
@@ -778,6 +779,8 @@ static class Dock
         return l;
     }
 
+    internal static List<string> FixadosAlvos() { return Alvos(LinhasDock(Arquivo)); }
+
     static List<Fixo> CarregaFixos()
     {
         List<Fixo> l = new List<Fixo>();
@@ -796,7 +799,7 @@ static class Dock
         return f;
     }
 
-    static ImageSource Ico(string alvo)
+    internal static ImageSource Ico(string alvo)
     {
         ImageSource s;
         if (alvo == "") return null;
@@ -806,7 +809,7 @@ static class Dock
 
     static ImageSource IconeAberto(string aumid, string exe) { return (aumid != "" ? Ico(AppsFolder + aumid) : null) ?? Ico(exe); }
 
-    static string Nome(string s)
+    internal static string Nome(string s)
     {
         string n;
         if (!nomes.TryGetValue(s, out n)) nomes[s] = n = Win.Nome(s);
@@ -829,7 +832,7 @@ static class Dock
         catch (Exception e) { Mac.Log("lnk " + lnk + ": " + e.Message); return ""; }
     }
 
-    static void CriaLnk(string arq, string alvo)
+    internal static void CriaLnk(string arq, string alvo)
     {
         object sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         object sc = Com(sh, "CreateShortcut", BindingFlags.InvokeMethod, arq);

@@ -70,7 +70,7 @@ static class Central
 
     // Desligar o Bluetooth com aparelho conectado, ou sem outro radio ligado, derruba mouse/fone: pede outro clique.
     static bool PrecisaConfirmar(bool ligado, bool aparelho, bool outros) { return ligado && (aparelho || !outros); }
-    static bool Confirmado(DateTime? pendente, DateTime agora) { return pendente != null && (agora - pendente.Value).TotalMilliseconds <= JanelaConfirmacao; }
+    internal static bool Confirmado(DateTime? pendente, DateTime agora) { return pendente != null && (agora - pendente.Value).TotalMilliseconds <= JanelaConfirmacao; }
 
     // ---- thread de trabalho: o ultimo pedido de cada chave substitui o anterior (arrasto de slider) ----
     static readonly List<KeyValuePair<string, Action>> pedidos = new List<KeyValuePair<string, Action>>(); // em ordem: a releitura vem depois da escrita
@@ -550,10 +550,16 @@ static class Central
         { "cadeado", "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4" },
         { "engrenagem", "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" },
         { "energia", "M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" },
-        { "bandeja", "M3 17h18M6 13h12M9 9h6" }
+        { "bandeja", "M3 17h18M6 13h12M9 9h6" },
+        { "procurar", "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0 -12zM15 15l5.5 5.5" },
+        { "dock", "M5 15h3.5v3.5H5zM10.25 15h3.5v3.5h-3.5zM15.5 15H19v3.5h-3.5zM3 5.5h18v7H3z" },
+        { "grade", "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" },
+        { "video", "M3 5h18v14H3zM10 9.5v5l4.5-2.5z" },
+        { "lista", "M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" },
+        { "info", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5h.01" }
     };
 
-    static FrameworkElement Icone(string nome, double tam, Brush cor)
+    internal static FrameworkElement Icone(string nome, double tam, Brush cor)
     {
         Canvas c = new Canvas { Width = 24, Height = 24 };
         c.Children.Add(new Forma.Path { Data = Geometry.Parse(Icones[nome]), Stroke = cor, StrokeThickness = 1.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round });
@@ -597,7 +603,7 @@ static class Central
         }
     }
 
-    static StackPanel Pilha(double vao, params UIElement[] filhos)
+    internal static StackPanel Pilha(double vao, params UIElement[] filhos)
     {
         StackPanel s = new StackPanel();
         foreach (UIElement f in filhos)
@@ -609,7 +615,7 @@ static class Central
         return s;
     }
 
-    static DockPanel Linha(FrameworkElement esquerda, FrameworkElement meio, FrameworkElement direita = null)
+    internal static DockPanel Linha(FrameworkElement esquerda, FrameworkElement meio, FrameworkElement direita = null)
     {
         DockPanel d = new DockPanel();
         if (esquerda != null) { DockPanel.SetDock(esquerda, System.Windows.Controls.Dock.Left); d.Children.Add(esquerda); }
@@ -624,7 +630,7 @@ static class Central
         return Cartao(new Thickness(12, 10, 12, 10), Pilha(0, t, corpo));
     }
 
-    static Border Cartao(Thickness padding, UIElement filho)
+    internal static Border Cartao(Thickness padding, UIElement filho)
     {
         return new Border { Background = Branco(0.55), CornerRadius = new CornerRadius(16), BorderBrush = Brushes.White, BorderThickness = new Thickness(0.5), Padding = padding, Child = filho };
     }
@@ -806,15 +812,24 @@ static class Central
 
     [DllImport("user32.dll")] static extern bool LockWorkStation();
 
+    // Reiniciar e desligar: o primeiro clique arma, o segundo (em ate 3 s) confirma. Duplo clique rapido nao conta.
+    internal static bool Confirma(ref DateTime? pendente)
+    {
+        if (pendente != null && (DateTime.Now - pendente.Value).TotalMilliseconds < 500) return false;
+        if (Confirmado(pendente, DateTime.Now)) return true;
+        pendente = DateTime.Now; return false;
+    }
+
     static void Desligar(ref DateTime? pendente, string args)
     {
-        if (pendente != null && (DateTime.Now - pendente.Value).TotalMilliseconds < 500) return; // duplo clique nao confirma
-        if (Confirmado(pendente, DateTime.Now)) { Fecha(); Mac.Abre("shutdown.exe", args); return; }
-        pendente = DateTime.Now; Desenha();
+        DateTime? antes = pendente;
+        if (Confirma(ref pendente)) { Fecha(); Mac.Abre("shutdown.exe", args); return; }
+        if (pendente == antes) return; // duplo clique: nada muda
+        Desenha();
         Depois(delegate { });
     }
 
-    static Button Redondo(string icone, string nome, Action clique)
+    internal static Button Redondo(string icone, string nome, Action clique)
     {
         Button b = Botao(Icone(icone, 20, Tinta), 22, Branco(0.55), clique, nome);
         b.BorderBrush = Brushes.White; b.BorderThickness = new Thickness(0.5); b.Width = b.Height = 44; b.ToolTip = nome;
@@ -823,7 +838,7 @@ static class Central
     }
 
     // Linha de lista (saida de som e menu de energia).
-    static Button Opcao(string texto, string marca, Action clique)
+    internal static Button Opcao(string texto, string marca, Action clique)
     {
         TextBlock m = Txt(marca, 11, FontWeights.SemiBold, 0.7); m.Margin = new Thickness(6, 0, 0, 0);
         Button b = Botao(Linha(null, Txt(texto, 12, FontWeights.Normal), m), 8, Branco(0.6), clique, texto);
