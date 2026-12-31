@@ -393,7 +393,7 @@ static class Central
             Width = Largura, SizeToContent = SizeToContent.Height, Topmost = true, Content = raiz,
             Left = SystemParameters.PrimaryScreenWidth - Largura - 8, Top = 34, Title = "Central"
         };
-        Vidro(w, raiz, 18, Color.FromArgb(158, 246, 248, 252));
+        Vidro(w, raiz, 18, Color.FromArgb(105, 246, 248, 252));
         w.PreviewKeyDown += delegate(object s, KeyEventArgs k) { if (k.Key == Key.Escape) Fecha(); };
         w.Deactivated += delegate { Fecha(); };
         w.Closed += delegate { janela = null; fechada = DateTime.Now; relogio.Stop(); };
@@ -659,7 +659,7 @@ static class Central
 
     internal static Border Cartao(Thickness padding, UIElement filho)
     {
-        return new Border { Background = Branco(0.55), CornerRadius = new CornerRadius(16), BorderBrush = Brushes.White, BorderThickness = new Thickness(0.5), Padding = padding, Child = filho };
+        return new Border { Background = Branco(0.35), CornerRadius = new CornerRadius(16), BorderBrush = Brushes.White, BorderThickness = new Thickness(0.5), Padding = padding, Child = filho };
     }
 
     static Border Circulo(string icone, double tam, bool ligado)
@@ -684,7 +684,7 @@ static class Central
     static Button Bloco(string icone, string nome, string sub, bool ligado, Action clique)
     {
         Border c = Circulo(icone, 30, ligado); c.Margin = new Thickness(0, 0, 10, 0);
-        Button b = Botao(Linha(c, Pilha(0, Txt(nome, 11.5, FontWeights.SemiBold), Txt(sub, 11, FontWeights.Normal, 0.6))), 16, Branco(0.55), clique, nome);
+        Button b = Botao(Linha(c, Pilha(0, Txt(nome, 11.5, FontWeights.SemiBold), Txt(sub, 11, FontWeights.Normal, 0.6))), 16, Branco(0.35), clique, nome);
         b.BorderBrush = Brushes.White; b.BorderThickness = new Thickness(0.5); b.Padding = new Thickness(10, 7.5, 6, 7.5);
         b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         return b;
@@ -858,7 +858,7 @@ static class Central
 
     internal static Button Redondo(string icone, string nome, Action clique)
     {
-        Button b = Botao(Icone(icone, 20, Tinta), 22, Branco(0.55), clique, nome);
+        Button b = Botao(Icone(icone, 20, Tinta), 22, Branco(0.35), clique, nome);
         b.BorderBrush = Brushes.White; b.BorderThickness = new Thickness(0.5); b.Width = b.Height = 44; b.ToolTip = nome;
         b.HorizontalAlignment = HorizontalAlignment.Center;
         return b;

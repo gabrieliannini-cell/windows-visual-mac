@@ -162,7 +162,7 @@ public static class Agenda
             Width = W, Height = H, Topmost = true, Content = raiz, Title = "Agenda",
             Left = (SystemParameters.PrimaryScreenWidth - W) / 2, Top = (SystemParameters.PrimaryScreenHeight - H) / 2
         };
-        Central.Vidro(w, raiz, 12, Color.FromArgb(184, 246, 248, 252));
+        Central.Vidro(w, raiz, 12, Color.FromArgb(105, 246, 248, 252));
         w.PreviewKeyDown += Teclado;
         w.Deactivated += delegate { Fecha(); };
         w.Closed += delegate { janela = null; fechada = DateTime.Now; };
