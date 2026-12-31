@@ -25,7 +25,7 @@ static class Mac
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
     static int falhas, guardaPid;
     static FontFamily fonte;
-    public const string Versao = "3.2.2";
+    public const string Versao = "3.2.3";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -50,9 +50,12 @@ static class Mac
     }
 
     // So a guarda passa por aqui: o resto fica em Roda, para o JIT nao carregar o WPF so para compilar o Main.
+    [DllImport("kernel32.dll")] static extern bool SetProcessShutdownParameters(uint nivel, uint f);
+    [DllImport("kernel32.dll")] static extern bool GetProcessShutdownParameters(out uint nivel, out uint f);
     [STAThread]
     static int Main(string[] a)
     {
+        SetProcessShutdownParameters(0x100, 0); // o Windows fecha os programas por ordem de nivel: por ultimo (0x100), um reinicio cancelado no meio nao chega aqui
         if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
         return Roda(a);
     }
@@ -71,7 +74,7 @@ static class Mac
             try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
             catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
-        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); Iniciar.Teste(); Ajustes.Teste(); return falhas; }
+        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); Iniciar.Teste(); Ajustes.Teste(); uint nivel, f; if (!GetProcessShutdownParameters(out nivel, out f) || nivel != 0x100) { Console.WriteLine("FALHA ordem de desligamento"); falhas++; } return falhas; }
         if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
         Directory.CreateDirectory(Dados);
         Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -86,7 +89,8 @@ static class Mac
         bool nova;
         using (Mutex m = new Mutex(true, Unica, out nova))
         {
-            if (!nova) return 0;
+            if (!nova) { if (a.Length >= 2 && a[0] == "--espera") Log("reinicio: a instancia anterior nao fechou a tempo"); return 0; }
+            Log("aberto, versao " + Versao);
             app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e) { Log(e.Exception.ToString()); e.Handled = true; };
             EventWaitHandle sair = new EventWaitHandle(false, EventResetMode.AutoReset, Sinal);
             WaitHandle[] pedidos = { sair, new EventWaitHandle(false, EventResetMode.AutoReset, SinalIniciar), new EventWaitHandle(false, EventResetMode.AutoReset, SinalAjustes) };
@@ -112,7 +116,7 @@ static class Mac
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { Win.Escondendo = false; if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
+            finally { Win.SoltaGanchos(); Iniciar.SoltaGancho(); Log("fechado"); Win.Escondendo = false; if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
         }
         return 0;
     }
@@ -249,8 +253,13 @@ static class Win
             if (o == 0 && h != IntPtr.Zero && !t.IsEnabled) t.Start();
         };
         foreach (uint e in new uint[] { 3 /*foco*/, 0xB /*fim do arrasto*/, 0x16, 0x17 /*minimizar*/, 0x8001 /*destruir*/, 0x8002, 0x8003 /*mostrar e esconder*/, 0x800B /*posicao*/, 0x800C /*nome*/, 0x8017, 0x8018 /*cloak*/ })
-            SetWinEventHook(e, e, IntPtr.Zero, ev, 0, 0, 2 /*fora do proprio processo*/);
+            ganchos.Add(SetWinEventHook(e, e, IntPtr.Zero, ev, 0, 0, 2 /*fora do proprio processo*/));
     }
+
+    // Um aviso do Windows que chega com o .NET ja fechando derruba o processo (0xc0020001): solta antes de sair.
+    static readonly List<IntPtr> ganchos = new List<IntPtr>();
+    [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr k);
+    public static void SoltaGanchos() { foreach (IntPtr k in ganchos) UnhookWinEvent(k); ganchos.Clear(); }
 
     public static string Texto(IntPtr h, bool classe) { StringBuilder s = new StringBuilder(512); if (classe) GetClassName(h, s, 512); else GetWindowText(h, s, 512); return s.ToString(); }
 

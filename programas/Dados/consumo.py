@@ -154,6 +154,7 @@ def main():
         evento = k32.OpenEventW(2, False, NOME + "Sair")
         print("sinal enviado" if evento and k32.SetEvent(evento) else "nenhuma instância em execução")
         return
+    k32.SetProcessShutdownParameters(0x100, 0)  # fecha por último: um reinício cancelado no meio não derruba o script
     ctypes.set_last_error(0)
     k32.CreateMutexW(None, False, NOME)
     if ctypes.get_last_error() == 183:  # já existe uma instância

@@ -203,8 +203,10 @@ class Gestos : Form
         }
         return erros;
     }
+    [DllImport("kernel32.dll")] static extern bool SetProcessShutdownParameters(uint nivel, uint f);
     [STAThread] static int Main(string[] a)
     {
+        SetProcessShutdownParameters(0x100, 0); // o Windows fecha os programas por ordem de nivel: por ultimo (0x100), um reinicio cancelado no meio nao chega aqui
         if (a.Length > 0 && a[0] == "--teste") return Teste(a.Length > 1 ? a[1] : null);
         bool nova; EventWaitHandle sair = new EventWaitHandle(false, EventResetMode.AutoReset, Nome, out nova);
         if (a.Length > 0 && a[0] == "--sair") { if (nova) return 1; sair.Set(); return 0; }

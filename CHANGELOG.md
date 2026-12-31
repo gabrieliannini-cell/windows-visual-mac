@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.3 - 2026-12-31
+
+Só correções.
+
+- Se o Windows começa a reiniciar e desiste (um programa trava o encerramento), o Visual Mac, as Bolinhas, os gestos, o som de teclas e os widgets de consumo e limites deixam de ser fechados antes da hora. Eles agora são os últimos da fila.
+- Mac: os avisos do Windows são soltos antes de sair, para evitar uma queda rara ao fechar (0xc0020001). A queda não se repetiu nos testes, nem na versão antiga, então falta confirmar.
+- O `mac.log` registra quando o programa abre e fecha.
+
 ## 3.2.2 - 2026-12-31
 
 - Menu Iniciar, Agenda e Central de ajustes mais transparentes.
