@@ -8,7 +8,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 CSV, MD, PID = (os.path.join(DIR, n) for n in ("dados.csv", "relatorio.md", "monitor.pid"))
 STEP, LIMITE, NCPU = 10, 5 * 2**20, os.cpu_count()
 KEYS = ["claude", "ajudantes", "visual_mac", "warsaw", "defender", "dwm", "word", "chrome", "outros", "monitor"]
-VISUAL_ROOTS = {"seelen-ui.exe", "slu-service.exe"}
+VISUAL_ROOTS = {"seelen-ui.exe", "slu-service.exe", "mac.exe"}
 VISUAL_NAMES = ("bolinhas", "somteclas", "brilho")
 FIXOS = {"msmpeng.exe": "defender", "nissrv.exe": "defender", "mpdefendercoreservice.exe": "defender",
          "dwm.exe": "dwm", "winword.exe": "word", "chrome.exe": "chrome", "core.exe": "warsaw"}

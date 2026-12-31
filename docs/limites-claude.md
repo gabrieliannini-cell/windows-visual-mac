@@ -7,22 +7,20 @@ Mostra quanto já foi usado da sessão de 5 horas e da semana, e quando cada lim
 ## Requisitos
 
 - Claude Code instalado e conectado a um plano com limites (testado no Pro).
-- Python 3.12 e Seelen UI 2.9.
+- A barra do [Visual Mac](mac.md) e Python 3 de python.org (o da Microsoft Store não serve).
 
 ## Instalação
 
-1. Copie `seelen/widgets/limites/pronto` para `%APPDATA%\com.seelen.seelen-ui\widgets\limites`.
-2. Em `settings.json`, dentro de `byWidget`, adicione `"@gabriel/limites": {"enabled": true}` e reinicie o Seelen UI.
-3. Rode `pythonw seelen\widgets\limites\limites.py`. Para iniciar com o Windows, crie um atalho dele na pasta Inicializar.
+Rode o `INSTALAR.cmd`. Se existir `~/.claude.json`, ele oferece o widget, copia `programas/Dados/limites.py` para `%LOCALAPPDATA%\VisualMac\Limites`, cria um atalho na pasta Inicializar e abre o script.
 
 ## Como funciona
 
-`limites.py` roda `claude -p "/usage"` a cada 5 minutos. Nos testes, o comando custou 0 e não gastou o limite. Se algum dia ele indicar custo, o programa para sozinho. Depois, lê só os percentuais e horários do cache local do Claude Code (`~/.claude.json`) e grava `limites.json` na pasta de dados do widget. Não lê senha nem token.
+`limites.py` roda `claude -p "/usage"` a cada 90 segundos. Nos testes, o comando custou 0 e não gastou o limite. Se algum dia ele indicar custo, o programa para sozinho. Depois, lê só os percentuais e horários do cache local do Claude Code (`~/.claude.json`) e grava `%LOCALAPPDATA%\VisualMac\dados\limites.json`. Não lê senha nem token. O registro fica em `limites.log`, ao lado do script.
 
-Esse cache é interno do Claude Code e pode mudar em uma atualização. Se isso acontecer, o widget avisa "Desatualizado".
+Esse cache é interno do Claude Code e pode mudar em uma atualização. Se os dados passarem de 15 minutos sem mudar, o widget avisa "Desatualizado".
 
 No Git Bash, `/usage` vira um caminho de pasta e o comando passa a gastar uso. Teste pelo PowerShell.
 
 ## Como desfazer
 
-Rode `python limites.py --sair`, apague o atalho e a pasta do widget e tire a entrada do `settings.json`.
+`INSTALAR.cmd -Desfazer` remove tudo o que foi instalado. Para tirar só este widget: rode `python "$env:LOCALAPPDATA\VisualMac\Limites\limites.py" --sair`, apague o atalho `Visual Mac - Limites` e o arquivo `dados\limites.json`.

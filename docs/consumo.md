@@ -4,26 +4,23 @@ Uma faixa pequena com o uso de CPU, GPU e memória e a temperatura. Uso fica lar
 
 ## Requisitos
 
-- Python 3.12 e Seelen UI 2.9.
+- A barra do [Visual Mac](mac.md) e Python 3 de python.org (o da Microsoft Store não serve).
 - Para a temperatura: ThrottleStop aberto, instalado pelo winget, com a caixa "Log File" marcada. Sem ele aparece um traço.
 
 ## Instalação
 
-1. Copie `seelen/widgets/consumo/pronto` para `%APPDATA%\com.seelen.seelen-ui\widgets\consumo`.
-2. Em `settings.json`, dentro de `byWidget`, adicione `"@gabriel/consumo": {"enabled": true}`.
-3. Rode `pythonw seelen\widgets\consumo\consumo.py`. Para iniciar com o Windows, crie um atalho dele na pasta Inicializar.
-4. Reinicie o Seelen UI com `slu restart`.
+Rode o `INSTALAR.cmd` e aceite o widget de uso de CPU, GPU e memória. Ele copia `programas/Dados/consumo.py` para `%LOCALAPPDATA%\VisualMac\Consumo`, cria um atalho na pasta Inicializar e abre o script.
 
 ## Como funciona
 
-`consumo.py` lê os contadores do Windows a cada 3 segundos e grava `consumo.json` na pasta de dados do widget. A GPU mostra o motor mais ocupado. A temperatura é a média das últimas 10 leituras do log do ThrottleStop, que é gravado a cada 60 segundos.
+`consumo.py` lê os contadores do Windows a cada 3 segundos e grava `%LOCALAPPDATA%\VisualMac\dados\consumo.json`. A GPU mostra o motor mais ocupado. A temperatura é a média das últimas 10 leituras do log do ThrottleStop, que é gravado a cada 60 segundos.
 
 A temperatura é a do processador. Só vale também para a GPU quando ela é integrada, no mesmo chip.
 
 ## Se aparecerem só traços
 
-O `consumo.py` parou. Abra de novo pelo atalho da pasta Inicializar. Se ele foi aberto por outro aplicativo, como o de uma IA, pode fechar quando esse aplicativo for atualizado.
+O `consumo.py` parou (o dado tem mais de 30 segundos). Abra de novo pelo atalho `Visual Mac - Consumo` da pasta Inicializar.
 
 ## Como desfazer
 
-Rode `python consumo.py --sair`, apague o atalho e a pasta do widget e tire a entrada do `settings.json`.
+`INSTALAR.cmd -Desfazer` remove tudo o que foi instalado. Para tirar só este widget: rode `python "$env:LOCALAPPDATA\VisualMac\Consumo\consumo.py" --sair`, apague o atalho e o arquivo `dados\consumo.json`.

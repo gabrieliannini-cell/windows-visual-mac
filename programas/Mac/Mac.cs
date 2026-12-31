@@ -16,12 +16,36 @@ using System.Windows.Threading;
 //   Mac.exe --sair         fecha e devolve a barra de tarefas
 //   Mac.exe --teste        testes de logica, sem janelas (codigo de saida = falhas)
 //   Mac.exe --prova PASTA  desenha dock, barra e calendario em PNG, sem mostrar nada na tela
+//   Mac.exe --fundo-teste VIDEO   toca o video numa janela comum por 8 s (codigo de saida 0 = andou)
 //   Mac.exe --com-barra    nao esconde a barra de tarefas do Windows
 static class Mac
 {
     public static readonly string Dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VisualMac");
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair";
     static int falhas;
+    static FontFamily fonte;
+
+    // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
+    public static FontFamily Fonte
+    {
+        get
+        {
+            if (fonte != null) return fonte;
+            try
+            {
+                string d = Path.Combine(Dados, "fontes"); Directory.CreateDirectory(d);
+                foreach (string n in new[] { "Regular", "Medium", "SemiBold", "Bold" })
+                {
+                    string arq = Path.Combine(d, "InterMac-" + n + ".ttf");
+                    using (Stream s = typeof(Mac).Assembly.GetManifestResourceStream("InterMac-" + n + ".ttf"))
+                        if (!File.Exists(arq) || new FileInfo(arq).Length != s.Length) using (FileStream f = File.Create(arq)) s.CopyTo(f);
+                }
+                fonte = new FontFamily(new Uri(d + "\\"), "./#Inter Mac, Segoe UI Variable Display, Segoe UI");
+            }
+            catch (Exception e) { Log("fonte: " + e.Message); fonte = new FontFamily("Segoe UI Variable Display, Segoe UI"); }
+            return fonte;
+        }
+    }
 
     [STAThread]
     static int Main(string[] a)
@@ -32,14 +56,15 @@ static class Mac
             catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
         if (a.Length == 2 && a[0] == "--guarda") return Guarda(int.Parse(a[1]));
-        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); return falhas; }
+        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); return falhas; }
+        if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
         Directory.CreateDirectory(Dados);
         Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int p = Array.IndexOf(a, "--prova");
         if (p >= 0 && p + 1 < a.Length)
         {
             Directory.CreateDirectory(a[p + 1]);
-            Dock.Prova(a[p + 1]); Barra.Prova(a[p + 1]);
+            Dock.Prova(a[p + 1]); Barra.Prova(a[p + 1]); Widgets.Prova(a[p + 1]); Central.Prova(a[p + 1]);
             return 0;
         }
         bool nova;
@@ -59,15 +84,15 @@ static class Mac
                     Win.LiberaEspaco();
                     Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
-                    r.Tick += delegate { Win.BarraNativa(false); };
+                    r.Tick += delegate { if (!Win.UsandoBandeja()) Win.BarraNativa(false); };
                     r.Start();
                 }
                 Win.Vigiar();
-                Dock.Abrir(); Barra.Abrir();
+                Fundo.Abrir(); Dock.Abrir(); Barra.Abrir(); Widgets.AoClicarCalendario = Agenda.Alterna; Widgets.Abrir(); Central.Prepara();
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
-            finally { if (esconder) Win.DevolveBarra(); }
+            finally { if (esconder) Win.DevolveBarra(); try { Fundo.Fechar(); } catch (Exception e) { Log("fundo, ao sair: " + e.Message); } }
         }
         return 0;
     }
@@ -180,7 +205,7 @@ static class Win
             SetWinEventHook(e, e, IntPtr.Zero, ev, 0, 0, 2 /*fora do proprio processo*/);
     }
 
-    static string Texto(IntPtr h, bool classe) { StringBuilder s = new StringBuilder(512); if (classe) GetClassName(h, s, 512); else GetWindowText(h, s, 512); return s.ToString(); }
+    public static string Texto(IntPtr h, bool classe) { StringBuilder s = new StringBuilder(512); if (classe) GetClassName(h, s, 512); else GetWindowText(h, s, 512); return s.ToString(); }
 
     static string ExeDe(IntPtr h)
     {
@@ -188,6 +213,17 @@ static class Win
         IntPtr p = OpenProcess(0x1000, false, pid);
         if (p == IntPtr.Zero) return "";
         try { StringBuilder s = new StringBuilder(1024); int n = 1024; return QueryFullProcessImageName(p, 0, s, ref n) ? s.ToString() : ""; }
+        finally { CloseHandle(p); }
+    }
+
+    // Aplicativo da Store sem AUMID na janela (Claude, por exemplo): a identidade esta no processo.
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetApplicationUserModelId(IntPtr p, ref uint n, StringBuilder s);
+    static string AumidDoProcesso(IntPtr h)
+    {
+        uint pid, n = 512; GetWindowThreadProcessId(h, out pid);
+        IntPtr p = OpenProcess(0x1000, false, pid);
+        if (p == IntPtr.Zero) return "";
+        try { StringBuilder s = new StringBuilder(512); return GetApplicationUserModelId(p, ref n, s) == 0 ? s.ToString() : ""; }
         finally { CloseHandle(p); }
     }
 
@@ -211,7 +247,8 @@ static class Win
             if (DwmGetWindowAttribute(h, 14, out oculta, 4) == 0 && oculta != 0) return true;
             string t = Texto(h, false), c = Texto(h, true);
             if (t == "" || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Windows.UI.Core.CoreWindow") return true;
-            l.Add(new Janela { H = h, Titulo = t, Exe = ExeDe(h), Aumid = AumidDe(h), Minimizada = IsIconic(h), Ativa = h == frente && !IsIconic(h) }); // minimizada pode continuar em primeiro plano
+            string id = AumidDe(h);
+            l.Add(new Janela { H = h, Titulo = t, Exe = ExeDe(h), Aumid = id != "" ? id : AumidDoProcesso(h), Minimizada = IsIconic(h), Ativa = h == frente && !IsIconic(h) }); // minimizada pode continuar em primeiro plano
             return true;
         }, IntPtr.Zero);
         return l;
@@ -231,7 +268,7 @@ static class Win
     static bool Cobre(IntPtr h, IntPtr m, RECT u)
     {
         RECT r; string c;
-        if (h == IntPtr.Zero || IsIconic(h) || MonitorFromWindow(h, 2) != m || !GetWindowRect(h, out r) || r.L > u.L || r.T > u.T || r.R < u.R || r.B < u.B) return false;
+        if (h == IntPtr.Zero || !IsWindowVisible(h) /*fechada para a bandeja continua em primeiro plano*/ || IsIconic(h) || MonitorFromWindow(h, 2) != m || !GetWindowRect(h, out r) || r.L > u.L || r.T > u.T || r.R < u.R || r.B < u.B) return false;
         c = Texto(h, true);
         return c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd" && c != "BolinhasOverlay";
     }
@@ -315,10 +352,34 @@ static class Win
     {
         int antes;
         if (!File.Exists(EstadoBarra)) return; // ja devolvida
-        try { if (!int.TryParse(File.ReadAllText(EstadoBarra), out antes)) antes = 0; File.Delete(EstadoBarra); }
+        // Explorer reiniciando: espera a barra existir. Se nao voltar (logoff), o arquivo fica para a proxima abertura.
+        for (int i = 0; FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null) == IntPtr.Zero; i++) { if (i == 20) return; System.Threading.Thread.Sleep(500); }
+        try { if (!int.TryParse(File.ReadAllText(EstadoBarra), out antes)) antes = 0; }
         catch (Exception e) { Mac.Log("estado da barra: " + e.Message); antes = 0; }
         if (ModoBarra(-1) != antes) ModoBarra(antes);
         BarraNativa(true);
+        try { File.Delete(EstadoBarra); } catch (Exception e) { Mac.Log("estado da barra: " + e.Message); }
+    }
+
+    // Win+B so funciona com a barra visivel: mostra (ela segue em ocultar automaticamente) e o relogio a esconde depois do uso.
+    static DateTime bandejaAte;
+    public static void Bandeja() { bandejaAte = DateTime.UtcNow.AddSeconds(4); BarraNativa(true); Teclas(0x5B, 0x42); }
+    public static bool UsandoBandeja()
+    {
+        if (DateTime.UtcNow < bandejaAte) return true;
+        if (bandejaAte == new DateTime()) return false;
+        string c = Texto(GetForegroundWindow(), true);
+        if (c == "Shell_TrayWnd" || c == "NotifyIconOverflowWindow" || c == "TopLevelWindowForOverflowXamlIsland") return true;
+        bandejaAte = new DateTime(); return false;
+    }
+
+    // Jogo ou video em tela cheia na frente (maximizada nao conta).
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+    public static bool TelaCheia()
+    {
+        IntPtr h = GetForegroundWindow();
+        System.Drawing.Rectangle p = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+        return !IsZoomed(h) && Cobre(h, MonitorFromWindow(h, 2), new RECT { L = p.Left, T = p.Top, R = p.Right, B = p.Bottom });
     }
 
     public static void BarraNativa(bool mostrar)

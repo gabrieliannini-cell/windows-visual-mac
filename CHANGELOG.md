@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 - 2026-12-30
+
+Visual próprio completo. A opção com o Seelen UI saiu do projeto; ela continua na [versão 2.0.0](https://github.com/gabrieliannini-cell/windows-visual-mac/releases/tag/v2.0.0).
+
+- `programas/Mac` ganhou central de ajustes, agenda (dia, semana e mês), widgets de consumo e de limites do Claude, eventos no calendário e fundo animado com um vídeo seu.
+- Fonte Inter embutida (OFL 1.1).
+- Os scripts dos widgets foram para `programas/Dados`; o `INSTALAR.cmd` oferece cada um e o `-Desfazer` remove.
+- `barra.txt` escolhe os itens da barra e `icones\icones.txt` troca ícones.
+- Removidos `seelen/`, `instalacao/`, `instalar-facil.ps1`, `ajustes/vigia-seelen.ps1` e o guia do Seelen.
+- Quem usa a 2.0.0 atualiza baixando o projeto e rodando `INSTALAR.cmd`. Quem tinha o Seelen UI junto: veja [como atualizar](docs/mac.md#vindo-da-versão-200-ou-anterior), os dois não rodam juntos.
+
 ## 2.0.0 - 2026-12-30
 
 O Seelen UI deixa de ser necessário.

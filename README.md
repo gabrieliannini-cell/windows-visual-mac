@@ -1,43 +1,51 @@
 # windows-visual-mac
 
-**Make Windows 11 look like macOS**: menu bar, dock, desktop widgets and traffic-light window buttons with a genie minimize effect. Free and open source.
+**Make Windows 11 look like macOS**: menu bar, dock, calendar and widgets, control center, agenda, animated wallpaper and traffic-light window buttons with a genie minimize effect. Free and open source.
 
 [Português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Common problems](docs/problemas-comuns.md)
 
 ![Desktop](docs/imagens/area-de-trabalho.png)
 ![Dock](docs/imagens/dock.png)
+![Control center](docs/imagens/central.png)
+![Agenda](docs/imagens/agenda.png)
 ![Traffic-light window buttons](docs/imagens/bolinhas.png)
+
+The wallpaper in the screenshot is a video that does not ship with the project.
 
 > Tested on a single computer so far. If you try it, please [open an issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) and say what worked and what didn't.
 
-## Easy install
+## Install
 
-No Seelen UI, no Python. Administrator rights are only needed for the ThinkPad fan control.
+Administrator rights are only needed for the ThinkPad fan control.
 
 1. [Download this project](https://github.com/gabrieliannini-cell/windows-visual-mac/archive/refs/heads/main.zip) and extract it.
 2. Double-click `INSTALAR.cmd`.
 
-It detects your computer, asks if it got it right, and offers only the parts that fit: the menu bar, dock and calendar, the window buttons, gestures for older ELAN touchpads, and fan control for some Lenovo laptops. Nothing is installed until you answer.
+It detects your computer, asks if it got it right, and offers only the parts that fit. Nothing is installed until you answer. The C# programs are compiled on your machine with the compiler that ships with Windows.
 
-To see what it would do, run `INSTALAR.cmd -Simular`. To undo, run `INSTALAR.cmd -Desfazer`. Details (in Portuguese): [docs/mac.md](docs/mac.md).
+To see what it would do, run `INSTALAR.cmd -Simular`. To undo, run `INSTALAR.cmd -Desfazer`. Full guide (in Portuguese): [docs/mac.md](docs/mac.md).
 
-> **ThinkPad fan control is experimental.** It covers 2008 to 2014 models, installs a third-party signed driver (PawnIO), and has never run on a real ThinkPad. [Read this first](docs/calor.md#e-em-thinkpad).
+## What you get
 
-## With Seelen UI instead: theme and calendar
+One program, `Mac.exe`:
 
-No administrator rights, no Python. It only changes Seelen UI, and it can be undone.
+- Top bar and dock. The Windows taskbar is hidden while it runs and comes back when you quit.
+- Calendar with your next events, plus usage and Claude limit widgets.
+- Control center (Wi-Fi, Bluetooth, brightness, volume, dark mode, media, battery, power).
+- Agenda in day, week and month views; click the calendar to open it.
+- Animated wallpaper from a video of yours: right-click the empty area of the dock and choose "Animated wallpaper…".
 
-1. Install [Seelen UI](https://github.com/eythaann/Seelen-UI) 2.9 and open it once.
-2. [Download this project](https://github.com/gabrieliannini-cell/windows-visual-mac/archive/refs/heads/main.zip) and extract it.
-3. Open PowerShell in the extracted folder and run:
+To quit, use "Quit Visual Mac" in that same menu.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\instalar-facil.ps1
-```
+The widgets for usage, Claude limits and Google Calendar need Python from python.org (not the Microsoft Store one). For Google Calendar the installer also downloads the `tzdata` package with pip. The installer offers usage if Python is present, Claude limits if `~/.claude.json` exists, and Google Calendar (synced at each logon) if `~/Agenda/endereco.txt` exists.
 
-To undo, run the same command with `-Desfazer` at the end. This restores the Seelen settings file saved before the first install, so Seelen settings you changed after that are lost.
+On the author's computer, with the video wallpaper running and visible, it used about 7% of one core and 350 MB of memory.
 
-The screenshots show the full Seelen UI setup, with the wallpaper and widgets. The built-in bar and dock look similar, not identical.
+## Limits
+
+- The dock has no notification counters.
+- Night light, do not disturb and hotspot only open Windows Settings. There is no power mode switch.
+- Not tested: multiple monitors, restarting Windows with this version, changing brightness, volume, Wi-Fi or Bluetooth from the control center, the power buttons, reordering the dock, any other computer.
 
 ## Optional parts
 
@@ -46,20 +54,26 @@ The guides are in Portuguese.
 | Part | What it does | Guide |
 |---|---|---|
 | Bolinhas | Red, yellow and green window buttons, genie minimize effect (C#) | [docs/bolinhas.md](docs/bolinhas.md) |
-| Widgets (Seelen UI) | Calendar, control center, agenda, CPU/GPU/temperature, Claude usage limits | [docs/seelen.md](docs/seelen.md) |
-| Animated wallpaper | National Congress of Brazil, in a loop (video downloaded from Pexels) | [docs/fundo.md](docs/fundo.md) |
+| Congress wallpaper | Scripts that build a loop of the National Congress of Brazil from a video you download from Pexels | [docs/fundo.md](docs/fundo.md) |
 | Touchpad gestures | Four-finger swipes and pinch for older ELAN touchpads that are not "precision" ones (C#) | [docs/gestos.md](docs/gestos.md) |
 | Lid close | Hibernates when you close the lid; the fan program for some Lenovo laptops lets go at once (admin) | [docs/calor.md](docs/calor.md) |
-| Cursor and sounds | macOS-style cursor and synthesized system sounds | [README.pt-BR.md](README.pt-BR.md#instalação-a-partir-do-zero) |
-| Login watchdog | Reopens the bar and widgets if Seelen UI fails to start at login | [docs/problemas-comuns.md](docs/problemas-comuns.md) |
+| Cursor and sounds | macOS-style cursor and synthesized system sounds | [README.pt-BR.md](README.pt-BR.md#partes-manuais) |
 
-**Before the optional parts:** some of them change the registry or need administrator rights. Bolinhas also disables the Windows key on its own and changes Win+D. Read the [warnings and undo steps](README.pt-BR.md#aviso-importante) first.
+**Before installing:** Bolinhas makes Win+D close the front window. Some optional parts change the registry or need administrator rights. Read the [warnings and undo steps](README.pt-BR.md#aviso-importante) first.
+
+> **ThinkPad fan control is experimental.** It covers 2008 to 2014 models, installs a third-party signed driver (PawnIO), and has never run on a real ThinkPad. [Read this first](docs/calor.md#e-em-thinkpad).
+
+## Coming from an older version
+
+Version 3.0.0 no longer uses Seelen UI. The option with it stays in [version 2.0.0](https://github.com/gabrieliannini-cell/windows-visual-mac/releases/tag/v2.0.0). Both do not run together. See [how to update](docs/mac.md#vindo-da-versão-200-ou-anterior).
 
 ## Using an AI assistant
 
 Point it to [llms.txt](llms.txt), or use the optional [skill](skills/windows-visual-mac/SKILL.md).
 
-## License
+## Credits and license
+
+The look is inspired by the theme made earlier for Seelen UI, with no code from it. The Inter font (SIL OFL 1.1) is included.
 
 [MIT](LICENSE) for the code in this repository. Third-party materials keep their own licenses: see the [list](README.pt-BR.md#materiais-de-terceiros). Not affiliated with Apple, Microsoft or Seelen UI.
 

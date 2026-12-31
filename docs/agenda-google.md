@@ -1,10 +1,19 @@
-# Agenda do Google no painel
+# Agenda do Google
 
-## O que o widget mostra
+## O que aparece
 
-O widget da Seelen UI (`seelen/widgets/agenda/src/index.js`) exibe eventos de uma ou mais agendas do Google Agenda, em três visões: **Dia**, **Semana** e **Mês**. Na lateral, cada agenda tem uma caixa para mostrar ou ocultar, e há o botão "Abrir no Google Agenda". Clicar num evento abre um balão com título, horário, local e nome da agenda.
+O calendário do [Visual Mac](mac.md) mostra os próximos eventos e marca os dias com bolinhas. Clicando nele, abre a agenda com as visões **Dia**, **Semana** e **Mês**, uma caixa para mostrar ou ocultar cada agenda e o botão "Abrir no Google Agenda".
 
-O widget lê `eventos.json` pelo `read_data_file`. Sem esse arquivo, usa o conteúdo embutido, que vem vazio.
+![Agenda](imagens/agenda.png)
+
+Os dois leem `%LOCALAPPDATA%\VisualMac\dados\eventos.json`, gravado por `programas/Dados/sincronizar.py`.
+
+## Instalação
+
+1. Salve o endereço iCal em `%USERPROFILE%\Agenda\endereco.txt` (passos abaixo).
+2. Rode o `INSTALAR.cmd`, com Python 3 de python.org instalado (o da Microsoft Store não serve), e aceite os eventos do Google Agenda. Ele baixa pelo pip o pacote `tzdata`, de fusos horários.
+
+Os eventos são sincronizados na instalação e a cada login.
 
 ## Como obter o endereço iCal
 
@@ -25,9 +34,12 @@ Observação: os nomes desses menus não estão no repositório. Confira na inte
 
 ## Como rodar e o que aparece na saída
 
-`python sincronizar.py [--endereco CAMINHO] [--saida CAMINHO]`
+Para sincronizar sem esperar o próximo login:
 
-- `--saida` padrão: `eventos.json` na pasta atual.
+`python "$env:LOCALAPPDATA\VisualMac\Agenda\sincronizar.py"`
+
+- Opções: `[--endereco CAMINHO] [--saida CAMINHO]`.
+- `--saida` padrão: `%LOCALAPPDATA%\VisualMac\dados\eventos.json`.
 - Sucesso: `N eventos de M agenda(s) gravados em CAMINHO`.
 - Sem endereço: `Sem endereço em ... - mantendo o eventos.json anterior.` (código 0).
 - Falha numa agenda: `Agenda 'Nome': falha (TipoDeErro). Nada foi gravado.`
@@ -37,7 +49,7 @@ O script só lê as agendas e grava o JSON. A janela vai de 2 meses antes a cerc
 
 ## Segurança do endereço
 
-O endereço secreto dá acesso à agenda inteira, não só aos eventos que o widget mostra. Por isso:
+O endereço secreto dá acesso à agenda inteira, não só aos eventos que aparecem na tela. Por isso:
 
 - ele nunca vai para o git; o padrão `~/Agenda` fica fora do repositório;
 - não deve ir para print, conversa ou issue;
@@ -52,10 +64,14 @@ O endereço secreto dá acesso à agenda inteira, não só aos eventos que o wid
 
 ## Limitações
 
-- Evento que atravessa a meia-noite só aparece no dia de início. O conversor grava `fim_dia`, mas o widget não usa esse campo.
+- Os horários são convertidos para o fuso de São Paulo.
 - Regra com ordinal em `BYDAY`, como `2MO`, vira só o dia da semana (`MO`). O número é ignorado, então vira "toda segunda".
-- A leitura do `eventos.json` pelo widget dentro do Seelen ainda não foi testada em uso real.
+- Sem login novo (ou sem rodar o script), os eventos não mudam.
+
+## Como desfazer
+
+`INSTALAR.cmd -Desfazer` remove o script e o atalho. O `eventos.json` fica em `dados\`; apague se quiser.
 
 ## Teste
 
-Dentro da pasta `seelen/widgets/agenda`, rode `python test_sincronizar.py`. A saída esperada é `test_sincronizar: OK`. Os dados do teste são inventados.
+Na pasta do projeto, rode `python programas\Dados\test_sincronizar.py`. A saída esperada é `test_sincronizar: OK`. Os dados do teste são inventados.

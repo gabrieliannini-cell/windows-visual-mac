@@ -1,6 +1,12 @@
-# Fundo do congresso para três monitores
+# Fundo animado
 
-Dois scripts geram um fundo animado de Brasília, com o Congresso Nacional, para três monitores lado a lado. Eles ficam em `fundo/`.
+O [Visual Mac](mac.md) toca um vídeo seu como fundo: botão direito numa faixa vazia do dock, **Fundo animado…**. **Tirar fundo animado** remove. O caminho fica em `%LOCALAPPDATA%\VisualMac\fundo.txt`, então não mova o vídeo depois. O vídeo toca mudo, em laço, e pausa com a tela coberta, bloqueada ou suspensa.
+
+Se o vídeo não aparecer, veja `mac.log`. Para testar um arquivo numa janela comum por 8 segundos: `& "$env:LOCALAPPDATA\VisualMac\Mac\Mac.exe" --fundo-teste CAMINHO`.
+
+## Fundo do Congresso (opcional)
+
+Dois scripts geram um vídeo do Congresso Nacional, em Brasília, desenhado para três monitores lado a lado. Eles ficam em `fundo/`. Várias telas não foram testadas com o Visual Mac.
 
 ## Material de terceiros
 
@@ -21,6 +27,7 @@ O vídeo não vem neste repositório.
    `ffmpeg -ss 1 -i est.mp4 -frames:v 1 base.png`
 7. Rode `python fundo/congresso_natural.py`.
 8. Opcional: emende o vídeo natural (veja a seção própria).
+9. No menu do dock, escolha `natural_longo.webm` (ou `natural3.webm`) em **Fundo animado…**.
 
 ## Dependências
 

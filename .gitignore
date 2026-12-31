@@ -12,10 +12,7 @@ cursor/cursor_baixado/
 # Dados pessoais e de uso local
 endereco.txt
 ok.json
-instalacao/icones/
-instalacao/ferramentas.json
 eventos.json
-!seelen/widgets/*/src/eventos.json
 *.log
 dados.csv
 relatorio.md

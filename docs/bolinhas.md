@@ -45,7 +45,7 @@ Depois de 10 segundos sem animação, o programa solta os buffers de vídeo da t
 
 - Não desenha bolinhas em processos elevados (como administrador). O motivo registrado é "elevado".
 - Não desenha em processos que não consegue abrir ("processo inacessível") nem em janelas em tela cheia.
-- Ignora janelas de ferramenta, área de trabalho, barra de tarefas, Seelen (`seelen-ui.exe`) e o próprio Bolinhas.
+- Ignora janelas de ferramenta, área de trabalho, barra de tarefas e o próprio Bolinhas.
 - Win+D usa `RegisterHotKey`. Se o Windows já usar a combinação, o programa tenta de novo a cada 5 s.
 - O código não lê nenhuma chave de registro.
 

@@ -2,25 +2,36 @@
 
 Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a solução não está confirmada, o texto diz isso.
 
-## Barra e dock somem por 15 a 40 segundos
+## A barra não foi instalada
 
-- **Sintoma:** a barra e o dock desaparecem logo depois de reinstalar o visual.
-- **Causa:** o Seelen está reiniciando.
-- **Solução:** esperar de 15 a 40 segundos. Não é erro.
+- **Sintoma:** o instalador avisa que o Seelen UI está em execução e pula a barra.
+- **Causa:** os dois não rodam juntos.
+- **Solução:** feche o Seelen, desligue o início automático nas configurações dele e rode o `INSTALAR.cmd` de novo. Se você instalou o vigia da versão antiga, remova antes (veja [o guia](mac.md#vindo-da-versão-200-ou-anterior)).
 
-## Barra e widgets não aparecem depois de ligar o computador
+## A barra do Windows não voltou
 
-- **Sintoma:** depois do login, a barra, o dock e os widgets demoram mais de um minuto ou não aparecem.
-- **Causa:** o serviço do Seelen às vezes não consegue abrir a interface na primeira tentativa, e só tenta de novo cerca de 30 segundos depois. No computador do autor, tudo ficou pronto em 78 segundos num login assim, contra 25 nos normais. O log do Seelen não diz por que a primeira tentativa falhou. O WebView2 tinha sido atualizado minutos antes, mas isso não foi comprovado como causa.
-- **Como conferir:** procure `Seelen UI is not running (failure #1/5)` em `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\SLU Service.log`.
-- **Solução:** copie `ajustes\vigia-seelen.ps1` para uma pasta fixa e rode com `-Instalar`. A cada login ele vigia por 2 minutos, abre o Seelen se ele ficar 8 segundos fora do ar e restaura janelas minimizadas. Para tirar, rode com `-Remover`.
-- **Na hora, sem o vigia:** abra o Seelen UI pelo menu Iniciar.
+- **Sintoma:** depois de sair, a barra de tarefas não aparece.
+- **Solução:** reinicie o "Windows Explorer" no Gerenciador de Tarefas (Ctrl+Shift+Esc).
 
-## Faixa vazia no topo em tela cheia
+## Barra ou dock sumiram
 
-- **Sintoma:** aparece uma faixa vazia no topo quando um programa está em tela cheia.
-- **Causa:** a barra está reservando espaço na tela.
-- **Solução:** usar `hideMode` como `On-Overlap`.
+- **Causa:** há uma janela maximizada ou em tela cheia cobrindo a tela. É intencional.
+- **Solução:** pare o mouse na borda de cima (barra) ou de baixo (dock).
+
+## A barra só mostra a bateria e um botão
+
+- **Causa:** é o padrão.
+- **Solução:** escolha os itens em [`barra.txt`](mac.md#arquivos-de-configuração).
+
+## Widget não aparece ou mostra traços
+
+- **Causa:** o script dele não está rodando ou ainda não gravou dados.
+- **Solução:** confira o atalho `Visual Mac - ...` na pasta Inicializar. Veja [Consumo](consumo.md), [Limites do Claude](limites-claude.md) e [Agenda](agenda-google.md).
+
+## Fundo animado não aparece
+
+- **Causa:** o vídeo foi movido ou apagado, ou o Windows não tem o codec dele.
+- **Solução:** escolha o vídeo de novo no menu do dock (um MP4 H.264 é o mais seguro) e veja `%LOCALAPPDATA%\VisualMac\mac.log`.
 
 ## Bolinhas não aparecem no Explorador
 
@@ -61,36 +72,11 @@ Cada entrada segue o formato sintoma, causa e solução. Quando a causa ou a sol
 ## Relógio não aparece na tela de senha
 
 - **Sintoma:** o relógio não aparece na tela de senha.
-- **Causa:** não confirmada. Provavelmente o widget não roda nessa tela.
+- **Causa:** os programas deste projeto não rodam nessa tela.
 - **Solução:** não há correção confirmada.
 
 ## Edge: desinstalador oficial recusa com código 93
 
 - **Sintoma:** o desinstalador oficial do Edge para com o código 93.
 - **Causa:** não confirmada no repositório.
-- **Solução:** não remover o WebView2. O Seelen UI depende dele.
-
-## Fundo parado quando o notebook está na bateria
-
-- **Sintoma:** o vídeo congela ao tirar o carregador.
-- **Causa:** o Seelen UI entra em modo de economia na bateria e pausa o fundo.
-- **Solução:** em `%APPDATA%\com.seelen.seelen-ui\settings.json`, defina `"performanceMode": {"default": "Disabled", "onBattery": "Disabled", "onEnergySaver": "Disabled"}` e reinicie o Seelen UI. Em troca, a bateria pode durar menos.
-
-## Fundo para com janela maximizada ou mouse parado
-
-- **Sintoma:** o vídeo congela quando uma janela cobre a tela ou depois de 3 minutos sem mexer o mouse.
-- **Causa:** o Seelen UI 2.9 pausa fundos do tipo `Video` nesses dois casos. Com um vídeo só para todos os monitores (`Extend`), uma janela maximizada pode parar tudo.
-- **Solução:** cadastrar o vídeo como `Layered`, que não recebe a ordem de pausar. O `instalar.py` já faz isso. Para ajustar à mão, troque o `metadata.yml` da pasta `%APPDATA%\com.seelen.seelen-ui\wallpapers\congresso` por este, com o seu usuário no caminho, e reinicie o Seelen UI:
-
-  ```yaml
-  id: '@gabriel/congresso'
-  metadata:
-    displayName: Congresso Nacional
-    description: 'Video: Joao Pavese, Pexels 30179035'
-  type: Layered
-  thumbnailFilename: natural.jpg
-  html: '<video autoplay loop muted playsinline preload="auto" src="http://asset.localhost/C%3A%5CUsers%5CSEU_USUARIO%5CAppData%5CRoaming%5Ccom.seelen.seelen-ui%5Cwallpapers%5Ccongresso%5Cnatural_longo.webm"></video>'
-  css: 'video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }'
-  ```
-
-- **Custo:** o vídeo usa a placa de vídeo o tempo todo, inclusive na bateria.
+- **Solução:** não remover o WebView2. Outros programas dependem dele.

@@ -73,6 +73,29 @@ function Instalar-Programa($nome, $origem, $argumentos) {
   Registrar "programa|$nome"; Registrar "pasta|$pasta"; Registrar "atalho|$lnk"
   if (-not $Teste) { Abrir $exe $argumentos }
 }
+# Script de Python que alimenta um widget: copia, cria o atalho de início e abre.
+function Instalar-Script($nome, $origem, $pyw) {
+  $pasta = Join-Path $Dados $nome; $lnk = Join-Path $Inicio "Visual Mac - $nome.lnk"; $py = Join-Path $pasta (Split-Path $origem -Leaf)
+  Parar-Script $origem $pyw  # vale para uma cópia aberta de qualquer pasta
+  New-Item $pasta, $Inicio -ItemType Directory -Force | Out-Null
+  Copy-Item $origem $pasta -Force
+  $l = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+  $l.TargetPath = $pyw; $l.Arguments = "`"$py`""; $l.WorkingDirectory = $pasta; $l.Save()
+  Registrar "programa|$nome"; Registrar "pasta|$pasta"; Registrar "atalho|$lnk"
+  if (-not $Teste) { Start-Process $pyw "`"$py`"" }
+}
+function Parar-Script($py, $pyw) {
+  $nome = Split-Path $py -Leaf
+  if ($Teste -or -not $pyw -or $nome -notin 'limites.py', 'consumo.py') { return }
+  Start-Process $pyw "`"$py`" --sair" -Wait
+  for ($n = 0; $n -lt 300 -and (Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { "$($_.CommandLine)" -match "[\\/]$([regex]::Escape($nome))" }); $n++) { Start-Sleep -Milliseconds 100 }
+}
+function Achar-Pythonw {
+  $py = Achar-Python
+  if (-not $py) { return $null }
+  $env:PYTHONIOENCODING = 'utf-8'; [Console]::OutputEncoding = [Text.Encoding]::UTF8  # nome de usuário com acento
+  Join-Path (Split-Path (& $py -c 'import sys; print(sys.executable)').Trim()) 'pythonw.exe'
+}
 function Achar-Python {
   foreach ($c in 'python', 'py') {
     if (Get-Command $c -ErrorAction SilentlyContinue) { & $c -c 'import sys' | Out-Null; if ($LASTEXITCODE -eq 0) { return $c } }
@@ -131,8 +154,7 @@ function Ventoinha-Lenovo {
   $dir = Join-Path $Dados 'Ventoinha'
   New-Item $dir -ItemType Directory -Force | Out-Null
   Copy-Item $src $dir -Force
-  $env:PYTHONIOENCODING = 'utf-8'; [Console]::OutputEncoding = [Text.Encoding]::UTF8  # nome de usuário com acento
-  $pyw = Join-Path (Split-Path (& $py -c 'import sys; print(sys.executable)').Trim()) 'pythonw.exe'
+  $pyw = Achar-Pythonw
   $lnk = Join-Path $Inicio 'Visual Mac - Ventoinha.lnk'
   $l = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
   $l.TargetPath = $pyw; $l.Arguments = "`"$dir\ventoinha.py`""; $l.WorkingDirectory = $dir; $l.Save()
@@ -143,7 +165,8 @@ function Desfazer-Tudo {
   $arq = Join-Path $Dados 'instalado.txt'
   if (-not (Test-Path $arq)) { Write-Host (L 'Nada instalado por este instalador.' 'Nothing installed by this installer.'); return }
   $linhas = @(Get-Content $arq -Encoding UTF8)
-  $nomes = 'Mac', 'Bolinhas', 'Gestos', 'Ventoinha'
+  $nomes = 'Mac', 'Bolinhas', 'Gestos', 'Ventoinha', 'Consumo', 'Limites', 'Agenda'
+  $pyw = Achar-Pythonw
   $atalhos = $nomes | ForEach-Object { Join-Path $Inicio "Visual Mac - $_.lnk" }
   $pastas = $nomes | ForEach-Object { Join-Path $Dados $_ }
   foreach ($l in $linhas) {
@@ -153,11 +176,11 @@ function Desfazer-Tudo {
       if ($pastas -notcontains $p[1]) { Aviso "ignorado: $($p[1])"; continue }
       $dir = $p[1]
       if (-not (Test-Path $dir)) { continue }
-      foreach ($f in @(Get-ChildItem $dir -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -eq 'ventoinha.py' })) {
-        if ($f.Extension -eq '.exe') { Parar $f.FullName }
-        Remove-Item $f.FullName -Force
+      foreach ($f in @(Get-ChildItem $dir -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -in 'ventoinha.py', 'consumo.py', 'limites.py', 'sincronizar.py' })) {
+        if ($f.Extension -eq '.exe') { Parar $f.FullName } else { Parar-Script $f.FullName $pyw }
+        try { Remove-Item $f.FullName -Force } catch { Aviso ((L 'Em uso, ficou: {0}' 'In use, left behind: {0}') -f $f.FullName) }
       }
-      if (-not (Get-ChildItem $dir -Force)) { Remove-Item $dir -Force }
+      try { if (-not (Get-ChildItem $dir -Force)) { Remove-Item $dir -Force } } catch { Aviso ((L 'Em uso, ficou: {0}' 'In use, left behind: {0}') -f $dir) }
     }
   }
   if ($linhas -contains "tarefa|$tarefa") { Elevar 'desfazer' '' | Out-Null }
@@ -210,6 +233,8 @@ if ($Teste) {
     if (-not (Test-Path "$Dados\Bolinhas\Bolinhas.exe")) { throw 'cópia' }
     $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$Inicio\Visual Mac - Bolinhas.lnk")
     if ($lnk.Arguments -ne '--menu-iniciar --menu-desktop' -or $lnk.TargetPath -ne "$Dados\Bolinhas\Bolinhas.exe") { throw 'atalho' }
+    Instalar-Script 'Consumo' (Join-Path $PSScriptRoot 'programas\Dados\consumo.py') 'C:\py\pythonw.exe'
+    if ((New-Object -ComObject WScript.Shell).CreateShortcut("$Inicio\Visual Mac - Consumo.lnk").Arguments -ne "`"$Dados\Consumo\consumo.py`"") { throw 'atalho do script' }
     if ((Get-Content "$Dados\instalado.txt") -notcontains 'programa|Bolinhas') { throw 'registro' }
     if ((Escolher-Ventoinha 'LENOVO' 'ThinkPad T430' $false) -ne 'thinkpad') { throw 'T430' }
     if ((Escolher-Ventoinha 'LENOVO' 'Lenovo ideapad S145-15IIL' $true) -ne 'lenovo') { throw 'IdeaPad com VPC2004' }
@@ -222,6 +247,7 @@ if ($Teste) {
     if ($ok -or (Test-Path $f)) { throw 'SHA256 errado aceito' }
     Desfazer-Tudo
     if (Test-Path "$Dados\Bolinhas") { throw 'pasta Bolinhas ficou' }
+    if ((Test-Path "$Dados\Consumo") -or (Test-Path "$Inicio\Visual Mac - Consumo.lnk")) { throw 'Consumo ficou' }
     if (Test-Path "$Inicio\Visual Mac - Bolinhas.lnk") { throw 'atalho ficou' }
     if (-not (Test-Path "$Dados\Mac\dock.txt")) { throw 'dock.txt sumiu' }
     if (Test-Path "$Dados\instalado.txt") { throw 'registro ficou' }
@@ -244,16 +270,22 @@ $seelenAviso = L 'O Seelen UI está em execução: ele e esta barra não convive
 $confirmado = $Simular -or (Perguntar (L 'É este?' 'Is this it?') $true)
 $tipo = if ($confirmado) { Escolher-Ventoinha $i.Fabricante $i.Versao $i.Vpc } else { 'nenhuma' }
 
+# Widgets que dependem de um script; só aparecem para quem pode usar.
+$scripts = @(@{ Nome = 'Consumo'; Arquivo = 'consumo.py'; Texto = (L 'uso de CPU, GPU e memória na área de trabalho' 'CPU, GPU and memory usage on the desktop') })
+if (Test-Path "$HOME\.claude.json") { $scripts += @{ Nome = 'Limites'; Arquivo = 'limites.py'; Texto = (L 'limites de uso do Claude' 'Claude usage limits') } }
+if (Test-Path "$HOME\Agenda\endereco.txt") { $scripts += @{ Nome = 'Agenda'; Arquivo = 'sincronizar.py'; Texto = (L 'eventos do Google Agenda, lidos a cada login (baixa o pacote tzdata, de fusos horários)' 'Google Calendar events, read at each logon (downloads the tzdata time zone package)') } }
+
 if ($Simular) {
   Write-Host "Ventoinha: $tipo"
-  if ($i.Seelen) { Aviso $seelenAviso } else { Write-Host (L 'Faria: barra, dock e calendário do Mac' 'Would: Mac bar, dock and calendar') }
+  if ($i.Seelen) { Aviso $seelenAviso } else { Write-Host (L 'Faria: barra, dock, calendário, agenda e central de ajustes' 'Would: bar, dock, calendar, agenda and control center') }
   Write-Host (L 'Faria: Bolinhas (com --menu-iniciar --menu-desktop)' 'Would: Bolinhas (with --menu-iniciar --menu-desktop)')
+  if (-not $i.Seelen) { foreach ($s in $scripts) { Write-Host ((L 'Faria, se houver Python: {0}' 'Would, if Python is present: {0}') -f $s.Texto) } }
   if ($i.Touchpad) { Write-Host (L 'Faria: gestos de quatro dedos' 'Would: four-finger gestures') }
   exit 0
 }
 
 $fazer = @()
-if ($i.Seelen) { Aviso $seelenAviso } elseif (Perguntar (L 'Instalar barra, dock e calendário?' 'Install bar, dock and calendar?') $true) { $fazer += 'Mac' }
+if ($i.Seelen) { Aviso $seelenAviso } elseif (Perguntar (L 'Instalar barra, dock, calendário, agenda e central de ajustes?' 'Install bar, dock, calendar, agenda and control center?') $true) { $fazer += 'Mac' }
 Aviso (L 'Bolinhas: botões vermelho, amarelo e verde nas janelas. Com elas, Win+D fecha a janela da frente em vez de mostrar a área de trabalho.' 'Bolinhas: red, yellow and green window buttons. With them, Win+D closes the front window instead of showing the desktop.')
 if (Perguntar (L 'Instalar as Bolinhas?' 'Install the window buttons?') $true) { $fazer += 'Bolinhas' }
 if ($i.Touchpad -and (Perguntar (L 'Instalar gestos de quatro dedos?' 'Install four-finger gestures?') $true)) { $fazer += 'Gestos' }
@@ -261,6 +293,20 @@ $argsDe = @{ Mac = ''; Bolinhas = '--menu-iniciar --menu-desktop'; Gestos = '' }
 foreach ($n in $fazer) {
   try { Instalar-Programa $n (Compilar $n "$n.exe") $argsDe[$n] }
   catch { Aviso ((L 'Falhou {0}: {1}' 'Failed {0}: {1}') -f $n, $_.Exception.Message) }
+}
+if ($fazer -contains 'Mac') {
+  $pyw = Achar-Pythonw
+  # O Python da Microsoft Store pode gravar em uma cópia particular do AppData, que o Mac.exe não vê.
+  if ($pyw -like '*\WindowsApps\*') { Aviso (L 'O Python da Microsoft Store não serve para estes widgets; use o de python.org.' 'The Microsoft Store Python does not work for these widgets; use the one from python.org.'); $pyw = $null }
+  if (-not $pyw) { Write-Host (L 'Sem Python: os widgets de consumo, limites e Google Agenda ficam de fora. Instale o Python 3 e rode de novo se quiser.' 'No Python: the usage, limits and Google Calendar widgets are skipped. Install Python 3 and run again if you want them.') }
+  else {
+    foreach ($s in $scripts) {
+      if (-not (Perguntar ((L 'Instalar o widget: {0}?' 'Install the widget: {0}?') -f $s.Texto) $true)) { continue }
+      if ($s.Nome -eq 'Agenda') { Start-Process ($pyw -replace 'pythonw\.exe$', 'python.exe') '-m pip install --user --quiet tzdata' -Wait -NoNewWindow }
+      try { Instalar-Script $s.Nome (Join-Path $PSScriptRoot "programas\Dados\$($s.Arquivo)") $pyw }
+      catch { Aviso ((L 'Falhou {0}: {1}' 'Failed {0}: {1}') -f $s.Nome, $_.Exception.Message) }
+    }
+  }
 }
 if ($tipo -ne 'nenhuma' -and (Perguntar (L 'Instalar o controle da ventoinha?' 'Install fan control?') $false)) {
   try { if ($tipo -eq 'thinkpad') { Ventoinha-ThinkPad } else { Ventoinha-Lenovo } }

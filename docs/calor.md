@@ -1,6 +1,6 @@
 # Notebook quente
 
-O que baixou a temperatura no computador do autor: um IdeaPad S145-15IIL (i7-1065G7, vídeo integrado) com dois monitores ligados por adaptador USB. Os outros programas continuaram abertos, e cada medida durou cerca de um minuto. Em outra máquina o resultado muda.
+O que baixou a temperatura no computador do autor: um IdeaPad S145-15IIL (i7-1065G7, vídeo integrado) com dois monitores ligados por adaptador USB. Os outros programas continuaram abertos, e cada medida durou cerca de um minuto. Em outra máquina o resultado muda. As medidas são de uma versão anterior do fundo animado, não da atual.
 
 | Situação | Temperatura média | Potência | GPU |
 |---|--:|--:|--:|
@@ -21,14 +21,9 @@ powercfg /setactive SCHEME_CURRENT
 
 Para desfazer, repita com `0` no lugar de `2400`. Para a bateria, use `/setdcvalueindex`.
 
-## Usar o fundo parado
+## Tirar o fundo animado
 
-1. Na pasta `%APPDATA%\com.seelen.seelen-ui\wallpapers\congresso`, guarde uma cópia do `metadata.yml`.
-2. Tire um quadro do vídeo: `ffmpeg -ss 5 -i natural_longo.webm -frames:v 1 -q:v 2 parado.jpg`.
-3. No `metadata.yml`, troque a tag `<video ...></video>` por `<img alt="" src="...parado.jpg">`, com o mesmo endereço, e no `css` troque `video` por `img`.
-4. Rode `slu restart`.
-
-Para desfazer, volte a cópia e rode `slu restart` de novo.
+No menu do dock, escolha **Tirar fundo animado**; o Windows volta ao papel de parede comum. O fundo já pausa sozinho com a tela coberta, bloqueada ou suspensa.
 
 ## Ventoinha no máximo (alguns Lenovo)
 
