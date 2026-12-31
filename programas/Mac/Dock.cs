@@ -25,6 +25,7 @@ static class Dock
     internal static readonly string Arquivo = Path.Combine(Mac.Dados, "dock.txt");
     static readonly Dictionary<string, ImageSource> icones = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> nomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, DateTime> falhas = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase); // ultima tentativa sem icone
     static readonly Dictionary<string, Fixo> fixosCache = new Dictionary<string, Fixo>(StringComparer.OrdinalIgnoreCase);
     // Medidas em DIP tiradas da foto do dock a 125%: janela 207,2; faixa 68 a 7,2 da borda; icone 56 a cada 60.
     const double ALTURA = 207.2, MARGEM = 7.2, FAIXA = 68, CAIXA = 56, FOLGA = 2, DICA = 51, ESCONDIDO = 100;
@@ -803,7 +804,12 @@ static class Dock
     {
         ImageSource s;
         if (alvo == "") return null;
-        if (!icones.TryGetValue(alvo, out s)) icones[alvo] = s = Win.Icone(alvo, 128);
+        if (icones.TryGetValue(alvo, out s) && s != null) return s;
+        // Sem icone (o shell ainda sobe no logon): nao guarda null; tenta de novo so depois de 10 s, nao a cada quadro.
+        DateTime falha;
+        if (falhas.TryGetValue(alvo, out falha) && (DateTime.Now - falha).TotalSeconds < 10) return null;
+        s = Win.Icone(alvo, 128);
+        if (s != null) icones[alvo] = s; else falhas[alvo] = DateTime.Now;
         return s;
     }
 

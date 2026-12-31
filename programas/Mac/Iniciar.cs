@@ -184,7 +184,7 @@ static class Iniciar
                 string alvo = Environment.ExpandEnvironmentVariables((string)link);
                 r.Add(new Fixo { Nome = File.Exists(alvo) ? Win.Nome(alvo) : Path.GetFileNameWithoutExtension(alvo), Alvo = alvo }); // nome no idioma do Windows
             }
-            else if (it.TryGetValue("packagedAppId", out pacote) && pacote is string)
+            else if ((it.TryGetValue("packagedAppId", out pacote) || it.TryGetValue("desktopAppId", out pacote)) && pacote is string) // desktopAppId e um AUMID: mesmo tratamento
             {
                 foreach (App a in lista)
                     if (string.Equals(a.Id, (string)pacote, StringComparison.OrdinalIgnoreCase)) { r.Add(new Fixo { Nome = a.Nome, Alvo = a.Id }); break; }
@@ -249,6 +249,7 @@ static class Iniciar
     static void Fixa(string nome, string alvo) { Edita(delegate(List<string> l) { return Muda(l, nome, alvo); }); }
     static void Desafixa(string alvo) { Edita(delegate(List<string> l) { return Tira(l, alvo); }); }
     static bool Fixado(string alvo) { foreach (Fixo f in fixos) if (string.Equals(f.Alvo, alvo, StringComparison.OrdinalIgnoreCase)) return true; return false; }
+    static bool TemAlvo(IList<Fixo> l, string alvo) { foreach (Fixo f in l) if (string.Equals(f.Alvo, alvo, StringComparison.OrdinalIgnoreCase)) return true; return false; }
 
     // Export-StartLayout num arquivo temporario, lido e apagado. null se a exportacao falhar.
     static string ExportaJson()
@@ -256,7 +257,8 @@ static class Iniciar
         string tmp = Path.Combine(Path.GetTempPath(), "visualmac-layout-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
-            Process p = Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -WindowStyle Hidden -Command \"Export-StartLayout -Path '" + tmp + "'\"")
+            // apostrofo no caminho (ex.: O'Brien) quebra o comando: dobra a aspa simples
+            Process p = Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -WindowStyle Hidden -Command \"Export-StartLayout -Path '" + tmp.Replace("'", "''") + "'\"")
                 { UseShellExecute = false, CreateNoWindow = true });
             if (p != null) p.WaitForExit(20000);
             if (File.Exists(tmp)) return File.ReadAllText(tmp, Encoding.UTF8);
@@ -272,23 +274,25 @@ static class Iniciar
         return json == null ? null : LeLayout(json, lista);
     }
 
+    // Decide pelo cabecalho: fixar antes do fim da importacao nao impede a copia dos fixados do Windows.
     static bool PrecisaImportar(List<string> ls)
     {
         foreach (string l in ls) if (l.StartsWith(Titulo1)) return false; // ja importado, mesmo que tenham desafixado tudo
-        return Le(ls).Count == 0;
+        return true;
     }
     const string Titulo1 = "# Fixados do menu Iniciar";
 
-    // Primeira vez (sem iniciar.txt): copia os fixados do Windows, ao fundo. Se falhar, usa os padroes.
+    // Primeira vez (sem o cabecalho de importacao): copia os fixados do Windows, ao fundo. Se falhar, usa os padroes.
     static void Importa(List<App> lista)
     {
         List<string> atual = LeLinhas();
         if (atual == null || !PrecisaImportar(atual)) return;
         List<Fixo> r = ExportaLayout(lista) ?? Padroes(lista);
         List<string> ls = new List<string> { Titulo1 + ": nome=alvo (alvo = id do aplicativo ou caminho de .lnk/arquivo)", "# tecla=nao desliga o menu pela tecla Windows" };
-        foreach (Fixo f in r) ls.Add(Limpo(f.Nome) + "=" + f.Alvo);
         atual = LeLinhas(); // de novo: a exportacao demora e os Ajustes podem ter gravado nesse meio-tempo
         if (atual == null || !PrecisaImportar(atual)) return;
+        List<Fixo> ja = Le(atual);
+        foreach (Fixo f in r) if (!TemAlvo(ja, f.Alvo)) ls.Add(Limpo(f.Nome) + "=" + f.Alvo); // ja fixado no iniciar.txt: nao repete
         ls.AddRange(atual);
         Grava(ls);
     }
@@ -497,7 +501,7 @@ static class Iniciar
         raiz.Height = double.NaN;
         raiz.Measure(new Size(Largura, double.PositiveInfinity));
         double teto = Math.Min(760, SystemParameters.PrimaryScreenHeight - Base - 42); // 42: nao encosta na barra de cima
-        double h = Math.Max(420, Math.Min(teto, raiz.DesiredSize.Height));
+        double h = Math.Min(teto, Math.Max(420, raiz.DesiredSize.Height)); // o minimo de 420 nao passa da altura util da tela (150% em 768p)
         raiz.Height = h;
         if (janela != null) { janela.Height = h; janela.Top = SystemParameters.PrimaryScreenHeight - Base - h; }
     }
@@ -995,10 +999,12 @@ static class Iniciar
             "regravacao: comentarios, tecla=nao e linhas ruins ficam");
 
         Mac.Confere(Le(Muda(new List<string>(), "#A=b", "x"))[0].Nome == "A-b", "iniciar.txt: nome com = ou #");
-        Mac.Confere(PrecisaImportar(new List<string> { "tecla=nao" }) && !PrecisaImportar(new List<string> { Titulo1 }) && !PrecisaImportar(new List<string> { "a=b" }), "quando importa os fixados");
+        Mac.Confere(TemAlvo(Le(new[] { "Calc=Fake.Calc!App" }), "fake.calc!app") && !TemAlvo(Le(new[] { "Calc=Fake.Calc!App" }), "outro"), "importa: alvo ja fixado nao repete, sem diferenciar maiusculas");
+        Mac.Confere(PrecisaImportar(new List<string> { "tecla=nao" }) && !PrecisaImportar(new List<string> { Titulo1 }) && PrecisaImportar(new List<string> { "a=b" }), "quando importa os fixados");
         List<App> ap = new List<App> { new App { Nome = "Exemplo App", Id = "Fake.Exemplo_123!App" } };
         List<Fixo> lay = LeLayout("{\"pinnedList\":[{\"desktopAppLink\":\"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Foo Bar.lnk\"},{\"packagedAppId\":\"Fake.Exemplo_123!App\"},{\"packagedAppId\":\"Sumiu.App!App\"}]}", ap);
         Mac.Confere(lay.Count == 2 && lay[0].Nome == "Foo Bar" && lay[0].Alvo.IndexOf('%') < 0 && lay[1].Nome == "Exemplo App", "layout do Windows: .lnk com variavel, app que sumiu fora");
+        Mac.Confere(LeLayout("{\"pinnedList\":[{\"desktopAppId\":\"Fake.Exemplo_123!App\"}]}", ap).Count == 1, "layout do Windows: desktopAppId vale como packagedAppId");
 
         Est e = new Est();
         bool a1 = Passo(ref e, true, true, 1000), a2 = Passo(ref e, true, false, 1100);          // Win sozinha

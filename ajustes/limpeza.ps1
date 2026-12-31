@@ -43,12 +43,16 @@ function Disable-Tarefa($caminho, $nome) {
     "tarefa desligada: $caminho$nome"
 }
 function Undo-Tudo {
+    $falhou = @()
     foreach ($i in $script:antes) {
-        if ($i.tipo -eq 'tarefa') { Enable-ScheduledTask -TaskPath $i.alvo -TaskName $i.nome | Out-Null }
-        elseif ($i.existia) { New-ItemProperty $i.alvo -Name $i.nome -Value $i.valor -PropertyType $i.formato -Force | Out-Null }
-        else { Remove-ItemProperty $i.alvo -Name $i.nome -ErrorAction SilentlyContinue }
-        "devolvido: $($i.alvo) $($i.nome)"
+        try {  # uma tarefa removida por atualizacao nao pode parar o resto
+            if ($i.tipo -eq 'tarefa') { Enable-ScheduledTask -TaskPath $i.alvo -TaskName $i.nome | Out-Null }
+            elseif ($i.existia) { New-ItemProperty $i.alvo -Name $i.nome -Value $i.valor -PropertyType $i.formato -Force | Out-Null }
+            else { Remove-ItemProperty $i.alvo -Name $i.nome -ErrorAction SilentlyContinue }
+            "devolvido: $($i.alvo) $($i.nome)"
+        } catch { $falhou += $i; "Aviso: nao devolvi $($i.alvo) $($i.nome) ($($_.Exception.Message))" }
     }
+    $script:antes = @($falhou)  # so o que falhou fica guardado, para o proximo -Desfazer
 }
 
 if ($Teste) {
@@ -72,7 +76,9 @@ Read-Estado
 if ($Desfazer) {
     if (-not $script:antes) { 'Nada para desfazer.'; return }
     if ($Simular) { $script:antes | ForEach-Object { "devolveria: $($_.alvo) $($_.nome)" }; return }
-    Undo-Tudo; Remove-Item $Estado
+    Undo-Tudo
+    if ($script:antes) { Save-Estado; 'Aviso: alguns itens nao voltaram (veja acima). Rode -Desfazer de novo.'; return }
+    Remove-Item $Estado
     'Pronto. Reinicie o computador. Os aplicativos removidos precisam ser instalados de novo.'
     return
 }

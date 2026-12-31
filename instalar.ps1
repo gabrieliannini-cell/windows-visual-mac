@@ -90,6 +90,15 @@ function Parar-Script($py, $pyw) {
   Start-Process $pyw "`"$py`" --sair" -Wait
   for ($n = 0; $n -lt 300 -and (Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { "$($_.CommandLine)" -match "[\\/]$([regex]::Escape($nome))" }); $n++) { Start-Sleep -Milliseconds 100 }
 }
+# A ventoinha nao tem saida limpa (--sair): encerra pelo caminho completo na linha de comando.
+# Sem o finally dela, o driver para sozinho em ~9 s sem renovacao e a ventoinha volta ao firmware.
+function Parar-Ventoinha($py) {
+  $alvo = [regex]::Escape($py)
+  $vivos = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { "$($_.CommandLine)" -match $alvo })
+  if (-not $vivos) { return }
+  $vivos | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Start-Sleep -Seconds 10
+}
 function Achar-Pythonw {
   $py = Achar-Python
   if (-not $py) { return $null }
@@ -177,12 +186,13 @@ function Desfazer-Tudo {
       $dir = $p[1]
       if (-not (Test-Path $dir)) { continue }
       foreach ($f in @(Get-ChildItem $dir -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -in 'ventoinha.py', 'consumo.py', 'limites.py', 'sincronizar.py' })) {
-        if ($f.Extension -eq '.exe') { Parar $f.FullName } else { Parar-Script $f.FullName $pyw }
+        if ($f.Extension -eq '.exe') { Parar $f.FullName } elseif ($f.Name -eq 'ventoinha.py') { Parar-Ventoinha $f.FullName } else { Parar-Script $f.FullName $pyw }
         try { Remove-Item $f.FullName -Force } catch { Aviso ((L 'Em uso, ficou: {0}' 'In use, left behind: {0}') -f $f.FullName) }
       }
       try { if (-not (Get-ChildItem $dir -Force)) { Remove-Item $dir -Force } } catch { Aviso ((L 'Em uso, ficou: {0}' 'In use, left behind: {0}') -f $dir) }
     }
   }
+  Remove-Item (Join-Path $Dados 'dados\eventos.json') -Force -ErrorAction SilentlyContinue  # agenda pessoal, gravada por sincronizar.py
   if ($linhas -contains "tarefa|$tarefa") { Elevar 'desfazer' '' | Out-Null }
   Remove-Item $arq -Force
   Write-Host (L 'Desfeito. PawnIO e Python (se instalados) ficam. Para remover: winget uninstall --id namazso.PawnIO --exact e winget uninstall --id Python.Python.3.12 --exact. Se a ventoinha do Python estiver rodando, feche o pythonw.exe dela no Gerenciador de Tarefas.' 'Undone. PawnIO and Python (if installed) stay. To remove: winget uninstall --id namazso.PawnIO --exact and winget uninstall --id Python.Python.3.12 --exact. If the Python fan is running, close its pythonw.exe in Task Manager.')
