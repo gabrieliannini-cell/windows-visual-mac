@@ -243,7 +243,9 @@ static class Dock
     static void Atualiza()
     {
         if (arrastando) return;
-        List<Item> novos = Itens(CarregaFixos(), Win.Janelas());
+        List<Janela> abertas = Win.Janelas();
+        Win.Translucidas(abertas);
+        List<Item> novos = Itens(CarregaFixos(), abertas);
         string a = Assinatura(novos);
         if (a != assinatura)
         {

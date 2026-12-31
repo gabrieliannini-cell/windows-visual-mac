@@ -5,6 +5,11 @@
 - Versão para Ubuntu 24.04 ou mais novo, com GNOME, em `linux/`: instalador com `--simular` e `--desfazer`, dock, bolinhas, widgets e efeito gênio ([guia](docs/linux.md)).
 - `limites.py`, `sincronizar.py` e `sons_mac.py` rodam também no Linux. No Windows, nada muda.
 
+## 3.3.0 - 2026-12-31
+
+- Janelas levemente translúcidas nos apps do Windows: Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações. Voltam ao normal quando o Visual Mac fecha, mesmo se ele cair. Ainda não há opção para desligar.
+- Botões dos painéis mais arredondados.
+
 ## 3.2.3 - 2026-12-31
 
 Só correções.

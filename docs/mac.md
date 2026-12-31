@@ -111,6 +111,10 @@ Clique com o botão direito numa faixa vazia do dock, escolha **Fundo animado…
 
 Para o vídeo do Congresso Nacional usado nas imagens, veja [fundo.md](fundo.md).
 
+## Janelas translúcidas
+
+Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações ficam levemente translúcidos, com o texto junto. Voltam ao normal quando o programa fecha. Ainda não há opção para desligar.
+
 ## Arquivos de configuração
 
 Todos ficam em `%LOCALAPPDATA%\VisualMac`. Depois de editar `barra.txt`, `dock.txt` ou os ícones à mão, saia e abra o programa de novo.
