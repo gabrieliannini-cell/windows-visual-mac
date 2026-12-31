@@ -24,8 +24,9 @@ static class Mac
     public static readonly string Dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VisualMac");
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
     static int falhas, guardaPid;
+    static bool comBarra; // aberto com --com-barra
     static FontFamily fonte;
-    public const string Versao = "3.3.0";
+    public const string Versao = "3.4.0";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -97,7 +98,8 @@ static class Mac
             Action[] fazer = { app.Shutdown, Iniciar.Alterna, Ajustes.Alterna };
             Thread t = new Thread(delegate() { for (int i = 1; i != 0; ) { i = WaitHandle.WaitAny(pedidos); app.Dispatcher.BeginInvoke(fazer[i]); } });
             t.IsBackground = true; t.Start();
-            bool esconder = Array.IndexOf(a, "--com-barra") < 0;
+            comBarra = Array.IndexOf(a, "--com-barra") >= 0;
+            bool esconder = !comBarra && Ajustes.Ligado("esconder-barra");
             try
             {
                 if (esconder) // se este processo morrer, a guarda devolve a barra de tarefas
@@ -109,7 +111,8 @@ static class Mac
                     r.Tick += delegate { if (!Win.UsandoBandeja()) Win.BarraNativa(false); };
                     r.Start();
                 }
-                Win.Vigiar();
+                else if (!comBarra && File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); // sobrou escondida de uma queda
+                Win.Vigiar(); Win.CarregaTranslucidas();
                 Fundo.Abrir(); Dock.Abrir(); Barra.Abrir(); Widgets.AoClicarCalendario = Agenda.Alterna;
                 if (Ajustes.Ligado("widgets")) Widgets.Abrir();
                 Central.Prepara(); Iniciar.Prepara();
@@ -132,7 +135,7 @@ static class Mac
     // Reinicio dos ajustes: este processo sai (o finally devolve a barra) e um Mac.exe novo espera ele e a guarda.
     public static void Reinicia()
     {
-        Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--espera " + Process.GetCurrentProcess().Id + (guardaPid > 0 ? "," + guardaPid : " --com-barra")) { UseShellExecute = false });
+        Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--espera " + Process.GetCurrentProcess().Id + (guardaPid > 0 ? "," + guardaPid : "") + (comBarra ? " --com-barra" : "")) { UseShellExecute = false });
         Application.Current.Shutdown();
     }
 
@@ -312,8 +315,34 @@ static class Win
 
     // Janela inteira levemente translucida nos apps padrao do Windows (o fundo sozinho nao da para mudar de fora).
     // Fotos, Camera, Paint e o tocador ficam de fora para nao lavar as imagens.
-    const byte Opacidade = 210;
-    static readonly string[] AppsTranslucidos = { "Microsoft.WindowsCalculator_", "Microsoft.WindowsNotepad_", "Microsoft.WindowsAlarms_", "Microsoft.WindowsStore_", "windows.immersivecontrolpanel_" };
+    // Escolhas em ajustes.txt: transparencia=nao, transparencia-nivel=0..100 e transparencia-<app>=nao.
+    public const int NivelPadrao = 29; // opacidade 210 de 255
+    static byte opacidade = Alfa(NivelPadrao);
+    public static readonly string[] AppsTranslucidos = { "explorador", "calculadora", "notas", "relogio", "loja", "configuracoes" };
+    static readonly string[] IdsTranslucidos = { "CabinetWClass" /*classe, nao AUMID*/, "Microsoft.WindowsCalculator_", "Microsoft.WindowsNotepad_", "Microsoft.WindowsAlarms_", "Microsoft.WindowsStore_", "windows.immersivecontrolpanel_" };
+    static readonly List<string> ativos = new List<string>();
+
+    // 0 = opaca; 100 = opacidade 100 de 255, ainda legivel.
+    public static byte Alfa(int nivel) { return (byte)Math.Round(255 - Math.Max(0, Math.Min(100, nivel)) * 1.55); }
+
+    public static void CarregaTranslucidas()
+    {
+        ativos.Clear();
+        opacidade = Alfa(Ajustes.Nivel());
+        if (Ajustes.Ligado("transparencia"))
+            for (int i = 0; i < AppsTranslucidos.Length; i++) if (Ajustes.Ligado("transparencia-" + AppsTranslucidos[i])) ativos.Add(IdsTranslucidos[i]);
+    }
+
+    // Depois de mudar uma escolha: devolve tudo e aplica de novo, sem reiniciar.
+    public static void RefazTranslucidas() { DevolveOpacidade(); recusadas.Clear(); CarregaTranslucidas(); Translucidas(Janelas()); }
+
+    // Enquanto o controle deslizante anda: so troca a opacidade das janelas ja marcadas.
+    public static void MudaNivel(int nivel)
+    {
+        opacidade = Alfa(nivel);
+        EnumWindows(delegate(IntPtr h, IntPtr x) { if (GetProp(h, Marca) != IntPtr.Zero) SetLayeredWindowAttributes(h, 0, opacidade, 2); return true; }, IntPtr.Zero);
+    }
+
     // A marca fica na propria janela: se este processo cair, a guarda (ou a proxima abertura) acha e devolve.
     const string Marca = "VisualMacOpacidade";
     static readonly HashSet<IntPtr> recusadas = new HashSet<IntPtr>(); // nao tenta de novo: piscaria a cada volta
@@ -325,15 +354,16 @@ static class Win
     // Recebe a lista que o dock ja montou, para nao varrer as janelas outra vez.
     public static void Translucidas(List<Janela> janelas)
     {
+        if (ativos.Count == 0) return;
         foreach (Janela j in janelas)
         {
             long ex = GetLong(j.H, -20).ToInt64();
             if ((ex & 0x80000) != 0 || recusadas.Contains(j.H)) continue; // ja aplicado, ou a janela cuida da propria transparencia
-            if (!Array.Exists(AppsTranslucidos, delegate(string a) { return j.Aumid.StartsWith(a, StringComparison.OrdinalIgnoreCase); }) && Texto(j.H, true) != "CabinetWClass") continue;
+            if (!ativos.Exists(delegate(string a) { return j.Aumid.StartsWith(a, StringComparison.OrdinalIgnoreCase); }) && !(ativos.Contains("CabinetWClass") && Texto(j.H, true) == "CabinetWClass")) continue;
             if (SetProp(j.H, Marca, (IntPtr)1))
             {
                 SetLong(j.H, -20, (IntPtr)(ex | 0x80000));
-                if (SetLayeredWindowAttributes(j.H, 0, Opacidade, 2)) continue;
+                if (SetLayeredWindowAttributes(j.H, 0, opacidade, 2)) continue;
                 Opaca(j.H); // com o estilo e sem a opacidade, a janela ficaria invisivel
             }
             recusadas.Add(j.H);

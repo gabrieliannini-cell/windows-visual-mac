@@ -485,46 +485,55 @@ static class Widgets
     {
         string dados = System.IO.Path.Combine(Mac.Dados, "dados");
 
-        Widget cal = new Widget("calendario", -1) { Clique = delegate { if (AoClicarCalendario != null) AoClicarCalendario(); } };
-        Fonte fe = new Fonte(System.IO.Path.Combine(dados, "eventos.json"));
-        List<Evento> eventos = null; int versao = -1;
-        Repete(delegate
+        if (Ajustes.Ligado("widget-calendario"))
         {
-            fe.Le();
-            if (eventos == null || versao != fe.Versao) { versao = fe.Versao; eventos = LerEventos(fe.Texto); }
-            DateTime n = DateTime.Now;
-            cal.Mostra(n.ToString("yyyyMMddHHmm") + versao, delegate { return DesenhaCalendario(n, eventos); });
-        }, delegate { return TimeSpan.FromMilliseconds(60000 - (DateTime.Now.Second * 1000 + DateTime.Now.Millisecond) + 20); });
-
-        Widget lim = new Widget("limites", 116);
-        Fonte fl = new Fonte(System.IO.Path.Combine(dados, "limites.json"));
-        Repete(delegate
-        {
-            fl.Le();
-            if (fl.Texto == null) { lim.Mostra(null, null); return; }
-            Limites l = LerLimites(fl.Texto);
-            DateTime n = DateTime.Now; double ms = AgoraMs();
-            string chave = "" + fl.Versao;
-            if (l != null)
+            Widget cal = new Widget("calendario", -1) { Clique = delegate { if (AoClicarCalendario != null) AoClicarCalendario(); } };
+            Fonte fe = new Fonte(System.IO.Path.Combine(dados, "eventos.json"));
+            List<Evento> eventos = null; int versao = -1;
+            Repete(delegate
             {
-                bool atrasado;
-                chave += Rodape(l.Atualizado, ms, out atrasado) + n.Date;
-                foreach (Faixa f in l.Faixas) { string r; chave += Resumo(f, n, out r) + r; }
-            }
-            lim.Mostra(chave, delegate { return DesenhaLimites(l, n, ms); });
-        }, delegate { return TimeSpan.FromSeconds(fl.Texto != null && LerLimites(fl.Texto) == null ? 5 : 60); });
+                fe.Le();
+                if (eventos == null || versao != fe.Versao) { versao = fe.Versao; eventos = LerEventos(fe.Texto); }
+                DateTime n = DateTime.Now;
+                cal.Mostra(n.ToString("yyyyMMddHHmm") + versao, delegate { return DesenhaCalendario(n, eventos); });
+            }, delegate { return TimeSpan.FromMilliseconds(60000 - (DateTime.Now.Second * 1000 + DateTime.Now.Millisecond) + 20); });
+        }
 
-        Widget con = new Widget("consumo", 52);
-        Fonte fc = new Fonte(System.IO.Path.Combine(dados, "consumo.json"));
-        Repete(delegate
+        if (Ajustes.Ligado("widget-limites"))
         {
-            fc.Le();
-            if (fc.Texto == null) { con.Mostra(null, null); return; }
-            Item[] itens = Consumo(fc.Texto, AgoraMs());
-            string chave = "";
-            foreach (Item i in itens) chave += i.Valor + i.Cor + ";";
-            con.Mostra(chave, delegate { return DesenhaConsumo(itens); });
-        }, delegate { return TimeSpan.FromSeconds(3); });
+            Widget lim = new Widget("limites", 116);
+            Fonte fl = new Fonte(System.IO.Path.Combine(dados, "limites.json"));
+            Repete(delegate
+            {
+                fl.Le();
+                if (fl.Texto == null) { lim.Mostra(null, null); return; }
+                Limites l = LerLimites(fl.Texto);
+                DateTime n = DateTime.Now; double ms = AgoraMs();
+                string chave = "" + fl.Versao;
+                if (l != null)
+                {
+                    bool atrasado;
+                    chave += Rodape(l.Atualizado, ms, out atrasado) + n.Date;
+                    foreach (Faixa f in l.Faixas) { string r; chave += Resumo(f, n, out r) + r; }
+                }
+                lim.Mostra(chave, delegate { return DesenhaLimites(l, n, ms); });
+            }, delegate { return TimeSpan.FromSeconds(fl.Texto != null && LerLimites(fl.Texto) == null ? 5 : 60); });
+        }
+
+        if (Ajustes.Ligado("widget-consumo"))
+        {
+            Widget con = new Widget("consumo", 52);
+            Fonte fc = new Fonte(System.IO.Path.Combine(dados, "consumo.json"));
+            Repete(delegate
+            {
+                fc.Le();
+                if (fc.Texto == null) { con.Mostra(null, null); return; }
+                Item[] itens = Consumo(fc.Texto, AgoraMs());
+                string chave = "";
+                foreach (Item i in itens) chave += i.Valor + i.Cor + ";";
+                con.Mostra(chave, delegate { return DesenhaConsumo(itens); });
+            }, delegate { return TimeSpan.FromSeconds(3); });
+        }
     }
 
     // ---- testes e prova ----
