@@ -2,7 +2,7 @@
 
 **Make Windows 11 look like macOS**: menu bar, dock, calendar and widgets, control center, agenda, animated wallpaper and traffic-light window buttons with a genie minimize effect. Free and open source.
 
-[Português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Common problems](docs/problemas-comuns.md)
+[Português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Common problems](docs/problemas-comuns.md) · Instagram: [@windows.mac.look](https://www.instagram.com/windows.mac.look/)
 
 ![Desktop](docs/imagens/area-de-trabalho.png)
 ![Dock](docs/imagens/dock.png)
@@ -12,7 +12,7 @@
 
 The wallpaper in the screenshot is a video that does not ship with the project.
 
-> Tested on a single computer so far. If you try it, please [open an issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) and say what worked and what didn't.
+> Tested on a single computer so far. If you try it, please [open an issue](https://github.com/gabrieliannini-cell/windows-visual-mac/issues) and say what worked and what didn't. Ideas are welcome there too, or in the comments of [this Instagram post](https://www.instagram.com/p/DhmIGEciI8h/).
 
 ## Install
 

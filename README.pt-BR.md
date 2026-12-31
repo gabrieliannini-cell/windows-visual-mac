@@ -8,7 +8,7 @@ Deixa o Windows 11 com cara de macOS: barra, dock, calendário, widgets, central
 ![Agenda](docs/imagens/agenda.png)
 ![Bolinhas](docs/imagens/bolinhas.png)
 
-[English](README.md)
+[English](README.md) · Instagram: [@windows.mac.look](https://www.instagram.com/windows.mac.look/)
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
 ![Python](https://img.shields.io/badge/Python-opcional-3776AB)
@@ -202,4 +202,4 @@ Veja a tabela de materiais de terceiros acima e `programas/SomTeclas/sons/CREDIT
 
 ## Contribuir
 
-Gostou? Dê uma estrela, abra uma issue com o que não funcionou no seu computador e contribua com um pull request. Relatos de testes em outras máquinas são bem-vindos.
+Gostou? Dê uma estrela, abra uma issue com o que não funcionou no seu computador e contribua com um pull request. Relatos de testes em outras máquinas são bem-vindos. Sugestões também podem ir nos comentários [deste post do Instagram](https://www.instagram.com/p/DhmIGEciI8h/).
