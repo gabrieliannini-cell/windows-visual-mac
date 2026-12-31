@@ -25,7 +25,7 @@ static class Mac
     const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
     static int falhas, guardaPid;
     static FontFamily fonte;
-    public const string Versao = "3.2.1";
+    public const string Versao = "3.2.2";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
