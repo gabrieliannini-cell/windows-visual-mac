@@ -312,6 +312,17 @@ static class Win
         return false;
     }
 
+    // Alguma janela aberta entra neste retangulo da tela (em pixels)? Encaixada de lado nao esta maximizada, mas vai ate o topo.
+    public static bool Invade(double l, double t, double r, double b)
+    {
+        foreach (Janela j in Janelas())
+        {
+            RECT w;
+            if (!j.Minimizada && GetWindowRect(j.H, out w) && w.L < r && w.R > l && w.T < b && w.B > t) return true;
+        }
+        return false;
+    }
+
     static bool Cobre(IntPtr h, IntPtr m, RECT u)
     {
         RECT r; string c;
