@@ -22,9 +22,10 @@ using System.Windows.Threading;
 static class Mac
 {
     public static readonly string Dados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VisualMac");
-    const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair";
-    static int falhas;
+    const string Unica = @"Local\VisualMacInstancia", Sinal = @"Local\VisualMacSair", SinalIniciar = @"Local\VisualMacIniciar", SinalAjustes = @"Local\VisualMacAjustes";
+    static int falhas, guardaPid;
     static FontFamily fonte;
+    public const string Versao = "3.2.0";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -59,12 +60,18 @@ static class Mac
     [MethodImpl(MethodImplOptions.NoInlining)]
     static int Roda(string[] a)
     {
+        // Pedidos ao programa que ja esta aberto (atalhos e gestos); 1 = nao esta aberto
+        if (a.Length == 1 && (a[0] == "--iniciar" || a[0] == "--ajustes"))
+        {
+            try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(a[0] == "--iniciar" ? SinalIniciar : SinalAjustes)) e.Set(); return 0; }
+            catch (Exception) { return 1; }
+        }
         if (Array.IndexOf(a, "--sair") >= 0)
         {
             try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(Sinal)) e.Set(); return 0; }
             catch { if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
-        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); return falhas; }
+        if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); Iniciar.Teste(); Ajustes.Teste(); return falhas; }
         if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
         Directory.CreateDirectory(Dados);
         Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -72,23 +79,26 @@ static class Mac
         if (p >= 0 && p + 1 < a.Length)
         {
             Directory.CreateDirectory(a[p + 1]);
-            Dock.Prova(a[p + 1]); Barra.Prova(a[p + 1]); Widgets.Prova(a[p + 1]); Central.Prova(a[p + 1]);
+            Dock.Prova(a[p + 1]); Barra.Prova(a[p + 1]); Widgets.Prova(a[p + 1]); Central.Prova(a[p + 1]); Iniciar.Prova(a[p + 1]); Ajustes.Prova(a[p + 1]);
             return 0;
         }
+        if (a.Length >= 2 && a[0] == "--espera") Espera(a[1]); // reinicio: espera o processo anterior e a guarda antes do Mutex
         bool nova;
         using (Mutex m = new Mutex(true, Unica, out nova))
         {
             if (!nova) return 0;
             app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e) { Log(e.Exception.ToString()); e.Handled = true; };
             EventWaitHandle sair = new EventWaitHandle(false, EventResetMode.AutoReset, Sinal);
-            Thread t = new Thread(delegate() { sair.WaitOne(); app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); });
+            WaitHandle[] pedidos = { sair, new EventWaitHandle(false, EventResetMode.AutoReset, SinalIniciar), new EventWaitHandle(false, EventResetMode.AutoReset, SinalAjustes) };
+            Action[] fazer = { app.Shutdown, Iniciar.Alterna, Ajustes.Alterna };
+            Thread t = new Thread(delegate() { for (int i = 1; i != 0; ) { i = WaitHandle.WaitAny(pedidos); app.Dispatcher.BeginInvoke(fazer[i]); } });
             t.IsBackground = true; t.Start();
             bool esconder = Array.IndexOf(a, "--com-barra") < 0;
             try
             {
                 if (esconder) // se este processo morrer, a guarda devolve a barra de tarefas
                 {
-                    Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
+                    guardaPid = Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false }).Id;
                     Win.LiberaEspaco();
                     Win.Escondendo = true; Win.BarraNativa(false);
                     DispatcherTimer r = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; // o Explorer reabre a barra quando reinicia
@@ -96,7 +106,9 @@ static class Mac
                     r.Start();
                 }
                 Win.Vigiar();
-                Fundo.Abrir(); Dock.Abrir(); Barra.Abrir(); Widgets.AoClicarCalendario = Agenda.Alterna; Widgets.Abrir(); Central.Prepara();
+                Fundo.Abrir(); Dock.Abrir(); Barra.Abrir(); Widgets.AoClicarCalendario = Agenda.Alterna;
+                if (Ajustes.Ligado("widgets")) Widgets.Abrir();
+                Central.Prepara(); Iniciar.Prepara();
                 app.Run();
             }
             catch (Exception e) { Log(e.ToString()); return 1; }
@@ -111,6 +123,26 @@ static class Mac
         try { Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
         Win.DevolveBarra();
         return 0;
+    }
+
+    // Reinicio dos ajustes: este processo sai (o finally devolve a barra) e um Mac.exe novo espera ele e a guarda.
+    public static void Reinicia()
+    {
+        Process.Start(new ProcessStartInfo(typeof(Mac).Assembly.Location, "--espera " + Process.GetCurrentProcess().Id + (guardaPid > 0 ? "," + guardaPid : " --com-barra")) { UseShellExecute = false });
+        Application.Current.Shutdown();
+    }
+
+    // Espera os PIDs dados (separados por virgula), no maximo 15 s no total.
+    static void Espera(string pids)
+    {
+        DateTime fim = DateTime.Now.AddSeconds(15);
+        foreach (string s in pids.Split(','))
+        {
+            int pid;
+            if (!int.TryParse(s, out pid) || pid <= 0) continue;
+            try { Process.GetProcessById(pid).WaitForExit(Math.Max(0, (int)(fim - DateTime.Now).TotalMilliseconds)); }
+            catch (Exception) { } // ja saiu
+        }
     }
 
     public static void Confere(bool ok, string nome) { Console.WriteLine((ok ? "ok    " : "FALHA ") + nome); if (!ok) falhas++; }
@@ -288,7 +320,14 @@ static class Win
         return c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd" && c != "BolinhasOverlay";
     }
 
-    public static void Traz(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); SetForegroundWindow(h); }
+    // O Windows so deixa ir para a frente quem recebeu a ultima entrada: se recusar, uma tecla neutra (0xE8) nossa da esse direito.
+    public static void Traz(IntPtr h)
+    {
+        if (IsIconic(h)) ShowWindowAsync(h, 9);
+        SetForegroundWindow(h);
+        if (GetForegroundWindow() == h) return;
+        Teclas(0xE8); SetForegroundWindow(h);
+    }
     public static void Minimiza(IntPtr h) { ShowWindowAsync(h, 6); }
     public static void Fecha(IntPtr h) { PostMessage(h, 0x112, (IntPtr)0xF060, IntPtr.Zero); }
 
@@ -308,7 +347,8 @@ static class Win
     }
 
     // Icone grande de um .exe, .lnk, pasta ou "shell:AppsFolder\AUMID". null se nao existir.
-    public static ImageSource Icone(string alvo, int px)
+    // log=false: o alvo (ex.: arquivo recente) nao vai para o log em caso de erro.
+    public static ImageSource Icone(string alvo, int px, bool log = true)
     {
         IntPtr b = IntPtr.Zero; IShellItemImageFactory f = null;
         try
@@ -318,7 +358,7 @@ static class Win
             BitmapSource s = Imaging.CreateBitmapSourceFromHBitmap(b, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             s.Freeze(); return s;
         }
-        catch (Exception e) { Mac.Log("icone " + alvo + ": " + e.Message); return null; }
+        catch (Exception e) { if (log) Mac.Log("icone " + alvo + ": " + e.Message); return null; }
         finally { if (b != IntPtr.Zero) DeleteObject(b); if (f != null) Marshal.ReleaseComObject(f); }
     }
 
@@ -337,7 +377,7 @@ static class Win
             }
         }
         catch (Exception e) { Mac.Log("nome " + alvo + ": " + e.Message); }
-        return string.IsNullOrEmpty(n) ? Path.GetFileNameWithoutExtension(alvo) : n;
+        return string.IsNullOrEmpty(n) ? Path.GetFileNameWithoutExtension(alvo.Replace("\"", "")) : n; // Path recusa aspas
     }
 
     // Escondida, a barra nativa ainda reserva a faixa dela; em "ocultar automaticamente" o espaco volta para as janelas.

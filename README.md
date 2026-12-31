@@ -29,6 +29,8 @@ To see what it would do, run `INSTALAR.cmd -Simular`. To undo, run `INSTALAR.cmd
 
 One program, `Mac.exe`:
 
+- Its own Start menu: search, pinned apps (copied from the Windows one the first time), all apps, recent files and power. Opens from the dock or with the Windows key.
+- A settings window: right-click the Start icon in the dock and choose "Visual Mac settings…".
 - Top bar and dock. The Windows taskbar is hidden while it runs and comes back when you quit.
 - Calendar with your next events, plus usage and Claude limit widgets.
 - Control center (Wi-Fi, Bluetooth, brightness, volume, dark mode, media, battery, power).

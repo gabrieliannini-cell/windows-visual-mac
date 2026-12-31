@@ -12,7 +12,7 @@ Se em Configurações > Bluetooth e dispositivos > Touchpad você já encontra "
 | Para baixo | Fecha a visão de tarefas; fora dela, mostra as janelas abertas |
 | Para a esquerda | Próxima área de trabalho |
 | Para a direita | Área de trabalho anterior |
-| Juntar os dedos | Menu Iniciar |
+| Juntar os dedos | Menu Iniciar (o do Visual Mac, se estiver aberto) |
 | Separar os dedos | Mostra a área de trabalho; repita para trazer as janelas de volta |
 
 Os gestos de um, dois e três dedos continuam com o driver da ELAN.

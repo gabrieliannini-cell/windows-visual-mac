@@ -1,6 +1,6 @@
 # Guia do Visual Mac
 
-`programas/Mac` é um programa só, em C#, que compila com o que já vem no Windows. Ele desenha a barra de cima, o dock, o calendário, os widgets, a central de ajustes, a agenda e o fundo animado.
+`programas/Mac` é um programa só, em C#, que compila com o que já vem no Windows. Ele desenha a barra de cima, o dock, o menu Iniciar, o calendário, os widgets, a central de ajustes, a agenda, a janela de ajustes e o fundo animado.
 
 No computador do autor, com o vídeo de fundo rodando e visível, usou de 7 a 15% de um núcleo e 240 MB de memória com um vídeo de 1920 px de largura (330 MB com um de 5760 px).
 
@@ -41,8 +41,29 @@ Quem prefere a opção antiga pode ficar na [versão 2.0.0](https://github.com/g
 - O botão do meio abre outra janela.
 - Arraste um programa fixado para mudar a ordem (não testado).
 - O ícone pula quando o programa pede atenção.
-- O botão direito numa **faixa vazia do dock** abre o menu do Visual Mac: Configurações, Mostrar bandeja, Fundo animado…, Tirar fundo animado e Sair do Visual Mac.
+- O botão direito numa **faixa vazia do dock** ou no ícone Iniciar abre o menu do Visual Mac: Ajustes do Visual Mac…, Configurações (do Windows), Mostrar bandeja, Fundo animado…, Tirar fundo animado e Sair do Visual Mac.
 - Com uma janela cobrindo o dock, ele se esconde. Pare o mouse na borda de baixo para trazê-lo.
+
+## Menu Iniciar
+
+![Menu Iniciar](imagens/iniciar.png)
+
+Abre pelo ícone Iniciar do dock, pela tecla Windows sozinha ou por `Mac.exe --iniciar`. Atalhos como Win+E continuam iguais.
+
+- **Buscar:** comece a digitar. Setas escolhem, `Enter` abre. A última linha procura arquivos no Explorador.
+- **Fixados:** na primeira vez, são copiados do menu do Windows. Botão direito fixa ou desafixa. Para mudar a ordem ou o nome, edite `iniciar.txt`.
+- **Todos os apps:** a lista completa, em ordem alfabética.
+- **Recentes:** os quatro últimos arquivos. A seção some se os itens recentes estiverem desligados nas Configurações do Windows.
+- **Energia:** bloquear, suspender, reiniciar e desligar. Os dois últimos pedem um segundo clique.
+- `Esc` ou clique fora fecha.
+
+Para a tecla Windows voltar a abrir o menu do Windows, desligue em Ajustes > Menu Iniciar.
+
+## Ajustes do Visual Mac
+
+![Ajustes do Visual Mac](imagens/ajustes.png)
+
+Botão direito no ícone Iniciar ou numa faixa vazia do dock > **Ajustes do Visual Mac…**, ou `Mac.exe --ajustes`. Reúne o que antes só mudava nos arquivos de texto. Quando for preciso reiniciar o programa, aparece um botão para isso.
 
 ## Barra
 
@@ -98,6 +119,8 @@ Todos ficam em `%LOCALAPPDATA%\VisualMac`. Depois de editar `barra.txt`, `dock.t
 |---|---|
 | `barra.txt` | Itens da barra, uma palavra por linha |
 | `dock.txt` | Programas fixados no dock |
+| `iniciar.txt` | Fixados do menu Iniciar (`nome=alvo`); `tecla=nao` desliga a tecla Windows |
+| `ajustes.txt` | `widgets=nao` esconde os widgets |
 | `icones\icones.txt` | Ícones trocados |
 | `fundo.txt` | Caminho do vídeo de fundo |
 | `agenda.txt`, `calendario.txt`, `limites.txt`, `consumo.txt` | Visão da agenda e posição dos widgets (o programa grava sozinho) |

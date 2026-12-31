@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0 - 2026-12-31
+
+- Menu Iniciar próprio, no lugar do menu do Windows 11: busca, programas fixados (copiados do menu do Windows na primeira vez), todos os aplicativos, arquivos recentes e botão de energia. Abre pelo dock, pela tecla Windows e pelo gesto de juntar os dedos.
+- Janela **Ajustes do Visual Mac**: abrir com o Windows, widgets, itens da barra, ordem do dock, ícones, fundo e tecla Windows, sem editar arquivos à mão. Fica no menu do botão direito do ícone Iniciar ou de uma faixa vazia do dock.
+- `Mac.exe --iniciar` e `Mac.exe --ajustes` abrem as duas janelas no programa que já está aberto.
+- Com os efeitos de transparência do Windows desligados, os painéis agora têm fundo opaco: antes aparecia de leve o texto da janela de trás.
+
 ## 3.1.0 - 2026-12-30
 
 - Ícones próprios no dock para 17 programas do Windows: Explorador, Configurações, Bloco de Notas, Calculadora, Câmera, Captura, Relógio, Loja, Paint, Terminal, Fotos, Reprodutor, Gravador, Gerenciador de Tarefas, Segurança, Edge e Outlook. Os seus, em `icones.txt`, continuam valendo primeiro; `embutidos=nao` volta aos do Windows.

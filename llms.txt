@@ -42,7 +42,7 @@
 
 ## Configuration
 
-Files in %LOCALAPPDATA%\VisualMac: `barra.txt` (one word per line: nome, volume, rede, bateria, central, data; default is bateria and central), `dock.txt` (one pinned target per line), `icones\icones.txt` (key=file.png; `embutidos=nao` turns off the 17 built-in icons for Windows apps), `fundo.txt` (wallpaper video path). Quit: right-click the empty area of the dock, or Shift+right-click the control center button, then "Sair do Visual Mac"; or `Mac.exe --sair`.
+Files in %LOCALAPPDATA%\VisualMac: `barra.txt` (one word per line: nome, volume, rede, bateria, central, data; default is bateria and central), `dock.txt` (one pinned target per line), `icones\icones.txt` (key=file.png; `embutidos=nao` turns off the 17 built-in icons for Windows apps), `iniciar.txt` (Start menu pins, name=target; `tecla=nao` leaves the Windows key alone), `ajustes.txt` (`widgets=nao` hides the widgets), `fundo.txt` (wallpaper video path). The same options are in the settings window: `Mac.exe --ajustes`. `Mac.exe --iniciar` opens the Start menu. Quit: right-click the empty area of the dock, or Shift+right-click the control center button, then "Sair do Visual Mac"; or `Mac.exe --sair`.
 
 ## How to undo
 

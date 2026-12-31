@@ -19,7 +19,7 @@ Dois programas para Windows, escritos em C#. Não têm instalador. Cada um compi
 - Vermelha e amarela usam o efeito gênio. A verde age na hora.
 - Win+D fecha a janela da frente, se ela tiver bolinhas. Usa o efeito gênio.
 - ESC pressionado duas vezes em até 400 ms restaura uma janela maximizada.
-- A tecla Windows sozinha não abre o menu Iniciar.
+- A tecla Windows sozinha não abre o menu Iniciar do Windows. Com o [Visual Mac](mac.md) aberto, ela abre o menu dele.
 - Com a área de trabalho sem ícones, o botão direito não abre menu de contexto.
 
 ### Efeito gênio com Direct3D 11

@@ -16,7 +16,7 @@ Deixa o Windows 11 com cara de macOS: barra, dock, calendário, widgets, central
 
 ## Recursos
 
-- 🍎 Barra superior e dock no estilo macOS, num programa só ([guia](docs/mac.md)).
+- 🍎 Barra superior, dock, menu Iniciar e janela de ajustes no estilo macOS, num programa só ([guia](docs/mac.md)).
 - 🗓️ Calendário com os próximos eventos e agenda em dia, semana e mês ([guia](docs/agenda-google.md)).
 - 🎛️ Central de ajustes: Wi-Fi, Bluetooth, brilho, volume, modo escuro, mídia, bateria e energia.
 - 📈 Widget com os limites de uso do Claude ([guia](docs/limites-claude.md)).
@@ -53,7 +53,7 @@ O repositório inclui a fonte Inter e o som de teclado. Não distribui vídeos, 
 - Esconde a barra de tarefas do Windows enquanto o programa está aberto.
 - Alguns passos exigem administrador: `ajustes/unificar.ps1`, `ajustes/limpeza.ps1`, `ajustes/tampa.ps1` e a ventoinha de ThinkPad.
 - Com as Bolinhas, Win+D fecha a janela da frente quando ela tem bolinhas, em vez de mostrar a área de trabalho.
-- Bolinhas aberto sem `--menu-iniciar` desativa a tecla Windows sozinha. O `INSTALAR.cmd` usa `--menu-iniciar`, então ela continua abrindo o Iniciar.
+- Bolinhas aberto sem `--menu-iniciar` desativa a tecla Windows sozinha. O `INSTALAR.cmd` usa `--menu-iniciar`. Com o Visual Mac aberto, ela abre o menu Iniciar dele nos dois casos.
 - Teste em um backup ou em uma conta de teste antes de usar no seu dia a dia.
 
 ## Requisitos
@@ -109,7 +109,7 @@ O `INSTALAR.cmd` não instala estas.
 
 ```
 INSTALAR.cmd             instalador (instalar.ps1): detecta o computador
-programas/Mac/           barra, dock, calendário, widgets, central, agenda, fundo; fontes/
+programas/Mac/           barra, dock, menu Iniciar, ajustes, calendário, widgets, central, agenda, fundo; fontes/
 programas/Dados/         consumo.py, limites.py, sincronizar.py (alimentam os widgets)
 programas/Bolinhas/      Bolinhas.cs, compilar.cmd, manifest
 programas/SomTeclas/     SomTeclas.cs, compilar.cmd, config.txt, sons/

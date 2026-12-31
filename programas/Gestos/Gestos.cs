@@ -156,7 +156,8 @@ class Gestos : Form
             case G.Baixo: if (VisaoAberta()) Combo(0x1B); else Combo(0x11, 0x12, 0x09); break;      // fecha a visao, ou mostra as janelas: Ctrl+Alt+Tab
             case G.Esquerda: Combo(0x11, 0x5B, 0x27); break;                                         // proxima area de trabalho
             case G.Direita: Combo(0x11, 0x5B, 0x25); break;                                          // area anterior
-            case G.Juntar: Combo(0x11, 0x1B); break;                                                 // Launchpad: menu Iniciar (Ctrl+Esc)
+            case G.Juntar:                                                                           // Launchpad: menu do Visual Mac; sem ele, o do Windows (Ctrl+Esc)
+                try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(@"Local\VisualMacIniciar")) e.Set(); } catch (Exception) { Combo(0x11, 0x1B); } break;
             case G.Separar:                                                                          // mostra a area de trabalho; repetir traz as janelas de volta
                 Thread t = new Thread(delegate () { try { Type s = Type.GetTypeFromProgID("Shell.Application"); s.InvokeMember("ToggleDesktop", BindingFlags.InvokeMethod, null, Activator.CreateInstance(s), null); } catch (Exception) { } });
                 t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start(); break;
