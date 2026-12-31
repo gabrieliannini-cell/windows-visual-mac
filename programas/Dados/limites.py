@@ -251,6 +251,7 @@ def main():
 
     # Instância única: o mutex some quando o processo termina. No Linux, o systemd garante isso.
     if WINDOWS:
+        k32.SetProcessShutdownParameters(0x100, 0)  # fecha por último: um reinício cancelado no meio não derruba o script
         k32.CreateMutexW(None, False, NOME_MUTEX)
         if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
             print("já existe uma instância em execução")

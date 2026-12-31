@@ -156,8 +156,10 @@ static class Bol
     static readonly Color[] Cols = { Color.FromArgb(255, 95, 87), Color.FromArgb(254, 188, 46), Color.FromArgb(40, 200, 64) };
     static readonly Color Gray = Color.FromArgb(201, 201, 203);
 
+    [DllImport("kernel32.dll")] static extern bool SetProcessShutdownParameters(uint nivel, uint f);
     static int Main(string[] a)
     {
+        SetProcessShutdownParameters(0x100, 0); // o Windows fecha os programas por ordem de nivel: por ultimo (0x100), um reinicio cancelado no meio nao chega aqui
         if (Array.IndexOf(a, "--sair") >= 0)
         {
             try { using (EventWaitHandle ev = EventWaitHandle.OpenExisting(EvName)) ev.Set(); return 0; }

@@ -915,12 +915,15 @@ static class Iniciar
         SetTimer(IntPtr.Zero, IntPtr.Zero, 60000, IntPtr.Zero); // o Windows descarta em silencio ganchos lentos: renova
         MSG m;
         while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0)
-            if (m.Mensagem == 0x0113 && (!est.Desce || (GetAsyncKeyState(0x5B) >= 0 && GetAsyncKeyState(0x5C) >= 0))) // Win+L perde o soltar
+            if (!saindo && m.Mensagem == 0x0113 && (!est.Desce || (GetAsyncKeyState(0x5B) >= 0 && GetAsyncKeyState(0x5C) >= 0))) // Win+L perde o soltar
             {
                 UnhookWindowsHookEx(gancho);
                 gancho = SetWindowsHookEx(13, proc, GetModuleHandle(null), 0);
             }
     }
+
+    static volatile bool saindo;
+    public static void SoltaGancho() { saindo = true; if (gancho != IntPtr.Zero) UnhookWindowsHookEx(gancho); }
 
     // Nao guarda nem registra teclas. Nunca engole nada.
     static IntPtr Filtro(int n, IntPtr w, IntPtr l)
