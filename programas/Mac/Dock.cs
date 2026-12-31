@@ -847,6 +847,17 @@ static class Dock
         catch (Exception e) { Mac.Log("lnk " + lnk + ": " + e.Message); return ""; }
     }
 
+    // Argumentos de um .lnk; com 'novo', grava.
+    internal static string ArgsLnk(string arq, string novo = null)
+    {
+        object sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        object sc = Com(sh, "CreateShortcut", BindingFlags.InvokeMethod, arq);
+        if (novo != null) { Com(sc, "Arguments", BindingFlags.SetProperty, novo); Com(sc, "Save", BindingFlags.InvokeMethod); }
+        string r = (string)Com(sc, "Arguments", BindingFlags.GetProperty) ?? "";
+        Marshal.ReleaseComObject(sc); Marshal.ReleaseComObject(sh);
+        return r;
+    }
+
     internal static void CriaLnk(string arq, string alvo)
     {
         object sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));

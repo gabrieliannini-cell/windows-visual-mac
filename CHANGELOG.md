@@ -5,6 +5,13 @@
 - Versão para Ubuntu 24.04 ou mais novo, com GNOME, em `linux/`: instalador com `--simular` e `--desfazer`, dock, bolinhas, widgets e efeito gênio ([guia](docs/linux.md)).
 - `limites.py`, `sincronizar.py` e `sons_mac.py` rodam também no Linux. No Windows, nada muda.
 
+## 3.4.0 - 2026-12-31
+
+- Ajustes do Visual Mac: opção para desligar a transparência das janelas, mudar a força e escolher os apps, sem reiniciar.
+- Ajustes: cada widget liga e desliga separado, a barra de tarefas do Windows pode ficar visível, e as Bolinhas, os Gestos e o Som de teclas ganharam controles.
+- Se o computador desligar de repente com a barra do Windows escondida, ela é devolvida na próxima abertura quando a opção de esconder está desligada.
+- Bolinhas: nas janelas translúcidas não aparece mais um retângulo em volta delas. No Explorador e no Bloco de Notas, os botões do Windows ficam escondidos enquanto as Bolinhas estão abertas; na Calculadora e em outros apps da Loja, elas ficam em cima dos botões, um pouco maiores e mais espaçadas.
+
 ## 3.3.0 - 2026-12-31
 
 - Janelas levemente translúcidas nos apps do Windows: Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações. Voltam ao normal quando o Visual Mac fecha, mesmo se ele cair. Ainda não há opção para desligar.

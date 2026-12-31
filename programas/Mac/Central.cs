@@ -874,7 +874,7 @@ static class Central
     }
 
     // Slider com a porcentagem ao lado.
-    static FrameworkElement Controlado(int valor, string nome, Action<int> mudou)
+    internal static FrameworkElement Controlado(int valor, string nome, Action<int> mudou)
     {
         TextBlock pct = Txt(valor + "%", 11, FontWeights.Normal, 0.7);
         pct.MinWidth = 34; pct.TextAlignment = TextAlignment.Right; pct.VerticalAlignment = VerticalAlignment.Center; pct.Margin = new Thickness(8, 0, 0, 0);

@@ -136,6 +136,7 @@ static class Bol
     {
         public IntPtr H, T; public Rectangle Area; public RECT Win; public float S = 1; public Color Bg; public bool Max;
         public bool Focus, Hover, Shown; public int Press = -1; public string Key = "";
+        public bool Loja; // app da Loja translucido: as bolinhas ficam em cima dos botoes nativos
         public bool[] Has = { true, true, true }; // slots: vermelho, amarelo, verde
     }
 
@@ -227,6 +228,7 @@ static class Bol
         {
             if (ev == 0x8004) { if (h == GetDesktopWindow()) FixZ(); return; } // ordem Z de topo mudou (vem com OBJID_CLIENT)
             if (idO != 0) return;
+            if (ev == 0x8001) semBotoes.Remove(h);
             if (ev == 0x17 && prontas.ContainsKey(h)) { Volta(h); return; }
             if (ev == 0x8001 && prontas.ContainsKey(h)) { Estado x; prontas.TryRemove(h, out x); Gpu.Envia(delegate { Gpu.Esquece(h); }); }
             Ov o;
@@ -328,7 +330,7 @@ static class Bol
                         voltando.Clear(); Refresh();
                     }
                     else if (w == (IntPtr)6) { if (RegisterHotKey(mainW, 1, 0x4008, 'D')) KillTimer(h, w); }
-                    else if (w == (IntPtr)4) { KillTimer(h, w); Refresh(); }
+                    else if (w == (IntPtr)4 || w == (IntPtr)7) { KillTimer(h, w); Refresh(); }
                     else if (w == (IntPtr)3) { KillTimer(h, w); bgCache.Clear(); Refresh(); }
                     return IntPtr.Zero;
                 }
@@ -380,6 +382,7 @@ static class Bol
     {
         foreach (IntPtr hk in hooks) UnhookWinEvent(hk);
         foreach (IntPtr t in new List<IntPtr>(prontas.Keys)) Revelar(t);
+        foreach (IntPtr t in new List<IntPtr>(semBotoes.Keys)) DevolveBotoes(t);
         if (mesaW != IntPtr.Zero) DestroyWindow(mesaW);
         foreach (Ov o in ovs.Values) DestroyWindow(o.H);
         ovs.Clear();
@@ -435,6 +438,19 @@ static class Bol
         t.H = h; t.Pid = pid; t.Cls = cls; t.Win = wr; t.Max = IsZoomed(h);
         t.Dpi = DpiMon(h); // do monitor: vale tambem para programas sem suporte a DPI
         if (ok) t.Exe = exe;
+        SemBotoes sb;
+        if (semBotoes.TryGetValue(h, out sb))
+        {
+            if (!Vidro(h)) DevolveBotoes(h); // o Visual Mac fechou ou devolveu a opacidade
+            else
+            {
+                if ((style & WS_SYSMENU) != 0) EscondeBotoes(h); // o programa refez a propria barra
+                float k = t.Dpi / (float)sb.Dpi;
+                t.Area = AreaVidro(h, wrc, t.Max, (int)(sb.W * k), wrc.Top + (int)(sb.Base * k) - Visivel(h, wrc, t.Max).Top);
+                t.Has = sb.Has; t.Metodo = t.Area.Width < 40 || t.Area.Height < 12 ? "nenhum" : "VIDRO";
+                return t;
+            }
+        }
         if (!ok || elev) { t.Skip = ok ? "elevado" : "processo inacessivel"; return t; }
 
         Rectangle area;
@@ -464,6 +480,52 @@ static class Bol
         if (area.Width < 40 || area.Height < 12) { t.Metodo = "nenhum"; return hasCap ? t : null; }
         t.Area = area;
         return t;
+    }
+
+    // ---- Janelas translucidas ----
+    // O Visual Mac deixa algumas janelas translucidas. Nelas um remendo opaco aparece como um retangulo,
+    // entao os botoes nativos sao escondidos (sem WS_SYSMENU) e a overlay desenha so as bolinhas.
+
+    sealed class SemBotoes { public int W, Base; public uint Dpi; public bool[] Has; }
+    static readonly Dictionary<IntPtr, SemBotoes> semBotoes = new Dictionary<IntPtr, SemBotoes>();
+    static readonly HashSet<IntPtr> semVidro = new HashSet<IntPtr>(); // nao aceitaram perder os botoes: seguem com o remendo
+    const string MarcaBotoes = "Bolinhas.SemBotoes"; // fica na janela: se este processo cair, a proxima partida devolve
+
+    static bool Vidro(IntPtr h) { return GetProp(h, "VisualMacOpacidade") != IntPtr.Zero; } // marca posta pelo Mac.exe
+
+    static bool EscondeBotoes(IntPtr h)
+    {
+        if (IsHungAppWindow(h) || !SetProp(h, MarcaBotoes, (IntPtr)1)) return false;
+        SetWindowLong(h, GWL_STYLE, GetWindowLong(h, GWL_STYLE) & ~WS_SYSMENU);
+        if ((GetWindowLong(h, GWL_STYLE) & WS_SYSMENU) != 0) { RemoveProp(h, MarcaBotoes); return false; }
+        SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x4037 /*ASYNC|FRAMECHANGED|NOACTIVATE|NOZORDER|NOMOVE|NOSIZE*/);
+        return true;
+    }
+
+    static void DevolveBotoes(IntPtr h)
+    {
+        semBotoes.Remove(h); bgCache.Remove(h);
+        if (!IsWindow(h)) return;
+        SetWindowLong(h, GWL_STYLE, GetWindowLong(h, GWL_STYLE) | WS_SYSMENU);
+        SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x4037);
+        RemoveProp(h, MarcaBotoes);
+    }
+
+    // Sem os botoes o Windows nao informa mais a faixa: vale a medida de antes, presa ao canto superior direito visivel.
+    static Rectangle Visivel(IntPtr h, Rectangle wrc, bool max)
+    {
+        RECT er;
+        Rectangle v = DwmGetRect(h, 9, out er, 16) == 0 ? Rectangle.FromLTRB(er.L, er.T, er.R, er.B) : wrc;
+        MONITORINFO mi = new MONITORINFO();
+        mi.cb = Marshal.SizeOf(typeof(MONITORINFO));
+        if (max && GetMonitorInfo(MonitorFromWindow(h, 2), ref mi)) v.Intersect(Rectangle.FromLTRB(mi.rcW.L, mi.rcW.T, mi.rcW.R, mi.rcW.B));
+        return v;
+    }
+
+    static Rectangle AreaVidro(IntPtr h, Rectangle wrc, bool max, int larg, int alt)
+    {
+        Rectangle v = Visivel(h, wrc, max);
+        return Rectangle.Intersect(v, new Rectangle(v.Right - larg, v.Top, larg, alt));
     }
 
     static bool ocupado; // a ultima janela descrita estourou o tempo de resposta
@@ -655,7 +717,7 @@ static class Bol
 
     static string Chave(Ov o)
     {
-        return o.Area + "|" + o.Focus + "|" + o.Bg.ToArgb() + "|" + o.S + "|" + o.Max + "|" + o.Has[0] + o.Has[1] + o.Has[2];
+        return o.Area + "|" + o.Focus + "|" + o.Bg.ToArgb() + "|" + o.S + "|" + o.Max + "|" + o.Has[0] + o.Has[1] + o.Has[2] + o.Loja;
     }
 
     static void Refresh()
@@ -682,11 +744,21 @@ static class Bol
                 o.Bg = DwmGetInt(t.H, 20, out escuro, 4) == 0 && escuro != 0 ? Color.FromArgb(32, 32, 32) : Color.FromArgb(243, 243, 243);
                 ovs[t.H] = o;
                 SetTimer(mainW, (IntPtr)3, 250, IntPtr.Zero); // a janela nova pode ainda nao ter pintado a barra
+                SetTimer(mainW, (IntPtr)7, 900, IntPtr.Zero); // nem ter recebido a transparencia do Visual Mac
             }
             o.Area = t.Area; o.Win = t.Win; o.Max = t.Max;
             o.S = t.Dpi / 96f;
             Color bg;
-            if (bgCache.TryGetValue(t.H, out bg)) o.Bg = bg;
+            o.Loja = t.Cls == "ApplicationFrameWindow" && t.Has[1] && t.Has[2] && Vidro(t.H);
+            if (o.Loja) // ele desenha os proprios botoes e nao da para esconder: 3 de 46x32, presos ao canto
+                o.Area = AreaVidro(t.H, Rectangle.FromLTRB(t.Win.L, t.Win.T, t.Win.R, t.Win.B), t.Max, (int)(138 * o.S), (int)(32 * o.S));
+            else if (t.Metodo != "VIDRO" && Vidro(t.H) && !prontas.ContainsKey(t.H) && !semVidro.Contains(t.H))
+            {
+                if (EscondeBotoes(t.H)) { semBotoes[t.H] = new SemBotoes { W = t.Area.Width, Base = t.Area.Bottom - t.Win.T, Dpi = t.Dpi, Has = t.Has }; t.Metodo = "VIDRO"; }
+                else if (!IsHungAppWindow(t.H)) semVidro.Add(t.H);
+            }
+            if (t.Metodo == "VIDRO" || o.Loja) o.Bg = Color.FromArgb(1, 0, 0, 0); // invisivel, mas ainda recebe o mouse
+            else if (bgCache.TryGetValue(t.H, out bg)) o.Bg = bg;
             else if (ReadBg(o, out bg)) { o.Bg = bg; bgCache[t.H] = bg; }
             o.Focus = t.H == fg;
             o.Has = t.Has;
@@ -762,6 +834,7 @@ static class Bol
         float y0 = (o.Area.Height - d) / 2f;
         cx = x0 + i * (d + gap) + d / 2;
         cy = y0 + d / 2;
+        if (o.Loja) { d = 15 * s; cx = o.Area.Width - (115 - 46 * i) * s; if (o.Max) cy -= 1.2f * s; } // 15: cobre o desenho do botao nativo
     }
 
     static void Paint(Graphics g, Ov o, int w, int h)
@@ -817,7 +890,7 @@ static class Bol
             float cx, cy, d;
             Geo(o, i, out cx, out cy, out d);
             double dist =Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-            if (dist <= 10 * o.S && dist < bd) { bd = dist; best = i; } // circulo (6 px) + 4 px
+            if (dist <= d / 2 + 4 * o.S && dist < bd) { bd = dist; best = i; } // circulo + 4 px
         }
         return best;
     }
@@ -1044,6 +1117,7 @@ static class Bol
         EnumWindows(delegate(IntPtr h, IntPtr l)
         {
             int m = (int)GetProp(h, Marca);
+            if (GetProp(h, MarcaBotoes) != IntPtr.Zero) DevolveBotoes(h);
             if (m != 0) { prontas[h] = new Estado { Era = m == 2, Alfa = 255, F = 2 }; Revelar(h); }
             return true;
         }, IntPtr.Zero);
@@ -1076,7 +1150,7 @@ static class Bol
         int feito = 0;
         Action uma = delegate { if (Interlocked.Exchange(ref feito, 1) == 0) acao(); };
         Timer limite = new Timer(delegate { uma(); }, null, 400, Timeout.Infinite); // captura lenta nao segura o clique
-        Ov c = new Ov { T = t, Area = o.Area, S = o.S, Bg = o.Bg, Focus = o.Focus, Max = o.Max, Has = o.Has };
+        Ov c = new Ov { T = t, Area = o.Area, S = o.S, Bg = o.Bg, Loja = o.Loja, Focus = o.Focus, Max = o.Max, Has = o.Has };
         Gpu.Envia(delegate
         {
             try { Gpu.Ida(c, fechar, uma, delegate { return feito != 0; }); }

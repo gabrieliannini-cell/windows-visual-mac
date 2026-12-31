@@ -65,6 +65,12 @@ Para a tecla Windows voltar a abrir o menu do Windows, desligue em Ajustes > Men
 
 Botão direito no ícone Iniciar ou numa faixa vazia do dock > **Ajustes do Visual Mac…**, ou `Mac.exe --ajustes`. Reúne o que antes só mudava nos arquivos de texto. Quando for preciso reiniciar o programa, aparece um botão para isso.
 
+- **Geral**: abrir com o Windows e esconder a barra de tarefas do Windows.
+- **Janelas**: transparência ligada ou não, a força dela e em quais apps.
+- **Widgets**: cada um separado, e o botão que devolve todos ao canto de origem.
+- **Barra**, **Dock**, **Ícones**, **Fundo** e **Menu Iniciar**.
+- **Programas**: liga e desliga as Bolinhas, os Gestos e o Som de teclas, com as opções de cada um. Só aparecem os instalados.
+
 ## Barra
 
 Sem configuração, mostra só a bateria e o botão da central de ajustes. Escolha outros itens em `barra.txt` (veja abaixo).
@@ -113,7 +119,7 @@ Para o vídeo do Congresso Nacional usado nas imagens, veja [fundo.md](fundo.md)
 
 ## Janelas translúcidas
 
-Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações ficam levemente translúcidos, com o texto junto. Voltam ao normal quando o programa fecha. Ainda não há opção para desligar.
+Explorador de Arquivos, Calculadora, Bloco de Notas, Relógio, Loja e Configurações ficam levemente translúcidos, com o texto junto. Voltam ao normal quando o programa fecha. Em **Ajustes > Janelas** dá para desligar, mudar a força e escolher os apps; vale na hora.
 
 ## Arquivos de configuração
 
@@ -124,7 +130,7 @@ Todos ficam em `%LOCALAPPDATA%\VisualMac`. Depois de editar `barra.txt`, `dock.t
 | `barra.txt` | Itens da barra, uma palavra por linha |
 | `dock.txt` | Programas fixados no dock |
 | `iniciar.txt` | Fixados do menu Iniciar (`nome=alvo`); `tecla=nao` desliga a tecla Windows |
-| `ajustes.txt` | `widgets=nao` esconde os widgets |
+| `ajustes.txt` | O que foi mudado em Geral, Janelas e Widgets, por exemplo `transparencia=nao`, `transparencia-nivel=40`, `widget-consumo=nao` ou `esconder-barra=nao` |
 | `icones\icones.txt` | Ícones trocados |
 | `fundo.txt` | Caminho do vídeo de fundo |
 | `agenda.txt`, `calendario.txt`, `limites.txt`, `consumo.txt` | Visão da agenda e posição dos widgets (o programa grava sozinho) |
