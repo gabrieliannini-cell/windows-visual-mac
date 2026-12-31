@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -10,6 +11,8 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Threading;
+using Microsoft.Win32;
 
 // Ajustes do Visual Mac: janela com lateral, no vidro da Central. Cada controle grava so o arquivo dele e preserva o resto.
 static class Ajustes
@@ -28,19 +31,26 @@ static class Ajustes
     static readonly Secao[] Secoes =
     {
         new Secao { Id = "geral", Pt = "Geral", En = "General", Icone = "engrenagem", Cor = Color.FromRgb(0x8E, 0x8E, 0x93) },
+        new Secao { Id = "janelas", Pt = "Janelas", En = "Windows", Icone = "contraste", Cor = Color.FromRgb(0x0A, 0x84, 0xFF) },
+        new Secao { Id = "widgets", Pt = "Widgets", En = "Widgets", Icone = "bateria", Cor = Color.FromRgb(0x00, 0xC7, 0xBE) },
         new Secao { Id = "barra", Pt = "Barra", En = "Menu bar", Icone = "bandeja", Cor = Color.FromRgb(0x5E, 0x5C, 0xE6) },
         new Secao { Id = "dock", Pt = "Dock", En = "Dock", Icone = "dock", Cor = Color.FromRgb(0x32, 0xAD, 0xE6) },
         new Secao { Id = "icones", Pt = "\u00CDcones", En = "Icons", Icone = "grade", Cor = Color.FromRgb(0xFF, 0x9F, 0x0A) },
         new Secao { Id = "fundo", Pt = "Fundo", En = "Wallpaper", Icone = "video", Cor = Color.FromRgb(0xBF, 0x5A, 0xF2) },
         new Secao { Id = "iniciar", Pt = "Menu Iniciar", En = "Start menu", Icone = "lista", Cor = Color.FromRgb(0x30, 0xD1, 0x58) },
+        new Secao { Id = "extras", Pt = "Programas", En = "Add-ons", Icone = "play", Cor = Color.FromRgb(0xFF, 0x45, 0x3A) },
         new Secao { Id = "sobre", Pt = "Sobre", En = "About", Icone = "info", Cor = Color.FromRgb(0xFF, 0x37, 0x5F) }
     };
 
     // Dados da tela: lidos dos arquivos, ou falsos na prova.
     sealed class Dk { public string Alvo, Nome; public ImageSource Icone; }
+    sealed class Extra { public string Id, Lnk, Args; public bool Ligado; }
     sealed class Est
     {
-        public bool Inicio, Widgets, Embutidos, Tecla;
+        public bool Inicio, Widgets, Embutidos, Tecla, Esconde, Transp;
+        public int Nivel, Volume;
+        public HashSet<string> Nao = new HashSet<string>(); // chaves desligadas em ajustes.txt
+        public List<Extra> Extras = new List<Extra>();
         public string Video;
         public List<string> Itens = new List<string>();
         public List<Dk> Dock = new List<Dk>();
@@ -77,6 +87,13 @@ static class Ajustes
     }
 
     static bool LigadoEm(string arq, string chave) { return Valor(arq, chave) != "nao"; }
+
+    // Forca da transparencia, 0 a 100.
+    public static int Nivel()
+    {
+        int n;
+        return int.TryParse(Valor(Arq("ajustes.txt"), "transparencia-nivel"), out n) ? Math.Max(0, Math.Min(100, n)) : Win.NivelPadrao;
+    }
 
     // Liga/desliga em ajustes.txt (ex.: "widgets=nao"). Usado pelo Mac.exe na partida.
     public static bool Ligado(string chave) { return LigadoEm(Arq("ajustes.txt"), chave); }
@@ -132,6 +149,109 @@ static class Ajustes
 
     static bool Marca(bool ok) { if (ok) precisaReiniciar = true; return ok; }
 
+    // ---- programas companheiros (Bolinhas, Gestos, SomTeclas) ----
+
+    static readonly string[] IdsExtras = { "Bolinhas", "Gestos", "SomTeclas" };
+    static readonly string[] ChavesWidgets = { "widget-calendario", "widget-limites", "widget-consumo" };
+
+    // O instalador usa "Visual Mac - X.lnk"; quem instalou a mao, "X.lnk". null = nao instalado.
+    static string LnkExtra(string id)
+    {
+        string p = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+        foreach (string n in new[] { "Visual Mac - " + id + ".lnk", id + ".lnk" }) if (File.Exists(Path.Combine(p, n))) return Path.Combine(p, n);
+        return null;
+    }
+
+    // Mesma chave que o Gerenciador de Tarefas usa para desligar um item da inicializacao: o atalho fica.
+    const string Aprovados = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
+    static bool NoInicio(string lnk)
+    {
+        using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Aprovados))
+        {
+            byte[] v = k == null ? null : k.GetValue(Path.GetFileName(lnk)) as byte[];
+            return v == null || v.Length == 0 || (v[0] & 1) == 0;
+        }
+    }
+
+    static void PoeNoInicio(string lnk, bool on)
+    {
+        byte[] v = new byte[12];
+        v[0] = (byte)(on ? 2 : 3);
+        if (!on) BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()).CopyTo(v, 4);
+        using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Aprovados)) k.SetValue(Path.GetFileName(lnk), v, RegistryValueKind.Binary);
+    }
+
+    static bool Rodando(string id)
+    {
+        Process[] l = Process.GetProcessesByName(id);
+        foreach (Process p in l) p.Dispose();
+        return l.Length > 0;
+    }
+
+    static void FechaExtra(Extra x)
+    {
+        if (!Rodando(x.Id)) return;
+        using (Process p = Process.Start(new ProcessStartInfo(Dock.ExeDe(x.Lnk), "--sair") { UseShellExecute = false, CreateNoWindow = true })) p.WaitForExit(2000);
+        for (int i = 0; i < 20 && Rodando(x.Id); i++) System.Threading.Thread.Sleep(100);
+        if (Rodando(x.Id)) throw new TimeoutException(x.Id + " nao fechou");
+    }
+
+    // Direto no exe: logo depois de gravar o .lnk, o shell ainda abre com os argumentos antigos.
+    static void AbreExtra(Extra x) { Mac.Abre(Dock.ExeDe(x.Lnk), x.Args); }
+
+    static Func<bool, bool> LigaExtra(Extra x)
+    {
+        return delegate(bool on)
+        {
+            return Tenta(delegate
+            {
+                PoeNoInicio(x.Lnk, on);
+                if (!on) FechaExtra(x); else if (!Rodando(x.Id)) AbreExtra(x);
+            });
+        };
+    }
+
+    // Poe ou tira uma opcao dos argumentos, sem mexer nas outras.
+    static string ComOpcao(string args, string opcao, bool on)
+    {
+        List<string> l = new List<string>(args.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+        l.RemoveAll(delegate(string s) { return s == opcao; });
+        if (on) l.Add(opcao);
+        return string.Join(" ", l.ToArray());
+    }
+
+    static bool TemOpcao(string args, string opcao) { return Array.IndexOf(args.Split(' '), opcao) >= 0; }
+
+    // Opcao do Bolinhas: fica no atalho. Se estiver aberto, fecha e abre de novo.
+    static Func<bool, bool> OpcaoExtra(Extra x, string opcao)
+    {
+        return delegate(bool on)
+        {
+            return Tenta(delegate
+            {
+                x.Args = Dock.ArgsLnk(x.Lnk, ComOpcao(Dock.ArgsLnk(x.Lnk), opcao, on));
+                if (Rodando(x.Id)) { FechaExtra(x); AbreExtra(x); }
+            });
+        };
+    }
+
+    static int LeVolume(string exe)
+    {
+        int n;
+        return int.TryParse(Valor(Path.Combine(Path.GetDirectoryName(exe), "config.txt"), "volume"), out n) ? Math.Max(0, Math.Min(100, n)) : 25; // 25 = padrao do SomTeclas
+    }
+
+    // Controle deslizante: 'ja' roda a cada passo; 'grava', 300 ms depois do ultimo.
+    static FrameworkElement Deslize(int valor, string nome, Action<int> ja, Action<int> grava)
+    {
+        int ultimo = valor;
+        DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        t.Tick += delegate { t.Stop(); Tenta(delegate { grava(ultimo); }); };
+        FrameworkElement f = Central.Controlado(valor, nome, delegate(int v) { ultimo = v; if (ja != null) ja(v); t.Stop(); t.Start(); });
+        f.Width = 200;
+        return f;
+    }
+
     // Estado de fato, lido dos arquivos.
     static Est Le()
     {
@@ -139,6 +259,17 @@ static class Ajustes
         e.Inicio = File.Exists(LnkInicio(Environment.GetFolderPath(Environment.SpecialFolder.Startup)));
         e.Widgets = Ligado("widgets");
         e.Tecla = LigadoEm(Arq("iniciar.txt"), "tecla");
+        e.Esconde = Ligado("esconder-barra"); e.Transp = Ligado("transparencia"); e.Nivel = Nivel();
+        foreach (string k in ChavesWidgets) if (!Ligado(k)) e.Nao.Add(k);
+        foreach (string k in Win.AppsTranslucidos) if (!Ligado("transparencia-" + k)) e.Nao.Add("transparencia-" + k);
+        foreach (string id in IdsExtras)
+            Tenta(delegate
+            {
+                string lnk = LnkExtra(id);
+                if (lnk == null) return;
+                e.Extras.Add(new Extra { Id = id, Lnk = lnk, Args = Dock.ArgsLnk(lnk), Ligado = NoInicio(lnk) && Rodando(id) });
+                if (id == "SomTeclas") e.Volume = LeVolume(Dock.ExeDe(lnk));
+            });
         e.Embutidos = LigadoEm(ArqIcones(), "embutidos");
         e.Itens = Barra.LeItens(Linhas(Arq("barra.txt")));
         string[] fl = Linhas(Arq("fundo.txt"));
@@ -150,7 +281,9 @@ static class Ajustes
     // Dados ficticios para a prova: nada real sai nas imagens.
     static Est Falso()
     {
-        Est e = new Est { Inicio = true, Widgets = true, Embutidos = true, Tecla = true, Video = "Praia de exemplo.mp4" };
+        Est e = new Est { Inicio = true, Widgets = true, Embutidos = true, Tecla = true, Esconde = true, Transp = true, Nivel = Win.NivelPadrao, Volume = 25, Video = "Praia de exemplo.mp4" };
+        e.Nao.Add("transparencia-notas");
+        foreach (string id in IdsExtras) e.Extras.Add(new Extra { Id = id, Lnk = "", Args = "--menu-desktop", Ligado = true });
         e.Itens.AddRange(new[] { "nome", "rede", "bateria", "central", "data" });
         e.Dock.Add(new Dk { Alvo = "exemplo-a", Nome = "Editor Exemplo" });
         e.Dock.Add(new Dk { Alvo = "exemplo-b", Nome = "Navegador Exemplo" });
@@ -305,6 +438,35 @@ static class Ajustes
         };
     }
 
+    // Vale na hora, sem reiniciar.
+    static Func<bool, bool> ChaveTransp(string chave)
+    {
+        return delegate(bool on)
+        {
+            if (!Edita(Arq("ajustes.txt"), delegate(List<string> l) { return PonChave(l, chave, on ? null : "nao"); }, null)) return false;
+            Win.RefazTranslucidas();
+            return true;
+        };
+    }
+
+    static Border FilaChave(Est e, string chave, string titulo, string sub, Func<bool, bool> aplica)
+    {
+        return Fila(titulo, sub, Interruptor(!e.Nao.Contains(chave), titulo, aplica));
+    }
+
+    static string RotuloApp(string k)
+    {
+        switch (k)
+        {
+            case "explorador": return T("Explorador de Arquivos", "File Explorer");
+            case "calculadora": return T("Calculadora", "Calculator");
+            case "notas": return T("Bloco de Notas", "Notepad");
+            case "relogio": return T("Rel\u00F3gio", "Clock");
+            case "loja": return T("Microsoft Store", "Microsoft Store");
+            default: return T("Configura\u00E7\u00F5es", "Settings");
+        }
+    }
+
     static Func<bool, bool> Item(string item)
     {
         return delegate(bool on)
@@ -354,8 +516,61 @@ static class Ajustes
             b.Add(Lista(
                 Fila(T("Abrir junto com o Windows", "Open at sign-in"), T("Inicia o Visual Mac quando voc\u00EA entra no Windows", "Starts Visual Mac when you sign in to Windows"),
                     Interruptor(e.Inicio, T("Abrir junto com o Windows", "Open at sign-in"), Inicializar())),
-                Fila(T("Widgets na \u00E1rea de trabalho", "Desktop widgets"), T("Calend\u00E1rio, limites do Claude e consumo", "Calendar, Claude limits and usage"),
-                    Interruptor(e.Widgets, T("Widgets na \u00E1rea de trabalho", "Desktop widgets"), Chave(Arq("ajustes.txt"), "widgets")))));
+                Fila(T("Esconder a barra de tarefas do Windows", "Hide the Windows taskbar"), T("Desligado, ela aparece junto com o dock", "Off: it shows along with the dock"),
+                    Interruptor(e.Esconde, T("Esconder a barra de tarefas do Windows", "Hide the Windows taskbar"), Chave(Arq("ajustes.txt"), "esconder-barra")))));
+        }
+        else if (secao == "janelas")
+        {
+            string liga = T("Janelas transl\u00FAcidas", "See-through windows"), forca = T("For\u00E7a da transpar\u00EAncia", "Transparency level");
+            b.Add(Cabeca(T("Janelas", "Windows"), T("Transpar\u00EAncia nos apps do Windows, com o texto junto", "Transparency in Windows apps, text included")));
+            b.Add(Lista(
+                Fila(liga, T("Desligado, todas voltam ao normal na hora", "Off: all go back to normal right away"), Interruptor(e.Transp, liga, ChaveTransp("transparencia"))),
+                Fila(forca, null, Deslize(e.Nivel, forca, Win.MudaNivel, delegate(int v)
+                {
+                    Edita(Arq("ajustes.txt"), delegate(List<string> l) { return PonChave(l, "transparencia-nivel", v.ToString(CultureInfo.InvariantCulture)); }, null);
+                    Win.MudaNivel(v); // um app ligado nesse meio tempo releu o nivel antigo
+                }))));
+            List<UIElement> linhas = new List<UIElement>();
+            foreach (string k in Win.AppsTranslucidos) linhas.Add(FilaChave(e, "transparencia-" + k, RotuloApp(k), null, ChaveTransp("transparencia-" + k)));
+            b.Add(Lista(linhas.ToArray()));
+        }
+        else if (secao == "widgets")
+        {
+            string todos = T("Widgets na \u00E1rea de trabalho", "Desktop widgets"), repor = T("Voltar ao lugar", "Reset");
+            b.Add(Cabeca("Widgets", T("O que aparece na \u00E1rea de trabalho, atr\u00E1s das janelas", "What shows on the desktop, behind the windows")));
+            b.Add(Lista(Fila(todos, T("Desligado, esconde todos", "Off: hides all of them"), Interruptor(e.Widgets, todos, Chave(Arq("ajustes.txt"), "widgets")))));
+            b.Add(Lista(
+                FilaChave(e, "widget-calendario", T("Calend\u00E1rio", "Calendar"), T("Hora, m\u00EAs e pr\u00F3ximos eventos; um clique abre a agenda", "Time, month and next events; a click opens the agenda"), Chave(Arq("ajustes.txt"), "widget-calendario")),
+                FilaChave(e, "widget-limites", T("Limites do Claude", "Claude limits"), null, Chave(Arq("ajustes.txt"), "widget-limites")),
+                FilaChave(e, "widget-consumo", T("Consumo", "Usage"), T("CPU, GPU, mem\u00F3ria e temperatura", "CPU, GPU, memory and temperature"), Chave(Arq("ajustes.txt"), "widget-consumo"))));
+            b.Add(Lista(Fila(T("Posi\u00E7\u00E3o dos widgets", "Widget positions"), T("Volta cada um ao canto de origem", "Puts each one back in its original corner"), Pilula(repor, delegate
+            {
+                Marca(Tenta(delegate { foreach (string n in new[] { "calendario", "limites", "consumo" }) File.Delete(Arq(n + ".txt")); }));
+                Redesenha(repor);
+            }, ""))));
+        }
+        else if (secao == "extras")
+        {
+            b.Add(Cabeca(T("Programas", "Add-ons"), T("Abrem junto com o Windows; desligar tamb\u00E9m fecha na hora", "They open at sign-in; turning one off also closes it now")));
+            if (e.Extras.Count == 0) b.Add(Lista(Fila(T("Nenhum instalado", "None installed"), T("O INSTALAR.cmd do projeto instala cada um", "The project's INSTALAR.cmd installs each one"), null)));
+            foreach (Extra y in e.Extras)
+            {
+                Extra x = y;
+                string nome = x.Id == "Bolinhas" ? T("Bolinhas nas janelas", "Window buttons") : x.Id == "Gestos" ? T("Gestos no touchpad", "Touchpad gestures") : T("Som de teclas", "Typing sounds");
+                List<UIElement> linhas = new List<UIElement> { Fila(nome, null, Interruptor(x.Ligado, nome, LigaExtra(x))) };
+                if (x.Id == "Bolinhas")
+                {
+                    string anim = T("Animar sempre", "Always animate"), menu = T("Bot\u00E3o direito na \u00E1rea de trabalho", "Desktop right-click menu");
+                    linhas.Add(Fila(anim, T("Mesmo com os efeitos de anima\u00E7\u00E3o do Windows desligados", "Even with Windows animation effects off"), Interruptor(TemOpcao(x.Args, "--animar"), anim, OpcaoExtra(x, "--animar"))));
+                    linhas.Add(Fila(menu, T("Desligado, o menu do Windows n\u00E3o abre ali", "Off: the Windows menu does not open there"), Interruptor(TemOpcao(x.Args, "--menu-desktop"), menu, OpcaoExtra(x, "--menu-desktop"))));
+                }
+                if (x.Id == "SomTeclas")
+                    linhas.Add(Fila(T("Volume das teclas", "Typing volume"), null, Deslize(e.Volume, T("Volume das teclas", "Typing volume"), null, delegate(int v)
+                    {
+                        Process.Start(new ProcessStartInfo(Dock.ExeDe(x.Lnk), "--volume " + v) { UseShellExecute = false, CreateNoWindow = true }).Dispose();
+                    })));
+                b.Add(Lista(linhas.ToArray()));
+            }
         }
         else if (secao == "barra")
         {
@@ -591,10 +806,15 @@ static class Ajustes
             List<string> re = Dock.Reordena(new List<string> { "# dock", "a.exe", "b.exe" }, "b.exe", "a.exe");
             Mac.Confere(string.Join("|", re) == "# dock|b.exe|a.exe", "dock: subir troca de lugar");
 
+            Mac.Confere(ComOpcao("--animar --menu-desktop", "--animar", false) == "--menu-desktop" && ComOpcao("--menu-desktop", "--animar", true) == "--menu-desktop --animar" && ComOpcao("--animar", "--animar", true) == "--animar", "opcao do atalho: poe e tira sem mexer nas outras");
+            Mac.Confere(Win.Alfa(0) == 255 && Win.Alfa(Win.NivelPadrao) == 210 && Win.Alfa(100) == 100 && Win.Alfa(999) == 100, "transparencia: nivel vira opacidade, com piso legivel");
+
             string pi = Path.Combine(tmp, "Inicializar");
             Directory.CreateDirectory(pi);
             Atalho(pi, true);
             Mac.Confere(File.Exists(LnkInicio(pi)), "atalho de inicio: cria");
+            Dock.ArgsLnk(LnkInicio(pi), "--um --dois");
+            Mac.Confere(Dock.ArgsLnk(LnkInicio(pi)) == "--um --dois", "atalho: grava e le os argumentos");
             Atalho(pi, false);
             Mac.Confere(!File.Exists(LnkInicio(pi)), "atalho de inicio: apaga so o seu");
         }
@@ -605,6 +825,9 @@ static class Ajustes
     {
         Est e = Falso();
         Pinta(pasta, "geral", "ajustes-geral.png", false, e);
+        Pinta(pasta, "janelas", "ajustes-janelas.png", false, e);
+        Pinta(pasta, "widgets", "ajustes-widgets.png", true, e);
+        Pinta(pasta, "extras", "ajustes-extras.png", false, e);
         Pinta(pasta, "barra", "ajustes-barra.png", true, e);
         Pinta(pasta, "dock", "ajustes-dock.png", true, e);
         Pinta(pasta, "icones", "ajustes-icones.png", true, e);

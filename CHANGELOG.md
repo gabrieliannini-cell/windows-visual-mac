@@ -1,7 +1,10 @@
 # Changelog
 
-## Ainda sem versão
+## 3.4.0 - 2026-12-31
 
+- Ajustes do Visual Mac: opção para desligar a transparência das janelas, mudar a força e escolher os apps, sem reiniciar.
+- Ajustes: cada widget liga e desliga separado, a barra de tarefas do Windows pode ficar visível, e as Bolinhas, os Gestos e o Som de teclas ganharam controles.
+- Se o computador desligar de repente com a barra do Windows escondida, ela é devolvida na próxima abertura quando a opção de esconder está desligada.
 - Bolinhas: nas janelas translúcidas não aparece mais um retângulo em volta delas. No Explorador e no Bloco de Notas, os botões do Windows ficam escondidos enquanto as Bolinhas estão abertas; na Calculadora e em outros apps da Loja, elas ficam em cima dos botões, um pouco maiores e mais espaçadas.
 
 ## 3.3.0 - 2026-12-31
