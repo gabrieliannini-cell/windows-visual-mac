@@ -1,0 +1,87 @@
+/* Widgets da área de trabalho. Medidas em px do CSS: o St escala sozinho. */
+
+.vm-cartao {
+    font-family: "Inter Mac";
+    color: #FFFFFF;
+    background-color: rgba(28, 28, 34, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 20px;
+    width: 260px; /* sem o padding: 300 no total */
+}
+
+.vm-compacto {
+    width: 312px;
+    border-radius: 12px;
+    padding: 15px 14px;
+}
+
+/* Barra superior translúcida, como a do Mac */
+#panel { background-color: rgba(0, 0, 0, 0.25); }
+
+/* Calendário */
+.vm-hora { font-size: 54px; font-weight: 600; }
+.vm-data { font-size: 15px; color: rgba(255, 255, 255, 0.85); }
+.vm-mes, .vm-titulo {
+    font-size: 12px;
+    font-weight: 600;
+    color: #FF453A;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+.vm-cab { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.6); width: 37px; text-align: center; }
+.vm-linha { height: 30px; }
+.vm-celula { width: 37px; }
+.vm-dia { font-size: 13px; font-weight: 500; text-align: center; width: 24px; height: 21px; padding-top: 3px; }
+.vm-hoje {
+    font-weight: 600;
+    color: #FFFFFF;
+    background-color: #FF453A;
+    border-radius: 12px;
+}
+.vm-ponto {
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.55);
+}
+.vm-separador {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+.vm-barra {
+    width: 3px;
+    height: 33px;
+    border-radius: 2px;
+    margin-right: 9px;
+}
+.vm-evento { margin-bottom: 8px; }
+.vm-evento-titulo { font-size: 13px; font-weight: 600; }
+.vm-evento-quando { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+
+/* Consumo */
+.vm-nome { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.6); margin-right: 4px; }
+.vm-valor { font-size: 17px; font-weight: 600; }
+
+/* Limites do Claude */
+.vm-faixa { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.9); margin-top: 16px; }
+.vm-pct { font-size: 34px; font-weight: 600; }
+.vm-usado { font-size: 12px; color: rgba(255, 255, 255, 0.7); margin-left: 3px; padding-bottom: 6px; }
+.vm-trilho {
+    width: 260px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.14);
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+.vm-barra-uso { height: 4px; border-radius: 2px; }
+.vm-verde { background-color: #30D158; }
+.vm-laranja { background-color: #FF9F0A; }
+.vm-vermelho { background-color: #FF453A; }
+.vm-renova { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.vm-rodape { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+.vm-atrasado { color: #FF9F0A; }

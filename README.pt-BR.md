@@ -56,6 +56,10 @@ O repositório inclui a fonte Inter e o som de teclado. Não distribui vídeos, 
 - Bolinhas aberto sem `--menu-iniciar` desativa a tecla Windows sozinha. O `INSTALAR.cmd` usa `--menu-iniciar`. Com o Visual Mac aberto, ela abre o menu Iniciar dele nos dois casos.
 - Teste em um backup ou em uma conta de teste antes de usar no seu dia a dia.
 
+## Ubuntu
+
+Existe uma versão para Ubuntu 24.04 ou mais novo, com GNOME: [guia](docs/linux.md). O resto deste arquivo é sobre o Windows.
+
 ## Requisitos
 
 - Windows 11 (testado em Windows 11 Home).
@@ -142,6 +146,7 @@ skills/                  skill opcional para IAs
 ## Documentação
 
 - [Guia do Visual Mac](docs/mac.md)
+- [Versão para Ubuntu](docs/linux.md)
 - [Bolinhas](docs/bolinhas.md)
 - [Fundo animado](docs/fundo.md)
 - [Agenda do Google](docs/agenda-google.md)

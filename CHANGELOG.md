@@ -1,5 +1,10 @@
 # Changelog
 
+## Ainda sem versão
+
+- Versão para Ubuntu 24.04 ou mais novo, com GNOME, em `linux/`: instalador com `--simular` e `--desfazer`, dock, bolinhas, widgets e efeito gênio ([guia](docs/linux.md)).
+- `limites.py`, `sincronizar.py` e `sons_mac.py` rodam também no Linux. No Windows, nada muda.
+
 ## 3.2.2 - 2026-12-31
 
 - Menu Iniciar, Agenda e Central de ajustes mais transparentes.

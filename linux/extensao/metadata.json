@@ -1,0 +1,7 @@
+{
+    "uuid": "visual-mac@gabrieliannini-cell.github.io",
+    "name": "Visual Mac",
+    "description": "Widgets na área de trabalho (calendário, consumo e limites do Claude) e efeito gênio ao minimizar, no estilo macOS.",
+    "shell-version": ["46", "47", "48", "49", "50"],
+    "url": "https://github.com/gabrieliannini-cell/windows-visual-mac"
+}

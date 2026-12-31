@@ -1,0 +1,42 @@
+/* Bolinhas estilo macOS: GTK 3 e GTK 4/libadwaita. Regras separadas: um seletor que não existe não derruba o outro. */
+headerbar button.titlebutton {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 0;
+  margin: 0 4px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  background-image: none;
+  color: transparent;
+}
+headerbar button.titlebutton:hover { color: #4d4d4d; }
+headerbar button.titlebutton.close { background-color: #FF5F57; }
+headerbar button.titlebutton.minimize { background-color: #FEBC2E; }
+headerbar button.titlebutton.maximize { background-color: #28C840; }
+headerbar button.titlebutton:backdrop { background-color: rgba(142, 142, 147, 0.5); }
+
+windowcontrols button {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 0;
+  margin: 0 4px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  background-image: none;
+}
+windowcontrols button image {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 0;
+  -gtk-icon-size: 10px;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+}
+windowcontrols button:hover image { color: #4d4d4d; }
+windowcontrols button.close { background-color: #FF5F57; }
+windowcontrols button.minimize { background-color: #FEBC2E; }
+windowcontrols button.maximize { background-color: #28C840; }
+windowcontrols button:backdrop { background-color: rgba(142, 142, 147, 0.5); }
