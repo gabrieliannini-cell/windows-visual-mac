@@ -42,7 +42,7 @@ To quit, use "Quit Visual Mac" in that same menu.
 
 The widgets for usage, Claude limits and Google Calendar need Python from python.org (not the Microsoft Store one). For Google Calendar the installer also downloads the `tzdata` package with pip. The installer offers usage if Python is present, Claude limits if `~/.claude.json` exists, and Google Calendar (synced at each logon) if `~/Agenda/endereco.txt` exists.
 
-On the author's computer, with the video wallpaper running and visible, it used about 7 to 15% of one core and 240 MB of memory with a 1920 px video (330 MB with a 5760 px one). After 20 seconds with the screen fully covered, the video is unloaded.
+On the author's computer, with the video wallpaper running and visible, it used about 7 to 15% of one core and 240 MB of memory with a 1920 px video (330 MB with a 5760 px one). After 20 seconds with the screen fully covered, the video is unloaded. On battery, it stops on one frame.
 
 ## Limits
 

@@ -261,6 +261,7 @@ static class Ajustes
         e.Tecla = LigadoEm(Arq("iniciar.txt"), "tecla");
         e.Esconde = Ligado("esconder-barra"); e.Transp = Ligado("transparencia"); e.Nivel = Nivel();
         foreach (string k in ChavesWidgets) if (!Ligado(k)) e.Nao.Add(k);
+        if (!Ligado("video-pausa-bateria")) e.Nao.Add("video-pausa-bateria");
         foreach (string k in Win.AppsTranslucidos) if (!Ligado("transparencia-" + k)) e.Nao.Add("transparencia-" + k);
         foreach (string id in IdsExtras)
             Tenta(delegate
@@ -439,12 +440,14 @@ static class Ajustes
     }
 
     // Vale na hora, sem reiniciar.
-    static Func<bool, bool> ChaveTransp(string chave)
+    static Func<bool, bool> ChaveTransp(string chave) { return ChaveNaHora(chave, Win.RefazTranslucidas); }
+
+    static Func<bool, bool> ChaveNaHora(string chave, Action depois)
     {
         return delegate(bool on)
         {
             if (!Edita(Arq("ajustes.txt"), delegate(List<string> l) { return PonChave(l, chave, on ? null : "nao"); }, null)) return false;
-            Win.RefazTranslucidas();
+            depois();
             return true;
         };
     }
@@ -619,7 +622,8 @@ static class Ajustes
             bs.Children.Add(Pilula(escolher, delegate { Fundo.Escolhe(); Redesenha(escolher); }, ""));
             tira.Margin = new Thickness(8, 0, 0, 0);
             bs.Children.Add(tira);
-            b.Add(Lista(Fila(T("V\u00EDdeo atual", "Current video"), e.Video ?? T("Nenhum v\u00EDdeo", "No video"), bs)));
+            b.Add(Lista(Fila(T("V\u00EDdeo atual", "Current video"), e.Video ?? T("Nenhum v\u00EDdeo", "No video"), bs),
+                FilaChave(e, "video-pausa-bateria", T("Pausar na bateria", "Pause on battery"), T("Fora da tomada, o v\u00EDdeo para num quadro", "Unplugged, the video stops on one frame"), ChaveNaHora("video-pausa-bateria", Fundo.LeBateria))));
             b.Add(Central.Txt(T("Um v\u00EDdeo do tamanho da tela usa menos mem\u00F3ria.", "A video the size of your screen uses less memory."), 12, FontWeights.Normal, 0.6));
         }
         else if (secao == "iniciar")

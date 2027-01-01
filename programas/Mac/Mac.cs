@@ -26,7 +26,7 @@ static class Mac
     static int falhas, guardaPid;
     static bool comBarra; // aberto com --com-barra
     static FontFamily fonte;
-    public const string Versao = "3.4.0";
+    public const string Versao = "3.4.1";
 
     // Fonte Inter (OFL), embutida no .exe. O WPF so le fonte de arquivo, entao ela sai para a pasta de dados.
     public static FontFamily Fonte
@@ -76,7 +76,7 @@ static class Mac
             catch { Win.DevolveOpacidade(); if (File.Exists(Win.EstadoBarra)) Win.DevolveBarra(); return 1; } // nao estava rodando; se morreu sem a guarda, devolve a barra agora
         }
         if (Array.IndexOf(a, "--teste") >= 0) { Dock.Teste(); Barra.Teste(); Fundo.Teste(); Widgets.Teste(); Central.Teste(); Iniciar.Teste(); Ajustes.Teste(); uint nivel, f; if (!GetProcessShutdownParameters(out nivel, out f) || nivel != 0x100) { Console.WriteLine("FALHA ordem de desligamento"); falhas++; } return falhas; }
-        if (a.Length == 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1]); }
+        if (a.Length >= 2 && a[0] == "--fundo-teste") { Directory.CreateDirectory(Dados); return Fundo.Prova(a[1], Array.IndexOf(a, "--bateria") == 2); }
         Directory.CreateDirectory(Dados);
         Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int p = Array.IndexOf(a, "--prova");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.1 - 2027-01-01
+
+- Fundo animado: fora da tomada, o vídeo para num quadro e volta a tocar quando o carregador é ligado. Antes ele tocava o tempo todo na bateria. Para manter tocando, desligue **Pausar na bateria** em Ajustes, **Fundo**.
+
 ## 3.4.0 - 2026-12-31
 
 - Ajustes do Visual Mac: opção para desligar a transparência das janelas, mudar a força e escolher os apps, sem reiniciar.
