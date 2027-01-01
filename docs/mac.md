@@ -112,6 +112,7 @@ Clique com o botão direito numa faixa vazia do dock, escolha **Fundo animado…
 - Toca em laço e sem som, atrás dos ícones da área de trabalho.
 - É ampliado e cortado para cobrir a tela sem deformar.
 - Pausa com a tela coberta por janelas, bloqueada ou suspensa. Depois de 20 segundos assim, sai da memória; ao voltar, continua de onde parou.
+- Fora da tomada, para num quadro para poupar a bateria. Para manter tocando, desligue **Pausar na bateria** em Ajustes, **Fundo**.
 - Use um vídeo do tamanho da sua tela: um maior só gasta memória. Para cortar o centro de um vídeo largo com o ffmpeg: `ffmpeg -i largo.webm -an -vf crop=1920:1080 -c:v libx264 menor.mp4`.
 - A janela de escolha aceita mp4, webm, mov, m4v, wmv e mkv. Abrir ou não depende dos codecs do Windows. Se o vídeo escolhido não tocar, aparece um aviso e ele é descartado; tente um MP4 (H.264).
 
@@ -130,7 +131,7 @@ Todos ficam em `%LOCALAPPDATA%\VisualMac`. Depois de editar `barra.txt`, `dock.t
 | `barra.txt` | Itens da barra, uma palavra por linha |
 | `dock.txt` | Programas fixados no dock |
 | `iniciar.txt` | Fixados do menu Iniciar (`nome=alvo`); `tecla=nao` desliga a tecla Windows |
-| `ajustes.txt` | O que foi mudado em Geral, Janelas e Widgets, por exemplo `transparencia=nao`, `transparencia-nivel=40`, `widget-consumo=nao` ou `esconder-barra=nao` |
+| `ajustes.txt` | O que foi mudado em Geral, Janelas, Widgets e Fundo, por exemplo `transparencia=nao`, `transparencia-nivel=40`, `widget-consumo=nao`, `esconder-barra=nao` ou `video-pausa-bateria=nao` |
 | `icones\icones.txt` | Ícones trocados |
 | `fundo.txt` | Caminho do vídeo de fundo |
 | `agenda.txt`, `calendario.txt`, `limites.txt`, `consumo.txt` | Visão da agenda e posição dos widgets (o programa grava sozinho) |

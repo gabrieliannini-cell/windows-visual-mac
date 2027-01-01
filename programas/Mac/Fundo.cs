@@ -131,6 +131,8 @@ static class Fundo
     static string video;
     static int largura, altura;
     static bool mf, hospedou, coberto, bloqueado, suspenso, tocando = true, falhou;
+    static bool economiza, pausaNaBateria; // na bateria e com a opcao ligada: para num quadro, que continua na tela
+    static bool comecou; // o primeiro quadro ja saiu: antes disso nao pausa por bateria, senao o fundo ficaria vazio
     static DateTime remontar;
     static DateTime ocultoDesde; // desde quando esta coberto, bloqueado ou suspenso (vazio = visivel)
     static double posicao; // onde o video parou na soltura; aplicado quando chegam os metadados
@@ -160,6 +162,7 @@ static class Fundo
         if (sentinela != null) return;
         video = Ler(Escolha);
         if (video == null) return;
+        LeBateria();
         try
         {
             Sentinelar();
@@ -216,7 +219,8 @@ static class Fundo
     static void Vigia()
     {
         bool c = TudoCoberto();
-        if (c != coberto) { coberto = c; Aplicar(); }
+        bool b = Economiza(pausaNaBateria, WinForms.SystemInformation.PowerStatus.PowerLineStatus);
+        if (c != coberto || b != economiza) { coberto = c; economiza = b; Aplicar(); }
         DateTime agora = DateTime.UtcNow; // depois do Aplicar: descobriu, remonta neste mesmo tique
         if (motor != null && Soltar(Oculto(), ocultoDesde, agora)) Solta();
         if (Oculto()) return; // escondido: espera; remonta quando descobrir ou desbloquear
@@ -232,7 +236,7 @@ static class Fundo
         if (!oculto && ocultoDesde != new DateTime() && motor == null) remontar = DateTime.UtcNow; // soltado: o Vigia remonta
         if (oculto && ocultoDesde == new DateTime()) ocultoDesde = DateTime.UtcNow;
         if (!oculto) ocultoDesde = new DateTime();
-        bool toca = !oculto;
+        bool toca = !oculto && !(economiza && comecou);
         if (motor == null || toca == tocando) return;
         tocando = toca;
         if (toca) motor.Play(); else motor.Pause();
@@ -256,8 +260,10 @@ static class Fundo
         NRECT o = new NRECT { L = (float)(c.Left / w), T = (float)(c.Top / h), R = (float)(c.Right / w), B = (float)(c.Bottom / h) };
         Win.RECT d = new Win.RECT { R = largura, B = altura };
         motor.UpdateVideoStream(ref o, ref d, IntPtr.Zero);
-        if (ev == 13) novo = false;
-        if (ev == 13 && !tocando) motor.Pause(); // o autoplay comecou depois de um pedido de pausa
+        if (ev != 13) return;
+        novo = false; comecou = true;
+        if (!tocando) motor.Pause(); // o autoplay comecou depois de um pedido de pausa
+        else Aplicar(); // na bateria, para aqui
     }
 
     static void Montar()
@@ -304,7 +310,7 @@ static class Fundo
 
     static void Tocar(IntPtr pai, IntPtr depois, int x, int y, int w, int h)
     {
-        largura = w; altura = h; tocando = true;
+        largura = w; altura = h; tocando = true; comecou = false;
         janela = new WinForms.NativeWindow();
         janela.CreateHandle(new WinForms.CreateParams { Parent = pai, X = x, Y = y, Width = w, Height = h, Style = 0x50000000 /*filha, visivel*/, ExStyle = 0x08080000 /*layered, sem ativar*/ });
         if (!SetLayeredWindowAttributes(janela.Handle, 0, 255, 2)) throw new System.ComponentModel.Win32Exception();
@@ -393,6 +399,11 @@ static class Fundo
         return oculto && desde != new DateTime() && agora - desde >= TimeSpan.FromSeconds(20);
     }
 
+    public static bool Economiza(bool opcao, WinForms.PowerLineStatus tomada) { return opcao && tomada == WinForms.PowerLineStatus.Offline; }
+
+    // Partida e troca da opcao nos Ajustes: o Vigia aplica em ate 1 s.
+    public static void LeBateria() { pausaNaBateria = Ajustes.Ligado("video-pausa-bateria"); }
+
     // 1a linha do arquivo, se apontar para um arquivo que existe; senao null.
     static string Ler(string arquivo)
     {
@@ -425,13 +436,16 @@ static class Fundo
         Mac.Confere(!Soltar(true, new DateTime(), t0.AddMinutes(5)), "fundo: escondido sem inicio nao solta");
         Mac.Confere(!Soltar(true, t0, t0.AddSeconds(19)), "fundo: 19 s escondido nao solta");
         Mac.Confere(Soltar(true, t0, t0.AddSeconds(20)), "fundo: 20 s escondido solta");
+        Mac.Confere(Economiza(true, WinForms.PowerLineStatus.Offline) && !Economiza(false, WinForms.PowerLineStatus.Offline), "fundo: na bateria pausa so com a opcao ligada");
+        Mac.Confere(!Economiza(true, WinForms.PowerLineStatus.Online) && !Economiza(true, WinForms.PowerLineStatus.Unknown), "fundo: na tomada ou sem saber, toca");
     }
 
     // --fundo-teste: toca numa janela comum de 960x540, sem ativar, por 8 s. Sai com 0 se o video andou.
-    public static int Prova(string arquivo)
+    // Com --bateria no fim, finge que esta sem tomada: sai com 0 se ele parou logo no comeco, com um quadro na tela.
+    public static int Prova(string arquivo, bool bateria)
     {
         double tempo = 0; long quadros = 0;
-        video = Path.GetFullPath(arquivo); falhou = false;
+        video = Path.GetFullPath(arquivo); falhou = false; economiza = bateria;
         WinForms.NativeWindow teste = new WinForms.NativeWindow();
         try
         {
@@ -455,8 +469,8 @@ static class Fundo
         }
         catch (Exception e) { Desiste(e); }
         finally { Fechar(); if (teste.Handle != IntPtr.Zero) teste.DestroyHandle(); }
-        bool ok = !falhou && tempo > 1 && quadros > 0;
-        string r = "fundo-teste: tempo do video " + tempo.ToString("0.00") + " s, quadros apresentados " + quadros + (ok ? ", ok" : ", FALHA (ver mac.log)");
+        bool ok = !falhou && quadros > 0 && (bateria ? tempo < 1 : tempo > 1);
+        string r = "fundo-teste" + (bateria ? " (bateria)" : "") + ": CPU " + Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds.ToString("0.00") + " s, tempo do video " + tempo.ToString("0.00") + " s, quadros apresentados " + quadros + (ok ? ", ok" : ", FALHA (ver mac.log)");
         Console.WriteLine(r); Mac.Log(r);
         return ok ? 0 : 1;
     }
